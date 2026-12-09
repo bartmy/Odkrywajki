@@ -1,1 +1,21 @@
-# Odkrywajki
+# Odkrywajki — install on the tablet
+
+This folder is the game as an installable web app (works offline after the first visit).
+
+## Put it online (free, GitHub Pages)
+1. Create a new public repository on GitHub, e.g. `Odkrywajki`.
+2. Upload all files from this folder (index.html, manifest.json, sw.js, the icons) to the repository root.
+3. Repository → Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)` → Save.
+4. After a minute the game is at `https://<your-github-name>.github.io/Odkrywajki/`.
+
+## Install on the Kiano tablet
+1. Open the link in **Chrome**.
+2. Wait a few seconds, then Chrome menu (⋮) → **Install app** (or **Add to home screen**).
+3. The "Odkrywajki" icon appears on the home screen. It opens full screen and works without internet.
+4. Voice: Settings → (System / General management) → Languages & input → **Text-to-speech** → engine "Speech Services by Google", language **Polish**; install the Polish voice data if offered.
+
+## Updating
+Replace `index.html` in the repository with the new version and change `VERSION` in `sw.js` (e.g. `odkrywcy-v2`).
+The tablet picks up the update the next time the game is opened with internet (it shows the new version on the following start).
+
+Progress (coins, colours, stickers) is stored on the tablet and survives updates.
