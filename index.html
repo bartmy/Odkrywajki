@@ -205,6 +205,66 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <button class="big" id="flyOn" data-t="flyOn"></button>
 </div>
 
+<style>
+/* Przygody: a GM guide for a tabletop RPG played with real toys. For the parent, so it may use text. */
+#rpg{background:linear-gradient(#8d5a2b,#c98b4a);overflow-y:auto;padding:12px 12px 28px;gap:12px}
+#rpg h2{margin:4px 0 0;font-size:clamp(28px,5vw,40px);color:#fff;text-shadow:0 3px 0 #0003;line-height:1.1}
+.rtabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:820px}
+.rtabs button{height:50px;padding:0 14px;border-radius:16px;background:#ffffffaa;font-weight:800;font-size:18px}
+.rtabs button.on{background:#fff;box-shadow:0 4px 0 #0003}
+.rcard{width:100%;max-width:820px;background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 6px 0 #0002;flex:none;user-select:text;-webkit-user-select:text}
+.rcard h3{margin:0 0 6px;font-size:24px;line-height:1.15}
+.rcard h4{margin:14px 0 4px;font-size:19px}
+.rcard p,.rcard li{font-size:18px;line-height:1.45;margin:6px 0}
+.rcard ul,.rcard ol{padding-left:22px;margin:4px 0}
+.rcard input[type=text],.rcard textarea{font:inherit;font-size:18px;border:2px solid #d5dbe6;border-radius:12px;padding:8px 10px;width:100%;user-select:text;-webkit-user-select:text}
+.rcard textarea{min-height:90px;resize:vertical}
+.chip{display:inline-block;background:#f3e6d6;color:#6b3f12;border-radius:14px;padding:2px 12px;font-weight:800;font-size:16px;margin:0 6px 6px 0}
+.readal{background:#fff7dc;border-left:6px solid #ffc83d;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:19px;line-height:1.5;font-style:italic}
+.gmn{background:#eef4ff;border-left:6px solid #2f8cff;border-radius:12px;padding:10px 14px;margin:8px 0}
+.ways{display:grid;gap:8px;margin:8px 0}
+.way{display:flex;gap:10px;align-items:flex-start;background:#f6f7fa;border-radius:14px;padding:10px 12px}
+.way .wi{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:24px}
+.way p{margin:0}
+.way .rollq{flex:none;margin-left:auto;height:44px;padding:0 14px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;white-space:nowrap}
+.rbtn{height:50px;padding:0 18px;border-radius:14px;background:#eef1f6;font-weight:800;font-size:18px}
+.rbtn.dark{background:var(--ink);color:#fff}
+.rbtn.warn{background:#ffe1e1;color:#a4232d}
+.rrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots button{width:34px;height:34px;border-radius:50%;background:#eef1f6;font-weight:800;font-size:16px}
+.dots button.on{background:var(--ink);color:#fff}
+.dots button.done{background:#c9ecd2}
+.prep label{display:flex;gap:10px;align-items:flex-start;font-size:18px;padding:6px 0;line-height:1.35}
+.prep input{width:26px;height:26px;flex:none;margin-top:1px}
+.places{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.places b{font-size:17px}
+.die{width:min(220px,50vw);height:min(220px,50vw);margin:8px auto;display:block}
+.die.roll{animation:dieroll .55s ease-out}
+@keyframes dieroll{0%{transform:rotate(-25deg) scale(.85)}60%{transform:rotate(8deg) scale(1.04)}100%{transform:none}}
+.dres{text-align:center;font-size:26px;font-weight:800;min-height:72px}
+.dres small{display:block;font-size:18px;font-weight:600;color:#55607a}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{height:48px;padding:0 14px;border-radius:12px;background:#eef1f6;font-weight:800;font-size:17px}
+.seg button.on{background:var(--ink);color:#fff}
+.hero{border:2px solid #eef1f6;border-radius:16px;padding:10px 12px;margin:8px 0;display:grid;gap:8px}
+.hearts button{font-size:30px;background:none;padding:0 2px;line-height:1}
+.hearts button.off{filter:grayscale(1);opacity:.35}
+.tag{display:inline-flex;align-items:center;gap:6px;background:#eef1f6;border-radius:999px;padding:4px 6px 4px 12px;margin:0 6px 6px 0;font-size:17px;font-weight:600}
+.tag button{width:28px;height:28px;border-radius:50%;background:#fff;font-weight:800}
+.gen{display:grid;gap:10px}
+.gen .out{background:#fff7dc;border-radius:14px;padding:12px 14px;font-size:20px;min-height:54px}
+.logi{border-top:2px dashed #e2e7ef;padding:10px 0}
+.logi:first-child{border-top:0}
+</style>
+<div id="rpg" class="screen">
+  <button class="back" data-home aria-label="home"></button>
+  <h2>Przygody</h2>
+  <div class="rtabs" id="rtabs"></div>
+  <div id="rbody" style="display:contents"></div>
+</div>
+
 <script>
 {
 /* ============ 1. TEXT TABLE — add a language = add one column (code) to every row ============ */
@@ -221,6 +281,7 @@ const TEXT={
   game_castle: {pl:'Zamek',                                  en:'Castle'},
   game_space:  {pl:'Kosmos',                                 en:'Space'},
   game_kitchen:{pl:'Kuchnia',                                en:'Kitchen'},
+  game_rpg:    {pl:'Przygody',                               en:'Adventures'},
   spaceBase:   {pl:'Baza kosmiczna',                         en:'Space base'},
   spaceHello:  {pl:'Witaj w bazie kosmicznej! Pomaluj rakietę, wybierz okienko i lecimy!', en:'Welcome to the space base! Paint your rocket, pick a window and let\'s fly!'},
   launch:      {pl:'Start!',                                 en:'Launch!'},
@@ -448,11 +509,13 @@ const ICON={
   animals:'<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="36" fill="#c8741f"/><circle cx="50" cy="54" r="24" fill="#ffd27a"/><circle cx="41" cy="49" r="4" fill="#1b1f2a"/><circle cx="59" cy="49" r="4" fill="#1b1f2a"/><path d="M45 60 h10 l-5 6z" fill="#1b1f2a"/></svg>',
   castle:'<svg viewBox="0 0 100 100"><rect x="18" y="40" width="64" height="46" fill="#fff"/><rect x="12" y="26" width="18" height="60" fill="#fff"/><rect x="70" y="26" width="18" height="60" fill="#fff"/><path d="M10 26 L21 10 L32 26Z M68 26 L79 10 L90 26Z" fill="#ffc83d"/><path d="M40 86 V66 a10 10 0 0 1 20 0 V86Z" fill="#5b4bbd"/></svg>',
   space:'<svg viewBox="0 0 100 100"><circle cx="20" cy="22" r="3" fill="#fff"/><circle cx="80" cy="30" r="2.5" fill="#fff"/><circle cx="76" cy="78" r="3" fill="#fff"/><path d="M50 8 C66 22 66 52 62 70 H38 C34 52 34 22 50 8Z" fill="#fff"/><path d="M50 8 C58 15 62 22 63 28 H37 C38 22 42 15 50 8Z" fill="#e63946"/><circle cx="50" cy="44" r="8" fill="#7fd3ff" stroke="#fff" stroke-width="3"/><path d="M38 56 L26 74 L38 70Z M62 56 L74 74 L62 70Z" fill="#e63946"/><path d="M42 72 Q50 94 58 72Z" fill="#ffc83d"/></svg>',
-  kitchen:'<svg viewBox="0 0 100 100"><path d="M28 46 C14 46 14 24 30 26 C32 12 52 10 56 22 C66 12 86 20 78 36 C88 40 84 50 72 46Z" fill="#fff"/><rect x="30" y="46" width="42" height="12" rx="3" fill="#fff"/><rect x="22" y="62" width="58" height="26" rx="8" fill="#14213d"/><rect x="14" y="66" width="10" height="6" rx="3" fill="#14213d"/><rect x="78" y="66" width="10" height="6" rx="3" fill="#14213d"/></svg>'
+  kitchen:'<svg viewBox="0 0 100 100"><path d="M28 46 C14 46 14 24 30 26 C32 12 52 10 56 22 C66 12 86 20 78 36 C88 40 84 50 72 46Z" fill="#fff"/><rect x="30" y="46" width="42" height="12" rx="3" fill="#fff"/><rect x="22" y="62" width="58" height="26" rx="8" fill="#14213d"/><rect x="14" y="66" width="10" height="6" rx="3" fill="#14213d"/><rect x="78" y="66" width="10" height="6" rx="3" fill="#14213d"/></svg>',
+  rpg:'<svg viewBox="0 0 100 100"><path d="M50 8 L84 20 V46 C84 68 68 84 50 92 C32 84 16 68 16 46 V20Z" fill="#fff"/><path d="M50 16 L76 25 V46 C76 63 64 76 50 83 C36 76 24 63 24 46 V25Z" fill="#c98b4a"/><path d="M50 30 L55 44 H70 L58 53 L62 67 L50 58 L38 67 L42 53 L30 44 H45Z" fill="#ffc83d"/></svg>',
 };
 const GAMES=[
   {id:'racing', color:'#e63946', open:()=>openGarage()},
   {id:'space',  color:'#2b3a8c', open:()=>openSpaceBase()},
+  {id:'rpg',    color:'#8d5a2b', open:()=>openRpg()},
   {id:'animals',color:'#f39c12', soon:true},
   {id:'kitchen',color:'#22b07d', soon:true},
   {id:'castle', color:'#7b61ff', soon:true}
@@ -1536,6 +1599,264 @@ function sLoop(now){
 }
 
 applyText();
+
+/* ============ Przygody: GM guide for a tabletop RPG with real toys ============
+   This part is for the parent (the game master), so it is written in Polish text and does not depend on the hub language.
+   An adventure is plain data: ADVENTURES[i].scenes. Add an adventure = add one object. */
+const R_ICON={sila:'💪',spryt:'💡',serce:'❤️'};
+const R_NAME={sila:'Siła',spryt:'Spryt',serce:'Serce'};
+const R_COL={sila:'#ffe1d6',spryt:'#fff3c4',serce:'#ffe0ea'};
+const ADVENTURES=[{
+  id:'kamien',
+  title:'Kamień Światła',
+  intro:'Kamień Światła, który chroni zamek przed nocnymi potworami, zniknął, a wkrótce zapadnie noc. Drużyna musi go odnaleźć i przynieść z powrotem. Ok. 45–60 minut razem z budowaniem. Można podzielić na dwa wieczory po scenie 3.',
+  places:[
+    {k:'zamek', name:'Zamek', def:'salon, zamek z klocków'},
+    {k:'las',   name:'Kręty Las', def:'przedpokój, labirynt z płytek magnetycznych'},
+    {k:'wioska',name:'Wioska nad Rzeką', def:'pokój dzieci, wioska Playmobil'},
+    {k:'gora',  name:'Góra Bohaterów', def:'szuflada z zabawkami, superbohaterowie z Kinder'},
+    {k:'jaskinia',name:'Jaskinia Trolla', def:'pod stołem'}],
+  prep:[
+    'Klocki na zamek (budujecie go razem na początku)',
+    'Płytki magnetyczne lub klocki na labirynt w Krętym Lesie',
+    'Figurki Playmobil jako mieszkańcy wioski i ich wódz',
+    'Superbohaterowie z Kinder w szufladzie (Góra Bohaterów)',
+    'Błyszczący klocek lub koralik jako Kamień Światła',
+    'Zabawka, która zagra trolla, i zabawka, która zagra sowę',
+    'Zwierzątko jako borsuk, strażnik lasu',
+    'Kostka do gry (albo kostka w zakładce Kość)',
+    'Kartka i kredki na karty bohaterów',
+    'Schowaj Kamień Światła w Jaskini Trolla',
+    'Schowaj klucz (jeden wyróżniający się klocek) na środku labiryntu'],
+  scenes:[
+    {place:'zamek', title:'Sowa przynosi złą wiadomość',
+     read:'Dawno, dawno temu na wzgórzu stał piękny zamek. Na jego najwyższej wieży świecił Kamień Światła. Dzięki niemu żaden nocny potwór nie mógł podejść do zamku. Ale dziś rano… kamienia nie ma! Nagle do zamku wpada zdyszana sowa: „Kamień Światła zniknął! Widziałam ślady, które prowadzą do Krętego Lasu. Musimy go odzyskać, zanim zapadnie noc!”',
+     gm:['Najpierw zbudujcie razem zamek z klocków. To dom drużyny i miejsce finału.',
+         'Wybierzcie drużynę: 1–3 figurki. Każdy bohater dostaje imię, najlepszą cechę (Siła, Spryt albo Serce) i 3 serduszka. Zapiszcie to w zakładce Drużyna albo narysujcie na kartce.',
+         'Zapytaj: „Co zabieracie na wyprawę?” Każdy bohater bierze jeden przedmiot, np. latarkę, linę albo kanapkę. Przedmiot daje +1, gdy pasuje do sytuacji.'],
+     ask:'Co robisz? Dokąd idziecie najpierw?',
+     next:'Drużyna rusza do Krętego Lasu.'},
+    {place:'las', title:'Kręty Las',
+     read:'Las jest gęsty i kręty. Ścieżki skręcają w lewo i w prawo. Gdzieś w środku coś błyszczy… Ale uwaga! Na jednej ze ścieżek śpi wielki borsuk, strażnik lasu.',
+     gm:['Dziecko przesuwa figurkę po labiryncie i mówi, gdzie idzie: w lewo, w prawo albo prosto.',
+         'Na środku labiryntu leży klucz. Obok niego widać wielkie ślady stóp. To ślady trolla, ale tego jeszcze nie zdradzaj.'],
+     ways:[{s:'spryt',d:4,t:'Przemknąć na palcach obok śpiącego borsuka.'},
+           {s:'sila', d:4,t:'Przesunąć zwalone drzewo i pójść inną ścieżką.'},
+           {s:'serce',d:3,t:'Delikatnie obudzić borsuka i grzecznie poprosić o przejście. Borsuk zostaje przyjacielem i mówi, że ślady prowadzą do rzeki.'}],
+     fail:'Borsuk budzi się i kicha tak mocno, że bohater wylatuje na początek labiryntu. Trzeba spróbować jeszcze raz, inną drogą. Serduszka zostają.',
+     gain:{items:['Klucz'],friends:['Borsuk']},
+     next:'Ślady prowadzą nad rzekę, do wioski.'},
+    {place:'wioska', title:'Wioska nad Rzeką',
+     read:'Ślady prowadzą nad rzekę. Po drugiej stronie widać wioskę, ale most jest złamany. Mieszkańcy patrzą na was nieufnie. „Kim jesteście? Nie wpuszczamy obcych!” woła wódz wioski.',
+     gm:['Wioska się boi, bo w nocy ktoś duży przeszedł przez rzekę i połamał most. Mieszkańcy chcą go naprawić, ale nie dają rady sami.',
+         'To scena porozumienia. Pozwól dziecku samemu wymyślić, jak przekonać wioskę. Daj wodzowi zabawny głos.',
+         'Gdy się dogadacie, wódz mówi: „Ten wielki stwór poszedł w stronę Góry Bohaterów.”'],
+     choices:['Pomóc naprawić most: zbudujcie go razem z 5 klocków, licząc na głos. Wioska zostaje przyjacielem i obiecuje przyjść z pomocą do zamku.',
+              'Wymienić się: oddać wiosce swój przedmiot w zamian za przeprawę łódką. Tak jest szybciej, ale wioska nie przyjdzie później z pomocą.',
+              'Pomysł dziecka: jeśli ma sens, działa. W razie wątpliwości rzut 3+.'],
+     gain:{friends:['Mieszkańcy wioski']},
+     tip:'Dobry moment na przerwę, jeśli dziecko jest zmęczone. Zapiszcie, gdzie skończyliście, w Dzienniku.',
+     next:'Drużyna idzie na Górę Bohaterów.'},
+    {place:'gora', title:'Góra Bohaterów',
+     read:'Wysoko na górze mieszkają superbohaterowie. Pilnują przełęczy i nikogo nie przepuszczają. „Stać! To pewnie wy zabraliście Kamień Światła!” woła ich przywódca.',
+     gm:['Superbohaterowie myślą, że drużyna to złodzieje. Dziecko musi ich przekonać, że jest inaczej.',
+         'Gdy się uda, bohaterowie przepraszają, pokazują drogę do Jaskini Trolla, a jeden z nich może dołączyć do drużyny.'],
+     ways:[{s:'serce',d:3,t:'Powiedzieć prawdę i pokazać klucz znaleziony w lesie.'},
+           {s:'spryt',d:4,t:'Pokazać wielkie ślady stóp i wyjaśnić, że są za duże na kogokolwiek z drużyny.'},
+           {s:'sila', d:4,t:'Przejść próbę siły superbohaterów, np. podnieść największy klocek.'}],
+     fail:'Superbohaterowie mówią: „Najpierw pomóżcie nam posprzątać górę!” Dziecko naprawdę wkłada 5 zabawek do szuflady i może spróbować jeszcze raz.',
+     gain:{friends:['Superbohater']},
+     next:'Droga prowadzi do Jaskini Trolla.'},
+    {place:'jaskinia', title:'Jaskinia Trolla',
+     read:'W ciemnej jaskini coś świeci. To Kamień Światła! Obok niego siedzi wielki troll… i płacze. „To mój kamień! Nie oddam! W nocy jest tak ciemno i strasznie…”',
+     gm:['Troll nie jest zły: boi się ciemności. To najważniejszy wybór w tej przygodzie.',
+         'Nie podpowiadaj od razu. Zapytaj: „Co robisz?” i poczekaj. Jeśli dziecko utknie, przeczytaj mu trzy możliwości poniżej.'],
+     ways:[{s:'sila', d:5,t:'Zabrać kamień siłą. Troll ucieka obrażony i wróci w finale z kolegami.'},
+           {s:'spryt',d:4,t:'Odwrócić uwagę trolla i zabrać kamień. Troll też wróci w finale.'},
+           {s:'serce',d:3,t:'Pomóc trollowi: dać mu latarkę, pokazać, że ciemności nie trzeba się bać, albo zaprosić go do zamku, gdzie zawsze jest jasno. Troll sam oddaje kamień i zostaje przyjacielem.'}],
+     fail:'Troll chowa kamień za plecami i burczy. Bohater traci jedno serduszko ze strachu, ale może spróbować jeszcze raz albo wybrać inny sposób.',
+     gain:{items:['Kamień Światła'],friends:['Troll']},
+     next:'Z kamieniem w rękach drużyna wraca do zamku.'},
+    {place:'zamek', title:'Powrót do zamku',
+     read:'Drużyna wraca do zamku. Słońce już zachodzi i robi się coraz ciemniej. Trzeba szybko zanieść Kamień Światła na najwyższą wieżę!',
+     gm:['Jeśli troll został przyjacielem: przychodzi z wami i pomaga wnieść kamień na wieżę. Możecie od razu przejść do zakończenia.',
+         'Jeśli troll uciekł: wraca z dwoma kolegami i chce zabrać kamień. Zagrajcie obronę zamku: 3 ataki, każdy to jeden rzut 4+.',
+         'Każdy przyjaciel z przygody (borsuk, wioska, superbohater) przychodzi z pomocą i dodaje +1 do rzutu. Niech dziecko samo policzy premie.',
+         'Nieudany rzut: troll zabiera jeden klocek z murów zamku. Serduszka zostają. Po trzech atakach trolle uciekają do lasu.',
+         'Podsuń pomysł: może bohater spróbuje porozmawiać z trollami? Jeśli dziecko wpadnie na to samo, nagródź to od razu.'],
+     ways:[{s:'sila',d:4,t:'Obrona zamku: jeden rzut na każdy atak trolli.'}],
+     next:'Kamień wraca na wieżę.'},
+    {place:'zamek', title:'Zakończenie',
+     read:'Kamień Światła znów świeci na najwyższej wieży. Tej nocy żaden potwór nie podejdzie do zamku. Brawo, drużyno!',
+     gm:['Opowiedzcie razem całą przygodę w minutę. Zapytaj: „Co było najfajniejsze?”',
+         'Bohater dostaje tytuł Strażnik Światła. Przyjaciele z przygody zostają w zamku i mogą pomóc w następnej przygodzie.',
+         'Zróbcie zdjęcie drużyny w zamku i zapiszcie przygodę w Dzienniku.']}
+  ]}];
+
+const RULES=[
+  ['Najważniejsza zasada','Dziecko mówi, co robi jego bohater. Jeśli to ma sens, po prostu się udaje. Kostką rzucamy tylko wtedy, gdy wynik jest niepewny i ciekawy.'],
+  ['Cechy','Każdy bohater ma trzy cechy: Siłę 💪, Spryt 💡 i Serce ❤️. Jedna z nich jest jego najlepszą i daje +1 do rzutu.'],
+  ['Kostka','Jedna zwykła kostka. Łatwe: 3 lub więcej. Zwykłe: 4 lub więcej. Trudne: 5 lub więcej. Pasujący przyjaciel albo przedmiot daje +1. Dziecko samo liczy oczka i premie.'],
+  ['Serduszka','Każdy bohater ma 3 serduszka. Nieudany rzut może zabrać jedno. Gdy serduszek zabraknie, przyjaciel pomaga wstać i bohater gra dalej z jednym serduszkiem. Nikt nie ginie.'],
+  ['Porażka popycha historię','Nieudany rzut nigdy nie kończy przygody. Dzieje się coś zabawnego albo nowy kłopot: bohater wpada do kałuży, strażnik się budzi, mapę porywa wiatr. Historia toczy się dalej, tylko inaczej.'],
+  ['Trzy drogi','Każdy problem i każdego przeciwnika można pokonać siłą, sprytem albo dobrym sercem. Dziecko wybiera. Przeciwnicy uciekają, zasypiają, gubią się albo zostają przyjaciółmi.'],
+  ['Walka','Walka to pojedynek rzutów. Przegrany ucieka, poddaje się albo zostaje związany sznurkiem. Nikt nie zostaje zabity.'],
+  ['Wybory mają znaczenie','Dobre uczynki wracają później w historii: przyjaciel z lasu przychodzi z pomocą w finale. Dziecko widzi, że życzliwość się opłaca.']];
+
+const TIPS=[
+  ['Pytaj, a potem daj dwie opcje','Zaczynaj od „Co robisz?”. Gdy dziecko utknie, zaproponuj dwie możliwości: „Przekradasz się przez las czy prosisz sowę o pomoc?”'],
+  ['Mów „tak” jego pomysłom','Jeśli chce oswoić trolla ciasteczkiem, niech rzuci kostką. Jego własne pomysły to najlepsza część gry.'],
+  ['Każda postać ma swój głos','Piskliwy mieszkaniec wioski, gruby głos trolla. To ożywia zabawki. Niech dziecko też zagra jakąś postać poboczną.'],
+  ['Krótkie sceny','Około 5 minut na scenę, potem zmiana pokoju. Przejście do innego pokoju to naturalna przerwa.'],
+  ['To on jest bohaterem','Finał rozwiązuje jego figurka, nie Twoja. Jeśli grasz towarzysza, możesz doradzać, ale decyzje zostaw dziecku.'],
+  ['Kończ, póki jest fajnie','Gdy dziecko jest zmęczone, złoczyńca ucieka „na razie”, a przygoda będzie miała ciąg dalszy następnym razem.'],
+  ['Młodszy brat też gra','Może trzymać zwierzątko towarzysza, rzucać kostką za przyjaciół albo zagrać małego stworka, który tylko piszczy.'],
+  ['Nagradzaj dobre pomysły','Gdy dziecko wpadnie na coś sprytnego albo życzliwego, daj mu +1 albo niech się po prostu uda. Pochwal pomysł, nie tylko wynik.'],
+  ['Nie bój się zmieniać przygody','Scenariusz to tylko pomoc. Jeśli dziecko pójdzie w inną stronę, idź za nim. Zakładka Pomysły podpowie postać albo zwrot akcji.']];
+
+const GEN={
+  name:{label:'Imię postaci',list:['Pan Guzik','Kropka','Bzyk','Kapitan Skarpeta','Babcia Konwalia','Puszek','Kleks','Grzmot','Fasolka','Śpioch','Ziutek','Pani Pietruszka','Bombel','Mruczek','Klapek','Rycerz Ogórek','Wróżka Kalarepka','Profesor Mrówka']},
+  creature:{label:'Postać z problemem',list:['Mały smok, który nie umie ziać ogniem i bardzo chce się nauczyć.','Wiewiórka, która zgubiła orzechy na zimę.','Kret, który boi się słońca i potrzebuje kapelusza.','Robot, któremu skończyła się bateria.','Żaba, która chce zostać królową stawu.','Samotny duszek, który chce się z kimś pobawić.','Kucyk, który zgubił drogę do domu.','Pirat, który szuka swojej papugi.','Rycerz, który boi się pająków.','Czarodziej, który zapomniał zaklęcia.','Ślimak, który chce zdążyć na urodziny przyjaciela.','Olbrzym, który ma katar i kicha tak, że drzewa się chwieją.']},
+  riddle:{label:'Zagadka',list:['Jest żółte, świeci na niebie i grzeje. (słońce)','Ma ogon i wąsy, mówi miau. (kot)','Zimą pada z nieba, a z niego lepimy bałwana. (śnieg)','Rośnie na drzewie, jest czerwone i chrupiące. (jabłko)','Ma koła i kierownicę, jeździ po drodze. (samochód)','Ma cztery nogi, a nie chodzi. (stół)','Świeci w nocy na niebie, czasem jest okrągły, a czasem jak rogalik. (księżyc)','Pada z chmur, a po nim są kałuże. (deszcz)','Ma długą szyję i je liście z wysokich drzew. (żyrafa)','Ma pancerz na plecach i chodzi bardzo powoli. (żółw)','Ma kolce, a w lesie zbiera jabłka. (jeż)','Kumka w stawie i skacze. (żaba)']},
+  twist:{label:'Zwrot akcji',list:['Zaczyna padać deszcz. Trzeba szybko znaleźć schronienie.','Pojawia się gadająca papuga, która wszystko powtarza.','Wiatr porywa mapę!','Z daleka ktoś woła o pomoc.','Most zaczyna się chwiać.','Bohater znajduje tajemniczy klucz. Do czego pasuje?','Na drodze stoi ktoś, kto chce się wymienić.','Robi się ciemno. Przyda się latarka.','Przyjaciel z poprzedniej przygody nagle przychodzi z pomocą.','Wszystko zaczyna się kręcić: to zaczarowane miejsce!']},
+  fail:{label:'Co się dzieje po porażce',list:['Bohater wpada do kałuży. Głośne kichnięcie budzi strażnika.','Lina się zrywa. Trzeba poszukać innej drogi.','Stworek porywa kanapkę i ucieka.','Bohater potyka się i turla prosto pod nogi strażnika.','Drzwi się zacinają. Potrzebna pomoc przyjaciela.','Kapelusz bohatera odlatuje na drzewo.','Coś głośno spada i wszyscy się budzą.','Bohater się gubi i trafia w zupełnie nowe miejsce.']}};
+
+const RPG0={tab:'adv',scene:-1,places:{},prep:[],heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0};
+let rpg=Object.assign({},RPG0,store.get('rpg',{}));
+const saveRpg=()=>store.set('rpg',rpg);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sayPl=s=>{const L=lang; lang='pl'; say(s); lang=L;};
+const adv=()=>ADVENTURES[0];
+const placeName=k=>{const p=adv().places.find(x=>x.k===k); return p?p.name:'';};
+const placeReal=k=>{const p=adv().places.find(x=>x.k===k); return (rpg.places[k]||'').trim()||(p?p.def:'');};
+const R_TABS=[['adv','Przygoda'],['dice','Kość'],['team','Drużyna'],['rules','Zasady'],['ideas','Pomysły'],['tips','Porady'],['log','Dziennik']];
+let genOut={}, dieVal=0, dieMsg='', armed='';
+
+function openRpg(){ show('rpg'); renderRpg(); $('#rpg').scrollTop=0; }
+function renderRpg(){
+  $('#rtabs').innerHTML=R_TABS.map(([k,l])=>`<button data-rtab="${k}" class="${rpg.tab===k?'on':''}">${l}</button>`).join('');
+  const f={adv:rAdv,dice:rDice,team:rTeam,rules:rRules,ideas:rIdeas,tips:rTips,log:rLog}[rpg.tab]||rAdv;
+  $('#rbody').innerHTML=f();
+}
+function rAdv(){
+  const a=adv();
+  if(rpg.scene<0){
+    const n=a.prep.length, done=rpg.prep.length;
+    return `<div class="rcard"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>
+      <div class="rrow"><button class="rbtn dark" data-rgo="${rpg.sceneMax||0}">${rpg.sceneMax>0?'Wróć do sceny '+(rpg.sceneMax+1):'Zaczynamy: scena 1'}</button></div></div>
+    <div class="rcard"><h3>Miejsca w domu</h3><p>Każdy pokój to kraina. Wpisz, gdzie u Was jest każde miejsce.</p>
+      <div class="places">${a.places.map(p=>`<b>${esc(p.name)}</b><input type="text" data-place="${p.k}" placeholder="${esc(p.def)}" value="${esc(rpg.places[p.k]||'')}">`).join('')}</div></div>
+    <div class="rcard prep"><h3>Przygotowanie (${done}/${n})</h3>
+      ${a.prep.map((x,i)=>`<label><input type="checkbox" data-prep="${i}" ${rpg.prep.includes(i)?'checked':''}> <span>${esc(x)}</span></label>`).join('')}</div>`;
+  }
+  const i=rpg.scene, s=a.scenes[i], last=i===a.scenes.length-1;
+  const ways=(s.ways||[]).map(w=>`<div class="way"><div class="wi" style="background:${R_COL[w.s]}">${R_ICON[w.s]}</div><p><b>${R_NAME[w.s]}, ${w.d}+.</b> ${esc(w.t)}</p><button class="rollq" data-rroll="${w.d}">Rzuć ${w.d}+</button></div>`).join('');
+  const gain=s.gain?[...(s.gain.items||[]).map(x=>['item',x]),...(s.gain.friends||[]).map(x=>['friend',x])]:[];
+  return `<div class="rcard"><div class="dots">${a.scenes.map((_,k)=>`<button data-rgo="${k}" class="${k===i?'on':k<i?'done':''}">${k+1}</button>`).join('')}</div></div>
+  <div class="rcard">
+    <span class="chip">${esc(placeName(s.place))}: ${esc(placeReal(s.place))}</span>
+    <h3>${i+1}. ${esc(s.title)}</h3>
+    <h4>Przeczytaj na głos</h4>
+    <div class="readal">${esc(s.read)}</div>
+    <div class="rrow"><button class="rbtn" data-rsay>🔊 Niech tablet przeczyta</button></div>
+    <h4>Dla Ciebie</h4>
+    <div class="gmn"><ul>${s.gm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    ${s.ask?`<h4>Zapytaj</h4><p>„${esc(s.ask)}”</p>`:''}
+    ${ways?`<h4>Trzy drogi</h4><div class="ways">${ways}</div>`:''}
+    ${s.choices?`<h4>Wybory</h4><ol>${s.choices.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+    ${s.fail?`<h4>Gdy się nie uda</h4><p>${esc(s.fail)}</p>`:''}
+    ${gain.length?`<h4>Do zdobycia</h4><div class="rrow">${gain.map(([k,x])=>{const has=(k==='item'?rpg.items:rpg.friends).includes(x); return `<button class="rbtn ${has?'':'dark'}" data-rgain="${k}" data-v="${esc(x)}">${has?'✓ ':'+ '}${k==='item'?'Przedmiot':'Przyjaciel'}: ${esc(x)}</button>`;}).join('')}</div>`:''}
+    ${s.tip?`<h4>Wskazówka</h4><p>${esc(s.tip)}</p>`:''}
+    ${s.next?`<p><b>Dalej:</b> ${esc(s.next)}</p>`:''}
+    <div class="rnav"><button class="rbtn" data-rgo="${i-1}">‹ ${i?'Poprzednia':'Przygotowanie'}</button>${last?`<button class="rbtn dark" data-rtabgo="log">Zapisz w Dzienniku</button>`:`<button class="rbtn dark" data-rgo="${i+1}">Następna ›</button>`}</div>
+  </div>`;
+}
+const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]};
+const dieSvg=v=>`<svg class="die" id="rdie" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#14213d" stroke-width="4"/>${v?PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.5" fill="#14213d"/>`).join(''):'<text x="50" y="62" text-anchor="middle" font-size="34" font-weight="800" fill="#9aa3b2">?</text>'}</svg>`;
+function rDice(){
+  const T=[[3,'Łatwe 3+'],[4,'Zwykłe 4+'],[5,'Trudne 5+']];
+  return `<div class="rcard"><h3>Kość</h3>
+    <p>Wybierz trudność i premię, potem podaj tablet dziecku.</p>
+    <h4>Trudność</h4><div class="seg">${T.map(([v,l])=>`<button data-rtarget="${v}" class="${rpg.dTarget===v?'on':''}">${l}</button>`).join('')}</div>
+    <h4>Premia (najlepsza cecha, przyjaciel, przedmiot)</h4><div class="seg">${[0,1,2,3].map(v=>`<button data-rbonus="${v}" class="${rpg.dBonus===v?'on':''}">+${v}</button>`).join('')}</div>
+    <button data-rdie style="background:none;display:block;margin:0 auto">${dieSvg(dieVal)}</button>
+    <div class="dres" id="rres">${dieMsg||'Dotknij kostki, żeby rzucić!'}</div></div>`;
+}
+function rollDie(){
+  const v=1+Math.floor(Math.random()*6), b=rpg.dBonus, sum=v+b, ok=sum>=rpg.dTarget;
+  dieVal=v; const N=n=>NUMWORDS.pl(n,'nom');
+  const f=GEN.fail.list[Math.floor(Math.random()*GEN.fail.list.length)];
+  dieMsg=(b?`${v} + ${b} = ${sum}`:`Wypadło ${v}`)+'<br>'+(ok?'Udało się! 🎉':`Prawie! Coś poszło inaczej…<small>${esc(f)}</small>`);
+  renderRpg(); const d=$('#rdie'); d.classList.add('roll');
+  if(ok) [523,659,784].forEach((q,k)=>tone(q,.2,'sine',.15,k*.1)); else tone(300,.25,'triangle',.15);
+  sayPl(`Wypadło ${N(v)}.`+(b?` Plus ${N(b)}, razem ${N(sum)}.`:'')+(ok?' Udało się!':' Prawie! Coś poszło inaczej.'));
+}
+function rTeam(){
+  const hs=rpg.heroes.map((h,i)=>`<div class="hero">
+      <input type="text" data-hname="${i}" placeholder="Imię bohatera" value="${esc(h.name)}">
+      <div class="seg">${['sila','spryt','serce'].map(s=>`<button data-hbest="${i}" data-s="${s}" class="${h.best===s?'on':''}">${R_ICON[s]} ${R_NAME[s]}</button>`).join('')}</div>
+      <div class="rrow"><span class="hearts">${[0,1,2].map(k=>`<button data-hheart="${i}" data-k="${k}" class="${k<h.hearts?'':'off'}" aria-label="serduszko">❤️</button>`).join('')}</span>
+      <button class="rbtn warn" data-hdel="${i}" style="margin-left:auto">${armed==='h'+i?'Na pewno usunąć?':'Usuń'}</button></div></div>`).join('');
+  const tags=(arr,k)=>arr.map((x,i)=>`<span class="tag">${esc(x)}<button data-tdel="${k}" data-i="${i}" aria-label="usuń">×</button></span>`).join('')||'<p>Na razie pusto.</p>';
+  return `<div class="rcard"><h3>Bohaterowie</h3>${hs||'<p>Dodaj 1–3 bohaterów. Najlepsza cecha daje +1 do rzutu.</p>'}
+      ${rpg.heroes.length<3?'<button class="rbtn dark" data-hadd>+ Dodaj bohatera</button>':''}</div>
+    <div class="rcard"><h3>Przyjaciele</h3><p>Każdy przyjaciel, który pomaga w danej chwili, daje +1.</p>${tags(rpg.friends,'friends')}
+      <div class="rrow"><input type="text" id="addFriend" placeholder="Nowy przyjaciel" style="flex:1"><button class="rbtn" data-tadd="friends">Dodaj</button></div></div>
+    <div class="rcard"><h3>Przedmioty</h3><p>Pasujący przedmiot daje +1.</p>${tags(rpg.items,'items')}
+      <div class="rrow"><input type="text" id="addItem" placeholder="Nowy przedmiot" style="flex:1"><button class="rbtn" data-tadd="items">Dodaj</button></div></div>
+    <div class="rcard"><h3>Nowa przygoda</h3><p>Zaczyna przygodę od nowa: serduszka wracają do 3, przedmioty znikają, a scena wraca do początku. Bohaterowie i przyjaciele zostają.</p>
+      <button class="rbtn warn" data-rnew>${armed==='new'?'Na pewno? Dotknij jeszcze raz':'Zacznij od nowa'}</button></div>`;
+}
+const rList=(arr)=>arr.map(([h,p])=>`<h4>${esc(h)}</h4><p>${esc(p)}</p>`).join('');
+function rRules(){ return `<div class="rcard"><h3>Zasady na jednej karcie</h3>${rList(RULES)}</div>`; }
+function rTips(){ return `<div class="rcard"><h3>Porady dla Mistrza Gry</h3>${rList(TIPS)}</div>`; }
+function rIdeas(){
+  return `<div class="rcard"><h3>Pomysły na szybko</h3><p>Gdy dziecko pójdzie w inną stronę niż scenariusz, wylosuj coś tutaj.</p><div class="gen">
+    ${Object.entries(GEN).map(([k,g])=>`<div><h4>${esc(g.label)}</h4><div class="rrow"><div class="out" style="flex:1">${esc(genOut[k]||'…')}</div><button class="rbtn dark" data-gen="${k}">Losuj</button></div></div>`).join('')}</div></div>`;
+}
+function rLog(){
+  const a=adv();
+  return `<div class="rcard"><h3>Dziennik przygód</h3><p>Zapisz, co się wydarzyło. Następna przygoda może do tego wrócić.</p>
+    <textarea id="logNote" placeholder="Co było najfajniejsze? Jakie wybory podjął bohater? Gdzie skończyliście?"></textarea>
+    <div class="rrow" style="margin-top:8px"><button class="rbtn dark" data-logsave>Zapisz</button></div></div>
+  <div class="rcard">${rpg.log.length?rpg.log.map((e,i)=>`<div class="logi"><b>${esc(e.date)}: ${esc(e.adv)}</b>
+      ${e.heroes?`<p>Drużyna: ${esc(e.heroes)}</p>`:''}${e.friends?`<p>Przyjaciele: ${esc(e.friends)}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}
+      <button class="rbtn warn" data-logdel="${i}">${armed==='l'+i?'Na pewno usunąć?':'Usuń'}</button></div>`).join(''):`<p>Jeszcze nic tu nie ma. Po pierwszej przygodzie (${esc(a.title)}) zapiszcie ją tutaj.</p>`}</div>`;
+}
+$('#rpg').addEventListener('click',e=>{
+  const g=(a)=>e.target.closest('['+a+']'), q=(el,a)=>el.getAttribute(a);
+  let b, keepArm=false;
+  if(b=g('data-rtab')){ rpg.tab=q(b,'data-rtab'); }
+  else if(b=g('data-rtabgo')){ rpg.tab=q(b,'data-rtabgo'); }
+  else if(b=g('data-rgo')){ rpg.scene=Math.max(-1,Math.min(adv().scenes.length-1,+q(b,'data-rgo'))); rpg.sceneMax=Math.max(rpg.sceneMax||0,rpg.scene); $('#rpg').scrollTop=0; }
+  else if(g('data-rsay')){ sayPl(adv().scenes[rpg.scene].read.replace(/[„”]/g,'')); return; }
+  else if(b=g('data-rroll')){ rpg.dTarget=+q(b,'data-rroll'); rpg.tab='dice'; dieVal=0; dieMsg=''; $('#rpg').scrollTop=0; }
+  else if(b=g('data-rgain')){ const k=q(b,'data-rgain')==='item'?'items':'friends', v=q(b,'data-v'); if(!rpg[k].includes(v)){ rpg[k].push(v); tone(784,.15,'triangle'); } }
+  else if(b=g('data-prep')){ const i=+q(b,'data-prep'); rpg.prep=b.checked?[...new Set([...rpg.prep,i])]:rpg.prep.filter(x=>x!==i); saveRpg(); const h=$('#rpg .prep h3'); if(h) h.textContent=`Przygotowanie (${rpg.prep.length}/${adv().prep.length})`; return; }
+  else if(b=g('data-rtarget')){ rpg.dTarget=+q(b,'data-rtarget'); }
+  else if(b=g('data-rbonus')){ rpg.dBonus=+q(b,'data-rbonus'); }
+  else if(g('data-rdie')){ saveRpg(); rollDie(); return; }
+  else if(g('data-hadd')){ rpg.heroes.push({name:'',best:'sila',hearts:3}); }
+  else if(b=g('data-hbest')){ rpg.heroes[+q(b,'data-hbest')].best=q(b,'data-s'); }
+  else if(b=g('data-hheart')){ const h=rpg.heroes[+q(b,'data-hheart')], k=+q(b,'data-k'); h.hearts=h.hearts===k+1?k:k+1; tone(h.hearts>k?660:330,.12,'triangle'); }
+  else if(b=g('data-hdel')){ const i=+q(b,'data-hdel'); if(armed==='h'+i) rpg.heroes.splice(i,1); else { armed='h'+i; keepArm=true; } }
+  else if(b=g('data-tdel')){ rpg[q(b,'data-tdel')].splice(+q(b,'data-i'),1); }
+  else if(b=g('data-tadd')){ const k=q(b,'data-tadd'), inp=$(k==='friends'?'#addFriend':'#addItem'), v=inp.value.trim(); if(!v) return; rpg[k].push(v); }
+  else if(g('data-rnew')){ if(armed==='new'){ rpg.items=[]; rpg.scene=-1; rpg.sceneMax=0; rpg.prep=[]; rpg.heroes.forEach(h=>h.hearts=3); } else { armed='new'; keepArm=true; } }
+  else if(b=g('data-gen')){ const k=q(b,'data-gen'), L=GEN[k].list; let v; do{ v=L[Math.floor(Math.random()*L.length)]; }while(L.length>1&&v===genOut[k]); genOut[k]=v; tone(660,.1,'triangle'); }
+  else if(g('data-logsave')){ const note=$('#logNote').value.trim(); const d=new Date();
+    rpg.log.unshift({date:d.toLocaleDateString('pl-PL'),adv:adv().title,note,heroes:rpg.heroes.map(h=>h.name).filter(Boolean).join(', '),friends:rpg.friends.join(', ')}); tone(784,.15,'triangle'); }
+  else if(b=g('data-logdel')){ const i=+q(b,'data-logdel'); if(armed==='l'+i) rpg.log.splice(i,1); else { armed='l'+i; keepArm=true; } }
+  else return;
+  if(!keepArm) armed='';
+  saveRpg(); renderRpg();
+});
+$('#rpg').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.place){ rpg.places[el.dataset.place]=el.value; saveRpg(); }
+  else if(el.dataset.hname!=null){ rpg.heroes[+el.dataset.hname].name=el.value; saveRpg(); }
+});
+$('#rpg').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='addFriend'||e.target.id==='addItem')){ e.preventDefault(); e.target.nextElementSibling.click(); } });
 }
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
