@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 
 <title>Odkrywajki</title>
-<meta name="claude:search" content="A tablet game hub for preschool children with spoken Polish or English. A racing game with a garage (paint, colour mixing, wheels, decals, customer orders, shop, tracks) where the car collects numbered coins, and a calm space game where a rocket flies freely among planets, collects stars, follows missions and lands for planet facts and passport stamps.">
+<meta name="claude:search" content="A tablet game hub for preschool children with spoken Polish or English. A racing game with a garage (paint, colour mixing, wheels, decals, customer orders, shop, tracks) where the car collects numbered coins, and a calm space game where a rocket flies freely among planets, collects stars, follows missions and lands for planet facts and passport stamps. Zwierzaki: animals built from letters (build, trace a letter, first sound, letter zoo). Kuchnia: animal customers order pancakes, cookies, pizza or cake; count ingredients, stir, bake, decorate, slice.">
 <style>
 /* VOICE: cheerful, chunky, toy-like; a preschool app, readable without reading
    IDEA: a toy-box hub of big game tiles; the race game is a top-down toy track
@@ -314,6 +314,87 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <input type="file" id="rimport" accept="application/json,.json" hidden>
 </div>
 
+<style>
+/* Zwierzaki: letter zoo + building an animal from letters */
+#zoo{background:linear-gradient(#ffe7a8,#f6b54a);padding:12px 12px 24px;overflow-y:auto;gap:10px}
+#zoo h2,#kitchen h2{margin:6px 0 0;font-size:clamp(28px,5vw,40px);color:#fff;text-shadow:0 3px 0 #0003;line-height:1.1;padding:0 70px;text-align:center}
+.zgrid{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.zcard{position:relative;background:#fff;border-radius:22px;padding:6px 6px 8px;box-shadow:0 6px 0 #0002;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:20px}
+.zcard svg{width:100%;height:auto;border-radius:16px;display:block}
+.zcard.new .zan{filter:grayscale(1) brightness(1.25);opacity:.55}
+.zcard .zok{position:absolute;top:8px;left:10px;font-size:22px}
+.zcard .zre{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;background:#14213d;color:#fff;font-size:22px;display:grid;place-items:center}
+.zcard.next{box-shadow:0 0 0 5px #fff,0 6px 0 #0002}
+.zwall{width:100%;max-width:900px;background:#ffffffd9;border-radius:22px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.zwall button{width:46px;height:50px;border-radius:12px;background:#eef1f6;color:#b9c3d3;font-size:28px;font-weight:800}
+.zwall button.got{background:#ffc83d;color:#14213d;box-shadow:0 3px 0 #0002}
+#zgame{background:linear-gradient(#ffe7a8,#f6b54a);padding:10px 10px 14px;gap:8px}
+.zsteps{display:flex;gap:10px;justify-content:center;align-items:center;height:56px}
+.zsteps i{width:18px;height:18px;border-radius:50%;background:#ffffff80}
+.zsteps i.on{background:#fff;box-shadow:0 0 0 4px #14213d}
+.zsteps i.done{background:#14213d}
+#zst{flex:1 1 0;min-height:0;height:0;width:100%;max-width:980px;touch-action:none}
+#zst .zpc{cursor:grab}
+.zbar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:72px}
+.zbar .mid{min-width:64px}
+.zq{width:96px;height:96px;border-radius:24px;background:#fff;font-size:60px;font-weight:800;box-shadow:0 6px 0 #0002;line-height:1}
+.zq:active{transform:translateY(4px);box-shadow:0 2px 0 #0002}
+.zin,.zalive,.zpop{transform-box:fill-box;transform-origin:center}
+.zhint .zin{animation:zhop 1.2s ease-in-out infinite}
+.zwig .zin{animation:wig .5s}
+@keyframes zhop{50%{transform:translateY(-12%) scale(1.08)}}
+.zglow{animation:zglow 1.6s ease-in-out infinite}
+@keyframes zglow{50%{opacity:.25}}
+.zpop{animation:zpop .45s ease-out}
+@keyframes zpop{from{transform:scale(.6);opacity:.3}}
+.zalive{transform-origin:center bottom;animation:zbreathe 2.6s ease-in-out infinite}
+@keyframes zbreathe{50%{transform:scale(1.035)}}
+.zdot{animation:zglow 1.2s ease-in-out infinite}
+</style>
+<div id="zoo" class="screen">
+  <button class="back" data-home aria-label="home"></button>
+  <div class="coins"><i></i><span id="coinZ">0</span></div>
+  <h2 data-t="zooTitle"></h2>
+  <div class="zgrid" id="zgrid"></div>
+  <div class="zwall" id="zwall"></div>
+</div>
+<div id="zgame" class="screen">
+  <button class="back" data-zoo aria-label="zoo"></button>
+  <div class="zsteps" id="zsteps"></div>
+  <svg id="zst" viewBox="0 0 200 196"></svg>
+  <div class="zbar" id="zbar"></div>
+</div>
+<style>
+/* Kuchnia: animal customers order food; the child counts ingredients, stirs, bakes and decorates */
+#kitchen{background:linear-gradient(#fff3e0 0 62%,#e9b27a 62%);padding:10px 10px 14px;gap:8px}
+.kcust{display:flex;align-items:center;gap:10px;width:100%;max-width:820px;padding:0 4px;min-height:84px}
+.kcust svg.kan{width:110px;height:77px;flex:none;border-radius:16px}
+.kbub{flex:1;background:#fff;border-radius:22px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 4px 0 #0001;position:relative;min-height:64px;font-weight:800;font-size:22px}
+.kbub::before{content:'';position:absolute;left:-12px;top:24px;border:8px solid transparent;border-right:12px solid #fff}
+.kbub .kd{font-size:40px;line-height:1}
+.kbub .kr{display:flex;align-items:center;gap:4px;background:#fff7dc;border-radius:14px;padding:2px 10px;min-height:48px}
+.kbub .kr svg{width:36px;height:36px}
+.kbub .kr.done{background:#d8f5df}
+.kdot{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d5dbe6;display:inline-block}
+#kst{flex:1 1 0;min-height:0;height:0;width:100%;max-width:900px;touch-action:none}
+.kbar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:84px}
+.kit{width:84px;height:84px;border-radius:22px;background:#fff;font-size:50px;line-height:1;box-shadow:0 6px 0 #0002;display:grid;place-items:center}
+.kit:active{transform:translateY(4px);box-shadow:0 2px 0 #0002}
+.kit svg{width:62px;height:62px}
+.kit.ok{background:#2bb34a;color:#fff;font-size:44px;font-weight:800}
+.kpop{animation:zpop .4s ease-out;transform-box:fill-box;transform-origin:center}
+.kglow{animation:zglow 1.4s ease-in-out infinite}
+.kwob{animation:kwob 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes kwob{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+</style>
+<div id="kitchen" class="screen">
+  <button class="back" data-home aria-label="home"></button>
+  <div class="coins"><i></i><span id="coinKi">0</span></div>
+  <div class="zsteps" id="ksteps"></div>
+  <div class="kcust" id="kcust"></div>
+  <svg id="kst" viewBox="0 0 200 130"></svg>
+  <div class="kbar" id="kbar"></div>
+</div>
 <script>
 {
 /* ============ 1. TEXT TABLE — add a language = add one column (code) to every row ============ */
@@ -551,7 +632,7 @@ const TEXT={
   again:       {pl:'Jeszcze raz',                            en:'Again'},
   home:        {pl:'Menu',                                   en:'Home'},
   treasures:   {pl:'Moje skarby',                            en:'My treasures'},
-  progSay:     {pl:'Twoje skarby. Monety: {c}. Naklejki: {s}. Planety w paszporcie: {p} z {tot}.', en:'Your treasures. Coins: {c}. Stickers: {s}. Planets in your passport: {p} of {tot}.'},
+  progSay:     {pl:'Twoje skarby. Monety: {c}. Naklejki: {s}. Planety w paszporcie: {p} z {tot}. Zwierzaki w zoo: {z} z {zt}.', en:'Your treasures. Coins: {c}. Stickers: {s}. Planets in your passport: {p} of {tot}. Animals in the zoo: {z} of {zt}.'},
   progHero:    {pl:'{h}, poziom {l}.',                       en:'{h}, level {l}.'},
   bkTitle:     {pl:'Zapis postępów',                         en:'Saved progress'},
   bkAuto:      {pl:'Gra sama zapisuje wszystko na tym urządzeniu: monety, naklejki, auta, rakietę, paszport i całe Przygody. Po wyjściu i powrocie wszystko czeka.', en:'The game saves everything on this device by itself: coins, stickers, cars, the rocket, the passport and all of Przygody. Close it and come back, it is all still there.'},
@@ -570,7 +651,59 @@ const TEXT={
   bkReplace:   {pl:'Zastąpi wszystko, co jest teraz na tym urządzeniu.', en:'It replaces everything on this device now.'},
   bkYes:       {pl:'Zastąp moje dane',                       en:'Replace my data'},
   bkNo:        {pl:'Anuluj',                                 en:'Cancel'},
-  bkDone:      {pl:'Kopia wczytana.',                        en:'Backup loaded.'}
+  bkDone:      {pl:'Kopia wczytana.',                        en:'Backup loaded.'},
+  zooTitle:    {pl:'Literkowe zoo',                          en:'Letter zoo'},
+  zooHello:    {pl:'Witaj w literkowym zoo! Każde zwierzątko jest zbudowane z liter. Wybierz zwierzątko i zbuduj je!', en:'Welcome to the letter zoo! Every animal is made of letters. Pick an animal and build it!'},
+  zBuild:      {pl:'Zbudujmy {a}!',                          en:'Let\'s build {a}!'},
+  zFind:       {pl:'Znajdź literę {l}. To będzie {p}.',      en:'Find the letter {l}. It will be the {p}.'},
+  zFindShort:  {pl:'Szukamy litery {l}.',                    en:'We need the letter {l}.'},
+  zNext:       {pl:'Teraz litera {l}: {p}.',                 en:'Now the letter {l}: the {p}.'},
+  zWrong:      {pl:'To jest litera {x}. Szukamy litery {l}.',en:'That is the letter {x}. We need the letter {l}.'},
+  zTap:        {pl:'To jest litera {x}.',                    en:'That is the letter {x}.'},
+  zAlive:      {pl:'Oto {n}!',                               en:'Here is the {n}!'},
+  zTrace:      {pl:'Narysuj palcem literę {l}. Zacznij od czerwonej kropki.', en:'Draw the letter {l} with your finger. Start at the red dot.'},
+  zTraceOk:    {pl:'Pięknie! To jest litera {l}.',           en:'Beautiful! That is the letter {l}.'},
+  zQuiz:       {pl:'Posłuchaj: {n}. Na jaką literę zaczyna się {n}?', en:'Listen: {n}. Which letter does {n} start with?'},
+  zQuizOk:     {pl:'Tak! {N} zaczyna się na literę {l}.',    en:'Yes! {N} starts with {l}.'},
+  zQuizNo:     {pl:'To jest {x}. Posłuchaj jeszcze raz: {n}.',en:'That is {x}. Listen again: {n}.'},
+  zDone:       {pl:'{N} mieszka teraz w twoim zoo!',         en:'The {n} lives in your zoo now!'},
+  zAll:        {pl:'Hurra! Wszystkie zwierzaki mieszkają już w twoim zoo!', en:'Hooray! All the animals live in your zoo now!'},
+  zToZoo:      {pl:'Do zoo',                                 en:'To the zoo'},
+  zNextAnimal: {pl:'Następne',                               en:'Next'},
+  kHello:      {pl:'Dzień dobry! {a} prosi o {d}.',          en:'Hello! The {a} would like {d}.'},
+  kAdd:        {pl:'Dodaj {c}.',                             en:'Add {c}.'},
+  kPut:        {pl:'Połóż {c}.',                             en:'Put on {c}.'},
+  kCandles:    {pl:'Postaw {c}.',                            en:'Put on {c}.'},
+  kNotThis:    {pl:'To jest {x}.',                           en:'That is {x}.'},
+  kCheck:      {pl:'Policz i dotknij zielonego ptaszka.',    en:'Count, then touch the green tick.'},
+  kLess:       {pl:'Mamy dopiero {n|nom}. Potrzeba więcej!', en:'We only have {n}. We need more!'},
+  kMore:       {pl:'Za dużo! Mamy {n|nom}, a potrzeba {m|gen}. Odkładam resztę.', en:'Too many! We have {n} and need {m}. I\'ll put the rest back.'},
+  kGood:       {pl:'Brawo!',                                 en:'Well done!'},
+  kMix:        {pl:'Teraz mieszamy! Kręć palcem w kółko w misce.', en:'Now we stir! Move your finger round and round in the bowl.'},
+  kMixed:      {pl:'Ciasto gotowe!',                         en:'The dough is ready!'},
+  kOven:       {pl:'Do piekarnika! Dotknij piekarnika.',     en:'Into the oven! Touch the oven.'},
+  kPan:        {pl:'Na patelnię! Dotknij patelni.',          en:'Into the pan! Touch the pan.'},
+  kBaked:      {pl:'Ding! Upieczone!',                       en:'Ding! All baked!'},
+  kFried:      {pl:'Gotowe! Usmażone!',                      en:'Done! All fried!'},
+  kShape:      {pl:'{a} chce ciasteczka w kształcie {s}. Wybierz foremkę.', en:'The {a} wants cookies shaped like {s}. Pick a cutter.'},
+  kShapeNo:    {pl:'To jest {x}. Szukamy {s}.',              en:'That is a {x}. We need {s}.'},
+  kShapeOk:    {pl:'Brawo! {x}!',                            en:'Well done! {x}!'},
+  kgen_star:   {pl:'gwiazdy',                                en:'a star'},
+  kgen_heart:  {pl:'serca',                                  en:'a heart'},
+  kgen_circle: {pl:'koła',                                   en:'a circle'},
+  kgen_triangle:{pl:'trójkąta',                              en:'a triangle'},
+  kgen_square: {pl:'kwadratu',                               en:'a square'},
+  kIcing:      {pl:'Lukier ma być {c}.',                     en:'The icing should be {c}.'},
+  kIcingNo:    {pl:'To jest {x}. Lukier ma być {c}.',        en:'That is {x}. The icing should be {c}.'},
+  kCut:        {pl:'Pokrój pizzę na {n|nom} {w}.',           en:'Cut the pizza into {n} pieces.'},
+  kCutNo:      {pl:'Policzmy: {list}. {r}',                  en:'Let\'s count: {list}. {r}'},
+  kCutOk:      {pl:'Brawo! Policzmy: {list}.',               en:'Well done! Let\'s count: {list}.'},
+  kFew:        {pl:'Za mało!',                               en:'Too few!'},
+  kMany:       {pl:'Za dużo!',                               en:'Too many!'},
+  kServe:      {pl:'Gotowe! Podaj zamówienie.',              en:'All done! Serve the order.'},
+  kServeBtn:   {pl:'Podaj',                                  en:'Serve'},
+  kThanks:     {pl:'Mniam! Pyszne! Dziękuję!',               en:'Yum! Delicious! Thank you!'},
+  kNextOrder:  {pl:'Następny klient',                        en:'Next customer'},
 };
 
 /* ============ 2. HUB REGISTRY — add a game = add one row ============ */
@@ -586,8 +719,8 @@ const GAMES=[
   {id:'racing', color:'#e63946', open:()=>openGarage()},
   {id:'space',  color:'#2b3a8c', open:()=>openSpaceBase()},
   {id:'rpg',    color:'#8d5a2b', open:()=>openRpg()},
-  {id:'animals',color:'#f39c12', soon:true},
-  {id:'kitchen',color:'#22b07d', soon:true},
+  {id:'animals',color:'#f39c12', open:()=>openZoo()},
+  {id:'kitchen',color:'#22b07d', open:()=>openKitchen()},
   {id:'castle', color:'#7b61ff', soon:true}
 ];
 const STICKERS=['⭐','🏆','🚗','🏎️','🚓','🚒','🚜','🚀','🦁','🐶','🐱','🦊','🐸','🐵','🦄','🐢','🍓','🌈','⚽','🎈'];
@@ -745,8 +878,9 @@ function progHeroes(){ const r=store.get('rpg',{})||{}; return (r.heroes||[]).fi
 const heroLvl=h=>[0,3,6,10,15].filter(x=>(h.stars||0)>=x).length;
 function renderProgress(){
   const best=Math.max(0,...Object.values(bests).map(Number).filter(n=>n>=0));
-  const chips=[`🪙 ${coins}`,`⭐ ${stickers.length}`,`🪐 ${passport.length}/${LANDABLE()}`];
+  const chips=[`🪙 ${coins}`,`⭐ ${stickers.length}`,`🪐 ${passport.length}/${LANDABLE()}`,`🐾 ${zDone.length}/${ANIMALS.length}`];
   if(best) chips.push(`🏁 ${best}`);
+  if(kServed) chips.push(`🧁 ${kServed}`);
   progHeroes().slice(0,4).forEach(h=>chips.push(`🛡️ ${h.name.trim().replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')} · ${'★'.repeat(heroLvl(h))}`));
   $('#progRow').innerHTML=chips.map(c=>`<span>${c}</span>`).join('');
   const due=Date.now()-new Date(store.get('backupAt',0)).getTime()>14*864e5 && (coins>0||stickers.length>0||progHeroes().length>0);
@@ -754,7 +888,7 @@ function renderProgress(){
 }
 $('#prog').addEventListener('click',()=>{
   tone(700,.1,'triangle');
-  say(t('progSay',{c:coins,s:stickers.length,p:passport.length,tot:LANDABLE()})+' '+progHeroes().map(h=>t('progHero',{h:h.name.trim(),l:heroLvl(h)})).join(' '));
+  say(t('progSay',{c:coins,s:stickers.length,p:passport.length,tot:LANDABLE(),z:zDone.length,zt:ANIMALS.length})+' '+progHeroes().map(h=>t('progHero',{h:h.name.trim(),l:heroLvl(h)})).join(' '));
 });
 let bkMsg='', bkPending=null;
 function renderBk(){
@@ -1718,6 +1852,559 @@ function sLoop(now){
   if(S){ sUpdate(dt); if(S) sDraw(); }
   if(S) sRaf=requestAnimationFrame(sLoop);
 }
+
+/* ===================================================================
+   ZWIERZAKI — animals built from letters. Letters are drawn from stroke paths (one font for building and tracing).
+   A glyph is W units wide and 100 high; separate strokes start with M, in the order a child writes them.
+   =================================================================== */
+const GLYPH={
+  O:{w:80,d:'M40 4 A36 46 0 0 0 40 96 A36 46 0 0 0 40 4'},
+  C:{w:78,d:'M65.5 17.5 A36 46 0 1 0 65.5 82.5'},
+  G:{w:80,d:'M65.5 17.5 A36 46 0 1 0 75.5 58 H46'},
+  J:{w:60,d:'M48 4 V70 A22 26 0 0 1 4 70'},
+  I:{w:20,d:'M10 4 V96'},
+  S:{w:70,d:'M58.4 15.5 A27 23 0 1 0 35 50 A27 23 0 1 1 11.6 84.5'},
+  V:{w:80,d:'M4 4 L40 96 L76 4'},
+  X:{w:80,d:'M4 4 L76 96 M76 4 L4 96'},
+  Y:{w:80,d:'M4 4 L40 50 M76 4 L40 50 L40 96'},
+  L:{w:60,d:'M8 4 V92 H56'},
+  U:{w:72,d:'M6 4 V60 A30 36 0 0 0 66 60 V4'},
+  D:{w:72,d:'M8 4 V96 M8 4 H26 A40 46 0 0 1 26 96 H8'},
+  M:{w:88,d:'M6 96 V4 L44 60 L82 4 V96'},
+  W:{w:100,d:'M4 4 L26 96 L50 30 L74 96 L96 4'},
+  A:{w:84,d:'M4 96 L42 4 L80 96 M18 62 H66'}
+};
+// spoken letter names: Polish children learn "jot", "eł", "żet"…; English lets the voice read the letter
+const LETTER_SAY={pl:{A:'a',Ą:'ą',B:'be',C:'ce',Ć:'cie',D:'de',E:'e',Ę:'ę',F:'ef',G:'gie',H:'ha',I:'i',J:'jot',K:'ka',L:'el',Ł:'eł',M:'em',N:'en',Ń:'eń',O:'o',Ó:'o z kreską',P:'pe',R:'er',S:'es',Ś:'eś',T:'te',U:'u',W:'wu',Y:'igrek',Z:'zet',Ź:'ziet',Ż:'żet'}};
+const ALPHABET={pl:'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ',en:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'};
+const TWINS=['SŚ','ZŻŹ','LŁ','OÓ','CĆ','NŃ','AĄ','EĘ'];
+/* Scene is 200 x 140. Part: ch letter, x/y centre, h height, sx width factor, r rotation (deg), c colour, n part name (list order = build order), z drawing layer.
+   bg: grass | water. say: the sound the animal "makes" (spoken). */
+const ANIMALS=[
+ {k:'snake',emoji:'🐍',name:{pl:'Wąż',en:'Snake'},acc:{pl:'węża',en:'the snake'},bg:'grass',trace:'S',
+  say:{pl:'Sssss! Sssss!',en:'Hissss! Hissss!'},
+  fact:{pl:'Wąż nie ma nóg, a i tak szybko pełza. Językiem wącha powietrze.',en:'A snake has no legs but still moves fast. It smells the air with its tongue.'},
+  parts:[{ch:'S',x:100,y:80,h:96,sx:1.25,c:'#2bb34a',n:{pl:'ciało',en:'body'}},
+         {ch:'O',x:138,y:42,h:24,sx:1.2,c:'#2bb34a',n:{pl:'głowa',en:'head'},z:1},
+         {ch:'Y',x:158,y:42,h:20,r:90,c:'#e63946',n:{pl:'język',en:'tongue'},z:-1}],
+  eyes:[[141,37]]},
+ {k:'snail',emoji:'🐌',name:{pl:'Ślimak',en:'Snail'},acc:{pl:'ślimaka',en:'the snail'},bg:'grass',trace:'L',
+  say:{pl:'Ślim, ślim, powolutku!',en:'Slowly, slowly!'},
+  fact:{pl:'Ślimak nosi swój domek na plecach. Kiedy się boi, chowa się w muszli.',en:'A snail carries its house on its back. When it is scared, it hides in its shell.'},
+  parts:[{ch:'L',x:98,y:96,h:60,sx:1.9,c:'#c9a27a',n:{pl:'ciałko',en:'body'}},
+         {ch:'G',x:112,y:84,h:54,c:'#e07a2b',n:{pl:'muszla',en:'shell'},z:1},
+         {ch:'Y',x:72,y:56,h:24,c:'#c9a27a',n:{pl:'czułki',en:'feelers'}}],
+  eyes:[[64,46],[80,46]]},
+ {k:'swan',emoji:'🦢',name:{pl:'Łabędź',en:'Swan'},acc:{pl:'łabędzia',en:'the swan'},bg:'water',trace:'U',
+  say:{pl:'Gę, gę!',en:'Honk, honk!'},
+  fact:{pl:'Łabędź pływa po jeziorze i ma bardzo długą szyję.',en:'A swan swims on the lake and has a very long neck.'},
+  parts:[{ch:'U',x:88,y:98,h:44,sx:2.2,c:'#f4f6fa',n:{pl:'ciało',en:'body'},z:1},
+         {ch:'S',x:128,y:66,h:66,sx:.75,c:'#f4f6fa',n:{pl:'szyja',en:'neck'}},
+         {ch:'V',x:154,y:42,h:14,r:-90,c:'#ff7f11',n:{pl:'dziób',en:'beak'}}],
+  eyes:[[142,38]]},
+ {k:'rabbit',emoji:'🐰',name:{pl:'Królik',en:'Rabbit'},acc:{pl:'królika',en:'the rabbit'},bg:'grass',trace:'V',
+  say:{pl:'Hop, hop, hop!',en:'Hop, hop, hop!'},
+  fact:{pl:'Królik ma długie uszy i bardzo dobrze słyszy. Lubi jeść marchewkę i trawę.',en:'A rabbit has long ears and hears very well. It likes carrots and grass.'},
+  parts:[{ch:'O',x:100,y:100,h:52,sx:1.1,c:'#b9c3d3',n:{pl:'brzuszek',en:'tummy'}},
+         {ch:'O',x:100,y:62,h:34,sx:1.1,c:'#b9c3d3',n:{pl:'głowa',en:'head'},z:1},
+         {ch:'V',x:100,y:30,h:44,sx:.8,c:'#b9c3d3',n:{pl:'uszy',en:'ears'}},
+         {ch:'O',x:128,y:116,h:14,c:'#ffffff',n:{pl:'ogonek',en:'tail'}}],
+  eyes:[[93,59],[107,59]]},
+ {k:'fish',emoji:'🐟',name:{pl:'Ryba',en:'Fish'},acc:{pl:'rybę',en:'the fish'},bg:'water',trace:'O',
+  say:{pl:'Blub, blub, blub!',en:'Blub, blub, blub!'},
+  fact:{pl:'Ryba mieszka w wodzie i oddycha skrzelami.',en:'A fish lives in water and breathes with its gills.'},
+  parts:[{ch:'O',x:92,y:74,h:56,sx:1.7,c:'#ff7f11',n:{pl:'ciało',en:'body'}},
+         {ch:'V',x:152,y:74,h:40,r:90,c:'#ffc800',n:{pl:'ogon',en:'tail'},z:-1},
+         {ch:'O',x:44,y:44,h:12,c:'#bfeaff',n:{pl:'bąbelek',en:'bubble'}},
+         {ch:'O',x:36,y:26,h:9,c:'#bfeaff',n:{pl:'bąbelek',en:'bubble'}}],
+  eyes:[[70,68]]},
+ {k:'spider',emoji:'🕷️',name:{pl:'Pająk',en:'Spider'},acc:{pl:'pająka',en:'the spider'},bg:'grass',trace:'X',
+  say:{pl:'Tup, tup, tup, tup!',en:'Tip, tap, tip, tap!'},
+  fact:{pl:'Pająk ma osiem nóg i tka sieć z cieniutkiej nitki.',en:'A spider has eight legs and weaves a web from a very thin thread.'},
+  parts:[{ch:'O',x:100,y:86,h:40,c:'#8a4fff',n:{pl:'brzuszek',en:'tummy'},z:1},
+         {ch:'O',x:100,y:58,h:22,c:'#8a4fff',n:{pl:'głowa',en:'head'},z:1},
+         {ch:'X',x:100,y:84,h:58,sx:1.9,c:'#2a2e38',n:{pl:'nogi',en:'legs'}},
+         {ch:'X',x:100,y:84,h:40,sx:2.6,c:'#2a2e38',n:{pl:'nogi',en:'legs'}}],
+  eyes:[[95,56],[105,56]],thread:1},
+ {k:'turtle',emoji:'🐢',name:{pl:'Żółw',en:'Turtle'},acc:{pl:'żółwia',en:'the turtle'},bg:'grass',trace:'D',
+  say:{pl:'Powoli, powoli, ale do celu!',en:'Slow and steady!'},
+  fact:{pl:'Żółw ma twardą skorupę. Może żyć ponad sto lat.',en:'A turtle has a hard shell. It can live more than a hundred years.'},
+  parts:[{ch:'D',x:108,y:84,h:90,sx:.75,r:-90,c:'#1f7a43',n:{pl:'skorupa',en:'shell'},z:1},
+         {ch:'O',x:64,y:94,h:26,sx:1.1,c:'#6fbf4a',n:{pl:'głowa',en:'head'}},
+         {ch:'I',x:84,y:112,h:26,c:'#6fbf4a',n:{pl:'noga',en:'leg'}},
+         {ch:'I',x:132,y:112,h:26,c:'#6fbf4a',n:{pl:'noga',en:'leg'}}],
+  eyes:[[60,90]]},
+ {k:'octopus',emoji:'🐙',name:{pl:'Ośmiornica',en:'Octopus'},acc:{pl:'ośmiornicę',en:'the octopus'},bg:'water',trace:'S',
+  say:{pl:'Plum, plum, chlup!',en:'Splish, splash!'},
+  fact:{pl:'Ośmiornica ma osiem ramion i trzy serca. Potrafi zmieniać kolor!',en:'An octopus has eight arms and three hearts. It can change colour!'},
+  parts:[{ch:'O',x:100,y:62,h:62,sx:1.15,c:'#ff7eb6',n:{pl:'głowa',en:'head'},z:-1},
+         {ch:'S',x:70,y:106,h:36,sx:.7,c:'#ff7eb6',n:{pl:'ramię',en:'arm'}},
+         {ch:'S',x:90,y:108,h:36,sx:.7,c:'#ff7eb6',n:{pl:'ramię',en:'arm'}},
+         {ch:'S',x:110,y:108,h:36,sx:.7,c:'#ff7eb6',n:{pl:'ramię',en:'arm'}},
+         {ch:'S',x:130,y:106,h:36,sx:.7,c:'#ff7eb6',n:{pl:'ramię',en:'arm'}}],
+  eyes:[[89,64],[111,64]]},
+ {k:'butterfly',emoji:'🦋',name:{pl:'Motyl',en:'Butterfly'},acc:{pl:'motyla',en:'the butterfly'},bg:'grass',trace:'I',
+  say:{pl:'Frr, frr, frr!',en:'Flutter, flutter!'},
+  fact:{pl:'Motyl był kiedyś gąsienicą. Smakuje nóżkami!',en:'A butterfly was once a caterpillar. It tastes with its feet!'},
+  parts:[{ch:'I',x:100,y:78,h:62,c:'#2a2e38',n:{pl:'tułów',en:'body'},z:1},
+         {ch:'O',x:72,y:56,h:48,c:'#1e6fff',n:{pl:'skrzydło',en:'wing'}},
+         {ch:'O',x:128,y:56,h:48,c:'#1e6fff',n:{pl:'skrzydło',en:'wing'}},
+         {ch:'O',x:80,y:96,h:30,c:'#5ec8ff',n:{pl:'małe skrzydło',en:'small wing'}},
+         {ch:'O',x:120,y:96,h:30,c:'#5ec8ff',n:{pl:'małe skrzydło',en:'small wing'}},
+         {ch:'V',x:100,y:38,h:22,sx:.8,c:'#2a2e38',n:{pl:'czułki',en:'feelers'}}],
+  eyes:[]},
+ {k:'elephant',emoji:'🐘',name:{pl:'Słoń',en:'Elephant'},acc:{pl:'słonia',en:'the elephant'},bg:'grass',trace:'J',
+  say:{pl:'Tru tu tu! Tru tu tu!',en:'Toot toot! Toot toot!'},
+  fact:{pl:'Słoń to największe zwierzę na lądzie. Trąbą pije wodę i podnosi rzeczy.',en:'The elephant is the biggest animal on land. It drinks and picks things up with its trunk.'},
+  parts:[{ch:'O',x:122,y:74,h:64,sx:1.45,c:'#9aa3b2',n:{pl:'brzuch',en:'tummy'}},
+         {ch:'O',x:72,y:60,h:46,c:'#9aa3b2',n:{pl:'głowa',en:'head'},z:2},
+         {ch:'J',x:52,y:94,h:48,c:'#9aa3b2',n:{pl:'trąba',en:'trunk'},z:1},
+         {ch:'C',x:78,y:60,h:28,c:'#7d8696',n:{pl:'ucho',en:'ear'},z:3},
+         {ch:'I',x:100,y:112,h:34,c:'#9aa3b2',n:{pl:'noga',en:'leg'},z:-1},
+         {ch:'I',x:144,y:112,h:34,c:'#9aa3b2',n:{pl:'noga',en:'leg'},z:-1}],
+  eyes:[[62,52]]}
+];
+const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16); const f=v=>Math.max(0,Math.min(255,Math.round(v*k))); return '#'+[n>>16,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('');};
+const tint=(hex,k)=>{const n=parseInt(hex.slice(1),16); return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(255-v)*k).toString(16).padStart(2,'0')).join('');};
+const partSW=p=>Math.min(9,Math.max(3.6,p.h*.15));          // stroke width in scene units
+function partTf(p,x=p.x,y=p.y,h=p.h,sx=p.sx||1,r=p.r||0){ const g=GLYPH[p.ch]; return `translate(${x} ${y}) rotate(${r}) scale(${h/100*sx} ${h/100}) translate(${-g.w/2} -50)`; }
+// one letter piece; mode: solid | ghost | glow
+function glyphSvg(p,mode,tf){
+  const g=GLYPH[p.ch], k=100/p.h, sw=partSW(p)*k, out=(partSW(p)+3)*k;
+  tf=tf||partTf(p);
+  if(mode==='ghost') return `<path transform="${tf}" d="${g.d}" fill="none" stroke="#ffffffd0" stroke-width="${sw*.42}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 ${sw*.95}"/>`;
+  if(mode==='glow') return `<path class="zglow" transform="${tf}" d="${g.d}" fill="none" stroke="#fff" stroke-width="${out*1.25}" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;
+  const fill=(p.ch==='O'||p.ch==='D')?tint(p.c,.45):'none';
+  return `<g transform="${tf}"><path d="${g.d}" fill="${fill}" stroke="${shade(p.c,.62)}" stroke-width="${out}" stroke-linecap="round" stroke-linejoin="round"/><path d="${g.d}" fill="none" stroke="${p.c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}
+const eyeSvg=([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" stroke="#14213d" stroke-width="1"/><circle cx="${x+.6}" cy="${y+.4}" r="2" fill="#14213d"/>`;
+const drawOrder=a=>a.parts.map((p,i)=>i).sort((i,j)=>(a.parts[i].z||0)-(a.parts[j].z||0)||i-j);   // back to front
+function animalSvg(a,placed,ghosts){       // placed: null = all solid; otherwise a Set of placed part indices
+  let s=a.thread?'<path d="M100 0 V48" stroke="#ffffffcc" stroke-width="1.2"/>':'';
+  drawOrder(a).forEach(i=>{ const p=a.parts[i], on=!placed||placed.has(i);
+    s+=on?glyphSvg(p,'solid'):ghosts?glyphSvg(p,'ghost'):''; });
+  if(!placed||placed.size===a.parts.length) s+=a.eyes.map(eyeSvg).join('');
+  return s;
+}
+const BG={grass:'<rect width="200" height="140" fill="#bfe6ff"/><rect y="118" width="200" height="22" fill="#7ccf6a"/><circle cx="176" cy="22" r="11" fill="#ffd54a"/>',
+          water:'<rect width="200" height="140" fill="#bfe6ff"/><rect y="40" width="200" height="100" fill="#5ec8ff"/><path d="M0 40 Q12 35 25 40 T50 40 T75 40 T100 40 T125 40 T150 40 T175 40 T200 40" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>'};
+/* ---------- Zwierzaki: screens ---------- */
+let zDone=store.get('zoo',[]), zLetters=store.get('zooLetters',[]), Z=null, zTimer=0;
+const zName=a=>a.name[lang]||a.name.en, zLow=a=>zName(a).toLowerCase();
+const lname=L=>(LETTER_SAY[lang]||{})[L]||L;
+const zFirst=a=>zName(a).charAt(0).toUpperCase();
+const svgPt=(el,e)=>{ const m=el.getScreenCTM(); if(!m) return {x:0,y:0}; const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()); return {x:p.x,y:p.y}; };
+const zSay=s=>{ if(Z) Z.last=s; say(s); };
+const zLater=(f,ms)=>{ const tok=Z&&Z.tok; return setTimeout(()=>{ if(Z&&Z.tok===tok&&$('#zgame').classList.contains('on')) f(); },ms); };
+const zAnimalCard=(a,full)=>`<svg viewBox="0 0 200 140">${BG[a.bg]}<g class="zan">${animalSvg(a)}</g></svg>`;
+
+function openZoo(quiet){
+  if(Z) Z.tok=-1; Z=null; clearTimeout(zTimer);
+  show('zoo'); renderZoo(); $('#zoo').scrollTop=0;
+  if(!quiet) say(t('zooHello'));
+}
+function renderZoo(){
+  $('#coinZ').textContent=coins;
+  const next=ANIMALS.find(a=>!zDone.includes(a.k));
+  $('#zgrid').innerHTML=ANIMALS.map(a=>{ const d=zDone.includes(a.k);
+    return `<button class="zcard ${d?'':'new'} ${next===a?'next':''}" data-za="${a.k}">${zAnimalCard(a,d)}${d?'<span class="zok">✅</span><span class="zre" data-zre="'+a.k+'" aria-label="again">🔁</span>':''}<span>${zName(a)}</span></button>`; }).join('');
+  $('#zwall').innerHTML=[...ALPHABET[lang]].map(L=>`<button class="${zLetters.includes(L)?'got':''}" data-zl="${L}">${L}</button>`).join('');
+}
+$('#zgrid').addEventListener('click',e=>{
+  const re=e.target.closest('[data-zre]'), b=e.target.closest('[data-za]'); if(!b) return;
+  const a=ANIMALS.find(x=>x.k===b.dataset.za);
+  if(re||!zDone.includes(a.k)){ tone(660,.12,'triangle'); startAnimal(a); return; }
+  b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); tone(620,.1,'triangle');
+  say(zName(a)+'! '+(a.say[lang]||a.say.en)+' '+(a.fact[lang]||a.fact.en));
+});
+$('#zwall').addEventListener('click',e=>{ const b=e.target.closest('[data-zl]'); if(!b) return; tone(700,.08,'triangle'); say(lname(b.dataset.zl)); });
+
+/* one round: build from letters → the animal comes alive → trace a letter → first letter of its name → into the zoo */
+const Z_STEPS=['build','trace','quiz'];
+function startAnimal(a){
+  clearTimeout(zTimer);
+  const order=a.parts.map((p,i)=>i).sort(()=>Math.random()-.5);
+  Z={a,tok:Math.random(),step:'build',placed:new Set(),q:a.parts.map((p,i)=>i),miss:0,
+     tray:order.map((pi,k)=>({pi,ch:a.parts[pi].ch,k,used:false})),drag:null,last:''};
+  show('zgame'); zRender();
+  const p=a.parts[0];
+  zSay(t('zBuild',{a:a.acc[lang]||a.acc.en})+' '+t('zFind',{l:lname(p.ch),p:p.n[lang]||p.n.en}));
+  zIdle();
+}
+function zIdle(){ clearTimeout(zTimer); zTimer=zLater(()=>{ if(Z.step==='build'){ Z.miss=9; zRender(); } },9000); }
+const trayXY=(k,n)=>[200*(k+.5)/n,170];
+function zSteps(){ const i=Z_STEPS.indexOf(Z.step==='alive'?'build':Z.step==='done'?'quiz':Z.step);
+  $('#zsteps').innerHTML=Z_STEPS.map((s,j)=>`<i class="${j<i||Z.step==='done'?'done':j===i?'on':''}"></i>`).join(''); }
+function zRender(){
+  const a=Z.a, st=$('#zst'); zSteps(); st.dataset.step=Z.step;
+  let h='', bar=`<button class="mid" data-zrep aria-label="repeat">🔊</button>`;
+  if(Z.step==='trace'){ st.innerHTML=traceSvg(); $('#zbar').innerHTML=bar; return; }
+  h+=`<g><clipPath id="zclip"><rect width="200" height="140" rx="12"/></clipPath><g clip-path="url(#zclip)">${BG[a.bg]}`;
+  if(Z.step==='build'){
+    drawOrder(a).forEach(i=>{ const p=a.parts[i];
+      if(Z.placed.has(i)) h+=`<g class="${Z.justPlaced===i?'zpop':''}">${glyphSvg(p,'solid')}</g>`;
+      else if(i===Z.q[0]) h+=glyphSvg(p,'glow')+glyphSvg(p,'ghost');
+      else h+=glyphSvg(p,'ghost'); });
+    if(Z.placed.size===a.parts.length) h+=a.eyes.map(eyeSvg).join('');
+  } else h+=`<g class="zalive" data-zanimal>${animalSvg(a)}</g>`;
+  h+='</g></g>';
+  if(Z.step==='build'){
+    h+='<rect x="2" y="146" width="196" height="48" rx="12" fill="#fff" opacity=".9"/>';
+    const need=Z.q.length?a.parts[Z.q[0]].ch:'', n=Z.tray.length; st.dataset.need=need;
+    let hinted=false;
+    Z.tray.forEach(tp=>{ if(tp.used) return; const [x,y]=trayXY(tp.k,n), p=a.parts[tp.pi];
+      const hint=!hinted&&Z.miss>=2&&tp.ch===need; if(hint) hinted=true;
+      const s={...p,x:0,y:0,h:30,sx:1,r:0};
+      h+=`<g class="zpc ${hint?'zhint':''}" data-pc="${tp.k}" data-ch="${tp.ch}" transform="translate(${x} ${y})"><rect x="-16" y="-22" width="32" height="44" fill="transparent"/><g class="zin">${glyphSvg(s,'solid')}</g></g>`; });
+  }
+  if(Z.step==='done') h+=`<text x="178" y="34" font-size="30" text-anchor="middle" class="zpop">${a.emoji}</text>`;
+  st.innerHTML=h;
+  if(Z.step==='alive') bar+=`<button class="big" data-znext>▶</button>`;
+  if(Z.step==='quiz') bar+=Z.opts.map(L=>`<button class="zq" data-zq="${L}">${L}</button>`).join('');
+  if(Z.step==='done'){ const nx=ANIMALS.find(x=>!zDone.includes(x.k)&&x!==a)||ANIMALS[(ANIMALS.indexOf(a)+1)%ANIMALS.length];
+    bar+=`<button class="big alt" data-zoo>${t('zToZoo')}</button><button class="big" data-znexta="${nx.k}">${t('zNextAnimal')} ▶</button>`; }
+  $('#zbar').innerHTML=bar;
+}
+/* building: drag a letter (or just tap it) onto the glowing place */
+function zPlace(tk){
+  const a=Z.a, i=Z.q.shift(); Z.tray.find(x=>x.k===tk).used=true; Z.placed.add(i); Z.justPlaced=i; Z.miss=0;
+  tone(520+Z.placed.size*70,.18,'sine',.18);
+  if(Z.q.length){ const p=a.parts[Z.q[0]]; zRender(); zSay(lname(a.parts[i].ch)+'! '+t('zNext',{l:lname(p.ch),p:p.n[lang]||p.n.en})); zIdle(); return; }
+  clearTimeout(zTimer); zRender();
+  [523,659,784,1047].forEach((f,k)=>tone(f,.22,'sine',.15,k*.12));
+  zLater(()=>{ Z.step='alive'; zRender(); zSay(t('zAlive',{n:zLow(a)})+' '+(a.say[lang]||a.say.en)+' '+(a.fact[lang]||a.fact.en)); },700);
+}
+function zWrong(tk){
+  const tp=Z.tray.find(x=>x.k===tk), need=Z.a.parts[Z.q[0]].ch; Z.miss++;
+  tone(260,.18,'sine',.12); zSay(t('zWrong',{x:lname(tp.ch),l:lname(need)}));
+  zRender(); const g=$(`#zst [data-pc="${tk}"]`); if(g) g.classList.add('zwig');
+}
+const zst=$('#zst');
+zst.addEventListener('pointerdown',e=>{
+  if(!Z) return;
+  if(Z.step==='trace'){ Z.tr.down=true; zst.setPointerCapture(e.pointerId); traceMove(e); return; }
+  if(Z.step!=='build') { if(e.target.closest('[data-zanimal]')){ tone(600,.1,'triangle'); say(Z.a.say[lang]||Z.a.say.en); } return; }
+  const g=e.target.closest('[data-pc]'); if(!g) return;
+  const k=+g.dataset.pc, pt=svgPt(zst,e), [x,y]=trayXY(k,Z.tray.length);
+  Z.drag={k,g,x,y,sx:pt.x,sy:pt.y,moved:0}; zst.setPointerCapture(e.pointerId); g.classList.remove('zhint','zwig');
+});
+zst.addEventListener('pointermove',e=>{
+  if(!Z) return;
+  if(Z.step==='trace'){ if(Z.tr.down) traceMove(e); return; }
+  const d=Z.drag; if(!d) return; const pt=svgPt(zst,e), dx=pt.x-d.sx, dy=pt.y-d.sy;
+  d.moved=Math.max(d.moved,Math.hypot(dx,dy));
+  if(d.moved>3) d.g.setAttribute('transform',`translate(${d.x+dx} ${d.y+dy-8}) scale(1.25)`);
+});
+const zUp=e=>{
+  if(!Z) return;
+  if(Z.step==='trace'){ Z.tr.down=false; return; }
+  const d=Z.drag; if(!d) return; Z.drag=null;
+  const tp=Z.tray.find(x=>x.k===d.k), need=Z.q.length?Z.a.parts[Z.q[0]].ch:'', pt=svgPt(zst,e);
+  if(d.moved<=3){ if(tp.ch===need) zPlace(d.k); else { tone(500,.08,'triangle'); zSay(t('zTap',{x:lname(tp.ch)})+' '+t('zFindShort',{l:lname(need)})); } return; }
+  if(pt.y<142){ if(tp.ch===need) zPlace(d.k); else zWrong(d.k); }
+  else zRender();
+};
+zst.addEventListener('pointerup',zUp); zst.addEventListener('pointercancel',zUp);
+
+/* tracing: follow the letter's strokes in writing order */
+function traceStart(){
+  const ch=Z.a.trace, g=GLYPH[ch];
+  Z.step='trace'; Z.tr={ch,strokes:g.d.split(/(?=M)/).map(s=>s.trim()),i:0,p:0,len:[],down:false};
+  zRender();
+  Z.tr.len=[...$$('#zst [data-ts]')].map(el=>el.getTotalLength());
+  traceDraw();
+  zSay(t('zTrace',{l:lname(ch)}));
+}
+function traceSvg(){
+  const T=Z.tr, p={ch:T.ch,x:100,y:96,h:150,c:Z.a.parts.find(q=>q.ch===T.ch)?.c||'#e63946'}, tf=partTf(p), k=100/p.h, col=p.c==='#f4f6fa'||p.c==='#ffffff'?'#5ec8ff':p.c;
+  let s=`<rect x="4" y="4" width="192" height="188" rx="16" fill="#fff"/><g transform="${tf}">`;
+  T.strokes.forEach((d,i)=>{ s+=`<path d="${d}" fill="none" stroke="#e8edf5" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`; });
+  T.strokes.forEach((d,i)=>{ s+=`<path data-ts="${i}" d="${d}" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round"/>`; });
+  T.strokes.forEach((d,i)=>{ s+=`<path data-ti="${i}" d="${d}" fill="none" stroke="${col}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 9999"/>`; });
+  s+=`<circle id="tdot" r="9" fill="#e63946" stroke="#fff" stroke-width="3" class="zdot"/><circle id="tnext" r="4" fill="#e63946" opacity=".5"/></g>`;
+  return s;
+}
+function traceDraw(){
+  const T=Z.tr;
+  T.strokes.forEach((d,i)=>{ const el=$(`#zst [data-ti="${i}"]`); if(!el) return; const L=T.len[i];
+    el.setAttribute('stroke-dasharray', i<T.i?`${L+1} 9999`:i===T.i?`${T.p} 9999`:'0 9999'); });
+  const dot=$('#tdot'), nx=$('#tnext');
+  if(T.i>=T.strokes.length){ dot.setAttribute('r',0); nx.setAttribute('r',0); return; }
+  const el=$(`#zst [data-ts="${T.i}"]`), q=el.getPointAtLength(T.p), q2=el.getPointAtLength(Math.min(T.len[T.i],T.p+14));
+  dot.setAttribute('cx',q.x); dot.setAttribute('cy',q.y); nx.setAttribute('cx',q2.x); nx.setAttribute('cy',q2.y);
+}
+function traceMove(e){
+  const T=Z.tr; if(T.i>=T.strokes.length) return;
+  const el=$(`#zst [data-ts="${T.i}"]`), m=el.getScreenCTM(); if(!m) return;
+  const f=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()), L=T.len[T.i];
+  let best=T.p;
+  for(let s=T.p;s<=Math.min(L,T.p+36);s+=2){ const q=el.getPointAtLength(s); if(Math.hypot(q.x-f.x,q.y-f.y)<24) best=s; }
+  if(best<=T.p) return;
+  T.p=best;
+  if(T.p>=L-3){ T.i++; T.p=0; tone(620+T.i*90,.15,'sine',.16);
+    if(T.i>=T.strokes.length){ traceDraw(); [523,659,784].forEach((f,k)=>tone(f,.2,'sine',.15,k*.12)); zSay(t('zTraceOk',{l:lname(T.ch)})); zLater(quizStart,2600); return; } }
+  traceDraw();
+}
+/* first letter of the animal's name */
+function quizStart(){
+  const a=Z.a, L=zFirst(a), twin=TWINS.find(w=>w.includes(L))||L;
+  const pool=[...ALPHABET[lang]].filter(x=>!twin.includes(x)&&!'ĄĘŃÓQXV'.includes(x)).sort(()=>Math.random()-.5);
+  const opts=[L]; for(const x of pool){ if(opts.length>=3) break; if(!opts.some(o=>(TWINS.find(w=>w.includes(o))||o).includes(x))) opts.push(x); }
+  Z.step='quiz'; Z.opts=opts.sort(()=>Math.random()-.5); zRender();
+  zSay(t('zQuiz',{n:zLow(a)}));
+}
+function zFinish(){
+  const a=Z.a, first=!zDone.includes(a.k);
+  Z.step='done';
+  if(first){ zDone.push(a.k); store.set('zoo',zDone); stickers.push(a.emoji); store.set('stickers',stickers); }
+  [zFirst(a),...a.parts.map(p=>p.ch),a.trace].forEach(L=>{ if(!zLetters.includes(L)) zLetters.push(L); }); store.set('zooLetters',zLetters);
+  reward(first?3:1); zRender();
+  [523,659,784,1047,1319].forEach((f,k)=>tone(f,.25,'sine',.15,k*.13));
+  zLater(()=>zSay(t(zDone.length===ANIMALS.length&&first?'zAll':'zDone',{N:zName(a),n:zLow(a)})),1300);
+}
+$('#zbar').addEventListener('click',e=>{
+  if(!Z) return; const g=a=>e.target.closest('['+a+']');
+  if(g('data-zrep')){ if(Z.last) say(Z.last); }
+  else if(g('data-znext')){ tone(660,.1,'triangle'); traceStart(); }
+  else if(g('data-znexta')){ startAnimal(ANIMALS.find(x=>x.k===g('data-znexta').dataset.znexta)); }
+  else if(g('data-zq')){ const b=g('data-zq'), L=b.dataset.zq, a=Z.a;
+    if(L===zFirst(a)){ tone(784,.2,'sine',.18); zSay(t('zQuizOk',{N:zName(a),l:lname(L)})); Z.step='wait'; zLater(zFinish,2400); }
+    else { b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); tone(260,.18,'sine',.12); zSay(t('zQuizNo',{x:lname(L),n:zLow(a)})); } }
+});
+document.addEventListener('click',e=>{ if(e.target.closest('[data-zoo]')) openZoo(true); });
+
+/* ===================================================================
+   KUCHNIA — animals from the letter zoo order food. Count the ingredients, stir, bake or fry, decorate, serve.
+   Items: g = grammatical gender (pl), pl = accusative forms [1, 2–4, 5+], nom = name for "to jest…".
+   =================================================================== */
+const KITEMS={
+  egg:       {e:'🥚',g:'n',pl:['jajko','jajka','jajek'],nom:'jajko',en:['egg','eggs'],enNom:'an egg'},
+  milk:      {e:'🥛',g:'f',pl:['szklankę mleka','szklanki mleka','szklanek mleka'],nom:'mleko',en:['glass of milk','glasses of milk'],enNom:'milk'},
+  flour:     {e:'🌾',g:'f',pl:['miarkę mąki','miarki mąki','miarek mąki'],nom:'mąka',en:['scoop of flour','scoops of flour'],enNom:'flour'},
+  butter:    {e:'🧈',g:'f',pl:['kostkę masła','kostki masła','kostek masła'],nom:'masło',en:['piece of butter','pieces of butter'],enNom:'butter'},
+  water:     {e:'💧',g:'f',pl:['szklankę wody','szklanki wody','szklanek wody'],nom:'woda',en:['glass of water','glasses of water'],enNom:'water'},
+  tomato:    {e:'🍅',g:'m',pl:['pomidor','pomidory','pomidorów'],nom:'pomidor',en:['tomato','tomatoes'],enNom:'a tomato'},
+  olive:     {e:'🫒',g:'f',pl:['oliwkę','oliwki','oliwek'],nom:'oliwka',en:['olive','olives'],enNom:'an olive'},
+  cheese:    {e:'🧀',g:'m',pl:['kawałek sera','kawałki sera','kawałków sera'],nom:'ser',en:['piece of cheese','pieces of cheese'],enNom:'cheese'},
+  strawberry:{e:'🍓',g:'f',pl:['truskawkę','truskawki','truskawek'],nom:'truskawka',en:['strawberry','strawberries'],enNom:'a strawberry'},
+  blueberry: {e:'🫐',g:'f',pl:['borówkę','borówki','borówek'],nom:'borówka',en:['blueberry','blueberries'],enNom:'a blueberry'},
+  cherry:    {e:'🍒',g:'f',pl:['czereśnię','czereśnie','czereśni'],nom:'czereśnia',en:['cherry','cherries'],enNom:'a cherry'},
+  candle:    {e:'🕯️',g:'f',pl:['świeczkę','świeczki','świeczek'],nom:'świeczka',en:['candle','candles'],enNom:'a candle'}
+};
+const RECIPES=[
+  {k:'pancakes',e:'🥞',acc:{pl:'naleśniki',en:'pancakes'},ing:['egg','milk','flour'],steps:['ing','mix','fry','top'],top:['strawberry','blueberry','cherry'],batter:'#f6dca0'},
+  {k:'cookies', e:'🍪',acc:{pl:'ciasteczka',en:'cookies'},ing:['flour','butter','egg'],steps:['ing','mix','shape','bake','icing'],batter:'#e8c48a'},
+  {k:'pizza',   e:'🍕',acc:{pl:'pizzę',en:'a pizza'},ing:['flour','water'],steps:['ing','mix','top','bake','cut'],top:['tomato','olive','cheese'],batter:'#f1e2c4'},
+  {k:'cake',    e:'🎂',acc:{pl:'tort',en:'a birthday cake'},ing:['egg','flour','milk'],steps:['ing','mix','bake','icing','top'],top:['candle'],batter:'#f3d08a'}];
+const KSHAPES=['star','heart','circle','triangle','square'], KICING=['pink','yellow','blue','green','purple','white','brown'];
+let K=null, kServed=store.get('kitchen',0), kRecipes=store.get('kitchenR',[]), kPrev='';
+const kLvl=()=>kServed<3?0:kServed<8?1:2;                 // 0: 1–3 with slots, 1: up to 5 with slots, 2: up to 10, count yourself and tick
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+const numW=n=>NUMWORDS[lang]?NUMWORDS[lang](n,'nom'):String(n);
+function countOf(k,n){ const it=KITEMS[k];
+  if(lang==='pl'){ const num=n===1?{m:'jeden',f:'jedną',n:'jedno'}[it.g]:n===2&&it.g==='f'?'dwie':NUMWORDS.pl(n,'nom'); return num+' '+PLURAL.pl(n,it.pl); }
+  return n+' '+(n===1?it.en[0]:it.en[1]); }
+const itemName=k=>{ const it=KITEMS[k]; return lang==='pl'?it.nom:(it.enNom||it.en[0]); };
+const kSay=s=>{ if(K) K.last=s; say(s); };
+const kOn=()=>$('#kitchen').classList.contains('on');
+const kLater=(f,ms)=>{ const tok=K&&K.tok; return setTimeout(()=>{ if(K&&K.tok===tok&&kOn()) f(); },ms); };
+const shapeP=(k,x,y,s,fill,extra='')=>`<g transform="translate(${x-25*s} ${y-25*s}) scale(${s})" fill="${fill}" ${extra}>${DEC_P[k]}</g>`;
+
+function openKitchen(){ newOrder(true); show('kitchen'); }
+function newOrder(hello){
+  const lv=kLvl(), r=pick(RECIPES.filter(x=>x.k!==kPrev)); kPrev=r.k;
+  const zooA=ANIMALS.filter(a=>zDone.includes(a.k)), cust=pick(zooA.length?zooA:ANIMALS);
+  const ingR=[[1,2],[1,3],[2,4]][lv], topR=[[1,3],[2,5],[4,10]][lv];
+  K={r,cust,tok:Math.random(),si:0,lv,last:'',done:{},
+     ing:r.ing.map(k=>({k,n:rnd(...ingR)})),ii:0,cnt:0,items:[],
+     mix:0,turn:0,ang:null,baked:false,baking:false,
+     shape:pick(KSHAPES),shaped:false,icing:pick(KICING),iced:false,
+     top:r.top?pick(r.top):'',topN:r.k==='cake'?rnd(...[[1,3],[3,6],[4,9]][lv]):rnd(...topR),placed:0,
+     cut:pick(lv<2?[2,3,4]:[2,4,6,8]),cutDone:0,served:false};
+  $('#coinKi').textContent=coins;
+  kRender(); kStart(hello);
+}
+const kStep=()=>K.r.steps[K.si]||'serve';
+function kStart(hello){
+  const s=kStep(), a=K.cust; let line=''; K.busy=false;
+  if(hello) line=t('kHello',{a:lang==='pl'?zName(a):zLow(a),d:K.r.acc[lang]||K.r.acc.en})+' ';
+  if(s==='ing'){ K.cnt=0; line+=t('kAdd',{c:countOf(K.ing[K.ii].k,K.ing[K.ii].n)}); }
+  else if(s==='mix') line+=t('kMix');
+  else if(s==='bake') line+=t('kOven');
+  else if(s==='fry') line+=t('kPan');
+  else if(s==='shape') line+=t('kShape',{a:lang==='pl'?zName(a):zLow(a),s:t('kgen_'+K.shape)});
+  else if(s==='icing') line+=t('kIcing',{c:t(K.icing)});
+  else if(s==='top'){ K.cnt=0; line+=t(K.top==='candle'?'kCandles':'kPut',{c:countOf(K.top,K.topN)}); }
+  else if(s==='cut') line+=t('kCut',{n:K.cut,w:PLURAL.pl(K.cut,['kawałek','kawałki','kawałków'])});
+  else if(s==='serve') line+=t('kServe');
+  if((s==='ing'||s==='top')&&K.lv===2) line+=' '+t('kCheck');
+  kRender(); kSay(line);
+}
+function kAdvance(){ K.si++; K.cnt=0; kLater(()=>kStart(false),900); }
+
+/* ---------- drawing ---------- */
+function bowlSvg(){
+  const r=K.r, m=K.mix;
+  let s=`<ellipse cx="100" cy="66" rx="60" ry="15" fill="#cfe0f5"/><ellipse cx="100" cy="68" rx="55" ry="11" fill="${r.batter}" opacity="${kStep()==='mix'?.25+.75*m:K.items.length?.25:0}"/>`;
+  K.items.forEach((it,i)=>{ s+=`<text x="${it.x}" y="${it.y}" font-size="15" text-anchor="middle" opacity="${1-m}" class="${it.n?'kpop':''}">${KITEMS[it.k].e}</text>`; it.n=0; });
+  if(kStep()==='mix'){ const a=K.ang==null?-.6:K.ang; s+=`<line x1="100" y1="66" x2="${100+Math.cos(a)*44}" y2="${66+Math.sin(a)*10-30}" stroke="#a0662f" stroke-width="5" stroke-linecap="round"/><ellipse cx="${100+Math.cos(a)*30}" cy="${66+Math.sin(a)*7}" rx="9" ry="5" fill="#a0662f"/>`; }
+  s+=`<path d="M40 66 Q44 118 100 118 Q156 118 160 66 Q156 80 100 81 Q44 80 40 66Z" fill="#5ea8f0" stroke="#2f6fb8" stroke-width="2"/>`;
+  if(kStep()==='mix'){ s+=`<circle cx="176" cy="24" r="16" fill="none" stroke="#fff" stroke-width="6"/><circle cx="176" cy="24" r="16" fill="none" stroke="#2bb34a" stroke-width="6" stroke-dasharray="${m*100.5} 200" transform="rotate(-90 176 24)"/>`; }
+  return s;
+}
+function foodSvg(x0=100,y0=66,sc=1){
+  const r=K.r, st=kStep(); let s='';
+  const icing=K.iced?colorHex(K.icing):null;
+  if(r.k==='cookies'){
+    const dough=K.baked?'#d9a25a':'#f1d29b';
+    if(!K.shaped) s+=`<rect x="40" y="44" width="120" height="50" rx="16" fill="#f1d29b" stroke="#c98b4a" stroke-width="2"/>`;
+    else { s+=`<rect x="34" y="50" width="132" height="54" rx="8" fill="#9aa3b2"/>`;
+      [52,84,116,148].forEach(x=>{ s+=shapeP(K.shape,x,77,.56,dough,'stroke="#a0662f" stroke-width="3"'); if(icing) s+=shapeP(K.shape,x,77,.4,icing,'class="kpop"'); }); }
+  } else if(r.k==='pizza'){
+    s+=`<circle cx="100" cy="66" r="48" fill="${K.baked?'#d9903f':'#f1dcae'}"/><circle cx="100" cy="66" r="40" fill="${K.baked?'#c8402b':'#e2553f'}"/>`;
+    s+=`<circle cx="100" cy="66" r="40" fill="#ffe08a" opacity="${K.baked?.55:.25}"/>`;
+    const n=st==='top'?K.cnt:K.placed; for(let i=0;i<n;i++){ const [x,y]=pizzaSpot(i); s+=`<text x="${x}" y="${y+5}" font-size="15" text-anchor="middle" class="${st==='top'&&i===n-1?'kpop':''}">${KITEMS[K.top].e}</text>`; }
+    if(K.cutDone) for(let i=0;i<K.cutDone;i++){ const a=i/K.cutDone*Math.PI*2-Math.PI/2; s+=`<line x1="100" y1="66" x2="${100+Math.cos(a)*50}" y2="${66+Math.sin(a)*50}" stroke="#fff3e0" stroke-width="3" class="kpop"/>`; }
+  } else if(r.k==='cake'){
+    s+=`<ellipse cx="100" cy="106" rx="62" ry="10" fill="#fff" stroke="#d5dbe6" stroke-width="2"/><rect x="58" y="56" width="84" height="48" rx="8" fill="#f3d08a" stroke="#c98b4a" stroke-width="2"/><rect x="58" y="78" width="84" height="5" fill="#e63946" opacity=".7"/>`;
+    if(icing) s+=`<path d="M56 54 Q56 50 62 50 H138 Q144 50 144 54 V66 Q138 72 132 66 Q126 74 118 66 Q110 74 102 66 Q94 74 86 66 Q78 74 70 66 Q62 72 56 66Z" fill="${icing}" stroke="#0002" stroke-width="1.5" class="kpop"/>`;
+    const n=st==='top'?K.cnt:K.placed, tot=st==='top'?Math.max(K.topN,K.cnt):K.placed;
+    for(let i=0;i<n;i++){ const x=64+(tot<2?36:i*72/(tot-1)); s+=`<g class="${st==='top'&&i===n-1?'kpop':''}"><rect x="${x-2.5}" y="34" width="5" height="17" rx="2" fill="${['#5ec8ff','#ff7eb6','#ffc800','#2bb34a'][i%4]}"/><ellipse cx="${x}" cy="30" rx="3" ry="5" fill="#ff9f1c" class="kglow"/></g>`; }
+  } else if(r.k==='pancakes'){
+    s+=`<ellipse cx="100" cy="100" rx="66" ry="13" fill="#fff" stroke="#d5dbe6" stroke-width="2"/>`;
+    [92,82,72].forEach(y=>{ s+=`<ellipse cx="100" cy="${y}" rx="48" ry="12" fill="#e9b25f" stroke="#b8792c" stroke-width="2"/>`; });
+    const n=st==='top'?K.cnt:K.placed; for(let i=0;i<n;i++){ const x=66+(i%5)*17+(i>=5?8:0), y=i>=5?76:68; s+=`<text x="${x}" y="${y}" font-size="14" text-anchor="middle" class="${st==='top'&&i===n-1?'kpop':''}">${KITEMS[K.top].e}</text>`; }
+  }
+  return sc===1&&x0===100&&y0===66?s:`<g transform="translate(${x0-100*sc} ${y0-66*sc}) scale(${sc})">${s}</g>`;
+}
+function pizzaSpot(i){ const n=Math.max(K.topN,K.cnt), c=n>6; if(n===1||(c&&i===0)) return [100,66]; const m=c?n-1:n, j=c?i-1:i, rr=c?28:22, a=j/m*Math.PI*2-Math.PI/2; return [100+Math.cos(a)*rr,66+Math.sin(a)*rr]; }
+function ovenSvg(){
+  const hot=K.baking||K.baked;
+  let s=`<rect x="52" y="10" width="96" height="112" rx="12" fill="#e4e9f1" stroke="#9aa3b2" stroke-width="2" data-oven/>`;
+  s+=`<rect x="60" y="18" width="80" height="12" rx="4" fill="#b9c3d3"/>${[72,88,112,128].map(x=>`<circle cx="${x}" cy="24" r="4" fill="#14213d"/>`).join('')}`;
+  s+=`<rect x="62" y="38" width="76" height="70" rx="8" fill="${hot?'#ffb347':'#2a2e38'}" data-oven/>`;
+  s+=`<g clip-path="url(#kwin)">${K.r.k==='cake'&&!K.baked?`<rect x="72" y="74" width="56" height="20" rx="4" fill="#9aa3b2"/><rect x="74" y="70" width="52" height="10" rx="4" fill="${K.r.batter}"/>`:foodSvg(100,76,.6)}</g><clipPath id="kwin"><rect x="62" y="38" width="76" height="70" rx="8"/></clipPath>`;
+  if(K.count>0) s+=`<text x="100" y="86" font-size="46" font-weight="800" text-anchor="middle" fill="#fff" stroke="#14213d" stroke-width="2" class="kpop">${K.count}</text>`;
+  if(!K.baking&&!K.baked) s+=`<rect x="54" y="12" width="92" height="108" rx="12" fill="none" stroke="#fff" stroke-width="4" class="kglow"/>`;
+  return s;
+}
+function panSvg(){
+  const hot=K.baking||K.baked;
+  let s=`<rect x="40" y="96" width="120" height="16" rx="6" fill="#9aa3b2"/><ellipse cx="100" cy="94" rx="42" ry="6" fill="${hot?'#ff7f11':'#6b7280'}" opacity=".8"/>`;
+  s+=`<rect x="140" y="72" width="54" height="9" rx="4" fill="#14213d" data-oven/><ellipse cx="96" cy="78" rx="52" ry="15" fill="#2a2e38" data-oven/><ellipse cx="96" cy="76" rx="44" ry="11" fill="#3b4150"/>`;
+  s+=`<ellipse cx="96" cy="76" rx="38" ry="9" fill="${K.baked?'#e9b25f':K.baking?'#f0c87a':K.r.batter}"/>`;
+  if(K.count>0) s+=`<text x="96" y="52" font-size="40" font-weight="800" text-anchor="middle" fill="#fff" stroke="#14213d" stroke-width="2" class="kpop">${K.count}</text>`;
+  if(!K.baking&&!K.baked) s+=`<ellipse cx="96" cy="78" rx="56" ry="19" fill="none" stroke="#fff" stroke-width="3" class="kglow"/>`;
+  return s;
+}
+function countCard(k,n){
+  const c=K.cnt; let s=`<rect x="4" y="4" width="${K.lv===2?58:Math.max(58,30+n*13)}" height="26" rx="10" fill="#fff" opacity=".95"/><text x="18" y="23" font-size="16" text-anchor="middle">${KITEMS[k].e}</text>`;
+  if(K.lv===2) s+=`<text x="44" y="24" font-size="20" font-weight="800" text-anchor="middle" fill="#14213d">${n}</text>`;
+  else for(let i=0;i<n;i++) s+=`<circle cx="${36+i*13}" cy="17" r="5.5" fill="${i<c?'#2bb34a':'#fff'}" stroke="#14213d" stroke-width="1.5"/>`;
+  return s;
+}
+const cutSvg=n=>`<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" fill="#d9903f"/><circle cx="25" cy="25" r="18" fill="#c8402b"/>${Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2-Math.PI/2; return `<line x1="25" y1="25" x2="${25+Math.cos(a)*23}" y2="${25+Math.sin(a)*23}" stroke="#fff3e0" stroke-width="2.5"/>`;}).join('')}</svg>`;
+const shapeBtn=k=>`<svg viewBox="0 0 50 50"><g fill="#f1d29b" stroke="#a0662f" stroke-width="3">${DEC_P[k]}</g></svg>`;
+function kRender(){
+  const st=kStep(), r=K.r;
+  const steps=r.steps.concat('serve'); $('#ksteps').innerHTML=steps.map((x,j)=>`<i class="${j<K.si?'done':j===K.si?'on':''}"></i>`).join('');
+  // the customer and the order
+  const chips=[];
+  if(r.steps.includes('shape')) chips.push([K.shaped,`<svg viewBox="0 0 50 50"><g fill="#d9a25a">${DEC_P[K.shape]}</g></svg>`]);
+  if(r.steps.includes('icing')) chips.push([K.iced,`<span class="kdot" style="background:${colorHex(K.icing)}"></span>`]);
+  if(r.steps.includes('top')) chips.push([K.placed>0,`${KITEMS[K.top].e} ${K.topN}`]);
+  if(r.steps.includes('cut')) chips.push([K.cutDone>0,cutSvg(K.cut)]);
+  $('#kcust').innerHTML=`<svg class="kan" viewBox="0 0 200 140">${BG[K.cust.bg]}<g class="${K.served?'zalive':''}">${animalSvg(K.cust)}</g></svg><div class="kbub"><span class="kd">${r.e}</span>${chips.map(([d,h])=>`<span class="kr ${d?'done':''}">${h}</span>`).join('')}${K.served?'<span class="kd">❤️</span>':''}</div>`;
+  // the work area
+  let s='';
+  if(st==='ing'||st==='mix'){ s=bowlSvg(); if(st==='ing') s+=countCard(K.ing[K.ii].k,K.ing[K.ii].n); }
+  else if(st==='bake') s=ovenSvg();
+  else if(st==='fry') s=panSvg();
+  else { s=foodSvg(); if(st==='top') s+=countCard(K.top,K.topN); }
+  $('#kst').innerHTML=s; $('#kst').dataset.step=st;
+  // the shelf / choices
+  let b='';
+  if(st==='ing'){ const need=K.ing[K.ii].k, decoy=pick(Object.keys(KITEMS).filter(k=>!r.ing.includes(k)&&['egg','milk','flour','butter','water'].includes(k)));
+    K.shelf=K.shelf&&K.shelfFor===K.ii?K.shelf:(K.shelfFor=K.ii, r.ing.concat(decoy).sort(()=>Math.random()-.5));
+    b+=K.shelf.map(k=>`<button class="kit" data-kit="${k}" aria-label="${itemName(k)}">${KITEMS[k].e}</button>`).join(''); if(K.lv===2) b+=`<button class="kit ok" data-kok>✓</button>`; }
+  else if(st==='top'){ const opts=K.shelf&&K.shelfFor==='top'?K.shelf:(K.shelfFor='top', K.shelf=(r.top.length>1?r.top:[K.top,'strawberry']).slice().sort(()=>Math.random()-.5));
+    b+=opts.map(k=>`<button class="kit" data-kit="${k}" aria-label="${itemName(k)}">${KITEMS[k].e}</button>`).join(''); if(K.lv===2) b+=`<button class="kit ok" data-kok>✓</button>`; }
+  else if(st==='shape'&&!K.shaped){ K.opts=K.opts||[K.shape,...KSHAPES.filter(k=>k!==K.shape).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+    b+=K.opts.map(k=>`<button class="kit" data-kshape="${k}" aria-label="${t('dec_'+k)}">${shapeBtn(k)}</button>`).join(''); }
+  else if(st==='icing'&&!K.iced){ K.cans=K.cans||[K.icing,...KICING.filter(k=>k!==K.icing).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+    b+=K.cans.map(k=>`<button class="can" data-kice="${k}" style="background:${colorHex(k)};width:76px;height:76px" aria-label="${t(k)}"></button>`).join(''); }
+  else if(st==='cut'&&!K.cutDone){ K.cuts=K.cuts||[K.cut,...[2,3,4,6,8].filter(n=>n!==K.cut).sort(()=>Math.random()-.5).slice(0,2)].sort((x,y)=>x-y);
+    b+=K.cuts.map(n=>`<button class="kit" data-kcut="${n}" aria-label="${n}">${cutSvg(n)}</button>`).join(''); }
+  else if(st==='serve'&&!K.served) b+=`<button class="big" data-kserve>🍽️ ${t('kServeBtn')}</button>`;
+  else if(K.served) b+=`<button class="big" data-knew>${t('kNextOrder')} ▶</button>`;
+  b+=`<button class="mid" data-krep aria-label="repeat">🔊</button>`;
+  $('#kbar').innerHTML=b;
+}
+/* ---------- actions ---------- */
+function kWig(b){ b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); tone(260,.18,'sine',.12); }
+function kCountDone(n){                      // counted ingredient or topping is right
+  const st=kStep();
+  tone(784,.18,'sine',.16);
+  K.busy=true;
+  if(st==='ing'){ if(K.ii<K.ing.length-1){ K.ii++; K.cnt=0; K.busy=false; kRender(); kLater(()=>kSay(t('kGood')+' '+t('kAdd',{c:countOf(K.ing[K.ii].k,K.ing[K.ii].n)})+(K.lv===2?' '+t('kCheck'):'')),400); }
+    else { kSay(t('kGood')); kAdvance(); } }
+  else { K.placed=K.cnt; kSay(t('kGood')); kAdvance(); }
+}
+$('#kbar').addEventListener('click',e=>{
+  if(!K) return; const g=a=>e.target.closest('['+a+']'), st=kStep(); let b;
+  if(g('data-krep')){ if(K.last) say(K.last); return; }
+  if(K.busy) return;
+  if(b=g('data-kit')){ const k=b.dataset.kit, need=st==='ing'?K.ing[K.ii].k:K.top, n=st==='ing'?K.ing[K.ii].n:K.topN;
+    if(k!==need){ kWig(b); kSay(t('kNotThis',{x:itemName(k)})+' '+t(st==='ing'?'kAdd':K.top==='candle'?'kCandles':'kPut',{c:countOf(need,n)})); return; }
+    if(K.lv<2&&K.cnt>=n) return;
+    if(K.lv===2&&K.cnt>=10) return;
+    K.cnt++; tone(500+K.cnt*45,.12,'triangle',.15);
+    if(st==='ing'){ const sp=[[80,66],[118,64],[98,70],[68,72],[130,71],[106,62],[88,61],[122,73],[74,63],[112,69]][K.items.length%10]; K.items.push({k,x:sp[0],y:sp[1],n:1}); }
+    kRender(); kSay(numW(K.cnt)+(K.lv<2&&K.cnt===n?'!':''));
+    if(K.lv<2&&K.cnt===n){ K.busy=true; kLater(()=>kCountDone(n),700); }
+    return; }
+  if(g('data-kok')){ const n=st==='ing'?K.ing[K.ii].n:K.topN;
+    if(K.cnt===n){ kCountDone(n); return; }
+    if(K.cnt<n){ tone(330,.15,'sine',.12); kSay(t('kLess',{n:K.cnt})); return; }
+    tone(330,.15,'sine',.12); kSay(t('kMore',{n:K.cnt,m:n})); K.busy=true;
+    const extra=K.cnt-n; if(st==='ing') K.items.splice(K.items.length-extra,extra); K.cnt=n; kLater(()=>{ kRender(); kLater(()=>kCountDone(n),1200); },1800); return; }
+  if(b=g('data-kshape')){ const k=b.dataset.kshape;
+    if(k!==K.shape){ kWig(b); kSay(t('kShapeNo',{x:t('dec_'+k),s:t('kgen_'+K.shape)})); return; }
+    K.shaped=true; tone(784,.2,'sine',.16); kSay(t('kShapeOk',{x:cap(t('dec_'+k))})); kRender(); kAdvance(); return; }
+  if(b=g('data-kice')){ const k=b.dataset.kice;
+    if(k!==K.icing){ kWig(b); kSay(t('kIcingNo',{x:t(k),c:t(K.icing)})); return; }
+    K.iced=true; tone(784,.2,'sine',.16); kSay(cap(t(k))+'! '+t('kGood')); kRender(); kAdvance(); return; }
+  if(b=g('data-kcut')){ const n=+b.dataset.kcut;
+    const list=Array.from({length:n},(_,i)=>numW(i+1)).join(', ');
+    if(n!==K.cut){ kWig(b); kSay(t('kCutNo',{list,r:t(n<K.cut?'kFew':'kMany')})); return; }
+    K.cutDone=n; tone(784,.2,'sine',.16); kSay(t('kCutOk',{list})); kRender(); kAdvance(); return; }
+  if(g('data-kserve')){ K.served=true; kServed++; store.set('kitchen',kServed);
+    const first=!kRecipes.includes(K.r.k); if(first){ kRecipes.push(K.r.k); store.set('kitchenR',kRecipes); stickers.push(K.r.e); store.set('stickers',stickers); }
+    reward(first?5:3); $('#coinKi').textContent=coins;
+    [523,659,784,1047,1319].forEach((f,k)=>tone(f,.25,'sine',.15,k*.13)); kRender(); kSay((K.cust.say[lang]||K.cust.say.en)+' '+t('kThanks')); return; }
+  if(g('data-knew')){ tone(660,.12,'triangle'); newOrder(true); }
+});
+/* stirring: circle a finger around the bowl; baking: touch the oven or pan */
+const kst=$('#kst');
+kst.addEventListener('pointerdown',e=>{
+  if(!K) return; const st=kStep();
+  if(st==='mix'){ K.down=true; K.ang=null; kst.setPointerCapture(e.pointerId); return; }
+  if((st==='bake'||st==='fry')&&!K.baking&&!K.baked){ K.baking=true; K.count=st==='bake'?5:3; tone(440,.3,'sine',.12); kRender(); say(numW(K.count)); kTick(); }
+});
+kst.addEventListener('pointermove',e=>{
+  if(!K||kStep()!=='mix'||!K.down||K.mix>=1) return;
+  const p=svgPt(kst,e), a=Math.atan2((p.y-66)*3,p.x-100);
+  if(K.ang!=null){ let d=a-K.ang; if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; K.mix=Math.min(1,K.mix+Math.abs(d)/(6*Math.PI)); }
+  K.ang=a; const turn=Math.floor(K.mix*3+1e-6);
+  if(turn>K.turn){ K.turn=turn; tone(520+turn*90,.15,'sine',.15); if(turn<3) say(numW(turn)+'!'); }
+  if(K.mix>=1){ K.down=false; kRender(); [523,659,784].forEach((f,k)=>tone(f,.2,'sine',.15,k*.12)); kSay(t('kMixed')); kAdvance(); return; }
+  kRender();
+});
+const kUp=()=>{ if(K) K.down=false; };
+kst.addEventListener('pointerup',kUp); kst.addEventListener('pointercancel',kUp);
+function kTick(){ kLater(()=>{ K.count--; if(K.count>0){ tone(440,.1,'sine',.1); kRender(); say(numW(K.count)); kTick(); return; }
+  K.baking=false; K.baked=true; kRender(); tone(1319,.5,'sine',.15); tone(1047,.5,'sine',.12,.15); kSay(t(kStep()==='bake'?'kBaked':'kFried')); kAdvance(); },1100); }
 
 applyText();
 
