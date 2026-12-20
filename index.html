@@ -54,16 +54,36 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .stk b{display:block;font-size:18px}
 .stk div{font-size:32px;line-height:1.2;word-break:break-all;min-height:40px}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stk{text-align:left;display:block;color:var(--ink)}
+.stk .ptop{display:flex;align-items:center;gap:8px}
+.stk .ptop b{flex:1}
+.stk .ptop span{font-size:24px}
+.prow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.prow span{background:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:20px;box-shadow:0 2px 0 #0001;white-space:nowrap}
+#bkBtn{position:relative}
+#bkBtn.due::after{content:'';position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+#bk{position:fixed;inset:0;background:#14213d99;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#bk.on{display:flex}
+#bk .card{background:#fff;border-radius:24px;padding:18px 20px;max-width:520px;width:100%;box-shadow:0 8px 0 #0003;max-height:100%;overflow-y:auto}
+#bk h3{margin:0 0 6px;font-size:26px}
+#bk p{margin:6px 0;font-size:18px}
+#bk .msg{background:#fff3c4;border-radius:14px;padding:8px 12px;font-weight:700}
+#bk .row2{margin-top:12px}
+#bk .mid.dark{background:var(--ink);color:#fff}
+#bk .mid.warn{background:var(--red);color:#fff}
 </style>
 <div id="hub" class="screen on">
   <div class="top">
     <h1 data-t="appName"></h1>
     <div class="pill" id="langs"></div>
     <div class="pill"><button id="snd" aria-label="sound"></button></div>
+    <div class="pill"><button id="bkBtn" aria-label="backup">💾</button></div>
   </div>
   <p class="sub" data-t="chooseGame"></p>
   <div class="tiles" id="tiles"></div>
-  <div class="stk"><b data-t="stickers"></b><div id="stkList"></div></div>
+  <button class="stk" id="prog"><div class="ptop"><b data-t="treasures"></b><span>🔊</span></div><div class="prow" id="progRow"></div><div id="stkList"></div></button>
+  <div id="bk"><div class="card" id="bkCard"></div></div>
+  <input type="file" id="bkFile" accept="application/json,.json" hidden>
 </div>
 
 <style>
@@ -529,7 +549,28 @@ const TEXT={
   lightGreen:  {pl:'Zielone! Dotknij ekranu i jedziemy!',    en:'Green! Tap the screen and go!'},
   lightWait:   {pl:'Czekamy na zielone!',                    en:'Wait for green!'},
   again:       {pl:'Jeszcze raz',                            en:'Again'},
-  home:        {pl:'Menu',                                   en:'Home'}
+  home:        {pl:'Menu',                                   en:'Home'},
+  treasures:   {pl:'Moje skarby',                            en:'My treasures'},
+  progSay:     {pl:'Twoje skarby. Monety: {c}. Naklejki: {s}. Planety w paszporcie: {p} z {tot}.', en:'Your treasures. Coins: {c}. Stickers: {s}. Planets in your passport: {p} of {tot}.'},
+  progHero:    {pl:'{h}, poziom {l}.',                       en:'{h}, level {l}.'},
+  bkTitle:     {pl:'Zapis postępów',                         en:'Saved progress'},
+  bkAuto:      {pl:'Gra sama zapisuje wszystko na tym urządzeniu: monety, naklejki, auta, rakietę, paszport i całe Przygody. Po wyjściu i powrocie wszystko czeka.', en:'The game saves everything on this device by itself: coins, stickers, cars, the rocket, the passport and all of Przygody. Close it and come back, it is all still there.'},
+  bkWhy:       {pl:'Kopia to jeden plik ze wszystkim (także ze zdjęciami z Przygód). Przyda się, gdy wyczyścisz przeglądarkę, zmienisz tablet albo zechcesz grać na drugim urządzeniu.', en:'A backup is one file with everything (photos from Przygody too). Use it if the browser gets cleared, you change tablets, or you want to play on a second device.'},
+  bkLast:      {pl:'Ostatnia kopia: {d}.',                   en:'Last backup: {d}.'},
+  bkNever:     {pl:'Nie ma jeszcze żadnej kopii.',           en:'No backup yet.'},
+  bkKeep:      {pl:'Przeglądarka nie usunie zapisu sama.',   en:'The browser will not delete the save by itself.'},
+  bkSave:      {pl:'💾 Zapisz kopię',                        en:'💾 Save backup'},
+  bkLoad:      {pl:'📂 Wczytaj kopię',                       en:'📂 Load backup'},
+  bkClose:     {pl:'Gotowe',                                 en:'Done'},
+  bkSaved:     {pl:'Kopia zapisana w Pobranych. Wyślij ją sobie albo przenieś na dysk.', en:'Backup saved to Downloads. Send it to yourself or move it to a drive.'},
+  bkBad:       {pl:'To nie jest plik kopii Odkrywajek.',     en:'This is not an Odkrywajki backup file.'},
+  bkAsk:       {pl:'Wczytać kopię z {d}?',                   en:'Load the backup from {d}?'},
+  bkHas:       {pl:'W kopii: monety {c}, naklejki {s}, planety {p}, bohaterowie {h}, sesje {l}, zdjęcia {f}.', en:'In the backup: coins {c}, stickers {s}, planets {p}, heroes {h}, sessions {l}, photos {f}.'},
+  bkOld:       {pl:'To starsza kopia samych Przygód: zastąpi tylko Przygody, gry zostaną bez zmian.', en:'This is an older backup of Przygody only: it replaces Przygody, the games stay as they are.'},
+  bkReplace:   {pl:'Zastąpi wszystko, co jest teraz na tym urządzeniu.', en:'It replaces everything on this device now.'},
+  bkYes:       {pl:'Zastąp moje dane',                       en:'Replace my data'},
+  bkNo:        {pl:'Anuluj',                                 en:'Cancel'},
+  bkDone:      {pl:'Kopia wczytana.',                        en:'Backup loaded.'}
 };
 
 /* ============ 2. HUB REGISTRY — add a game = add one row ============ */
@@ -677,6 +718,7 @@ function applyText(){
   $('#tiles').innerHTML=GAMES.map(g=>`<button class="tile ${g.soon?'soon':''}" data-game="${g.id}" style="background:${g.color}">${g.soon?`<span class="badge">${t('soon')}</span>`:''}${ICON[g.id]||''}<span>${t('game_'+g.id)}</span></button>`).join('');
   $('#stkList').textContent=stickers.length?stickers.slice(-40).join(''):t('noStickers');
   $('#stkList').style.fontSize=stickers.length?'':'18px';
+  renderProgress();
 }
 $('#langs').addEventListener('click',e=>{const b=e.target.closest('[data-lang]'); if(!b) return; lang=b.dataset.lang; store.set('lang',lang); applyText(); say(t('appName'));});
 $('#snd').addEventListener('click',()=>{soundOn=!soundOn; store.set('sound',soundOn); if(!soundOn&&'speechSynthesis' in window) speechSynthesis.cancel(); applyText();});
@@ -694,6 +736,56 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('[data-spacebase]')){ openSpaceBase(true); }
 });
 function goHome(){ stopRace(); $('#fin').classList.remove('on'); applyText(); show('hub'); }
+
+/* ============ progress: treasures card on the hub + one backup file for everything ============
+   Every game already writes its state to localStorage (mo_*) as it changes; Przygody photos live in IndexedDB.
+   This adds a view of what was collected, asks the browser to keep the data, and a full backup / restore. */
+const LANDABLE=()=>PLANETS.filter(p=>p.land).length;
+function progHeroes(){ const r=store.get('rpg',{})||{}; return (r.heroes||[]).filter(h=>h.active!==false&&(h.name||'').trim()); }
+const heroLvl=h=>[0,3,6,10,15].filter(x=>(h.stars||0)>=x).length;
+function renderProgress(){
+  const best=Math.max(0,...Object.values(bests).map(Number).filter(n=>n>=0));
+  const chips=[`🪙 ${coins}`,`⭐ ${stickers.length}`,`🪐 ${passport.length}/${LANDABLE()}`];
+  if(best) chips.push(`🏁 ${best}`);
+  progHeroes().slice(0,4).forEach(h=>chips.push(`🛡️ ${h.name.trim().replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')} · ${'★'.repeat(heroLvl(h))}`));
+  $('#progRow').innerHTML=chips.map(c=>`<span>${c}</span>`).join('');
+  const due=Date.now()-new Date(store.get('backupAt',0)).getTime()>14*864e5 && (coins>0||stickers.length>0||progHeroes().length>0);
+  $('#bkBtn').classList.toggle('due',due);
+}
+$('#prog').addEventListener('click',()=>{
+  tone(700,.1,'triangle');
+  say(t('progSay',{c:coins,s:stickers.length,p:passport.length,tot:LANDABLE()})+' '+progHeroes().map(h=>t('progHero',{h:h.name.trim(),l:heroLvl(h)})).join(' '));
+});
+let bkMsg='', bkPending=null;
+function renderBk(){
+  const at=store.get('backupAt',0), loc=(LANGS.find(l=>l.code===lang)||LANGS[0]).locale;
+  const fmt=d=>new Date(d).toLocaleString(loc,{dateStyle:'medium',timeStyle:'short'});
+  let h=`<h3>${t('bkTitle')}</h3>`+(bkMsg?`<p class="msg">${bkMsg}</p>`:'');
+  if(bkPending){ const x=bkPending.sum;
+    h+=`<p><b>${t('bkAsk',{d:fmt(bkPending.saved)})}</b></p><p>${t('bkHas',x)}</p><p>${t(bkPending.all?'bkReplace':'bkOld')}</p>
+      <div class="row2"><button class="mid warn" data-bkyes>${t('bkYes')}</button><button class="mid" data-bkno>${t('bkNo')}</button></div>`;
+  } else {
+    h+=`<p>${t('bkAuto')}</p><p>${t('bkWhy')}</p><p><b>${at?t('bkLast',{d:fmt(at)}):t('bkNever')}</b>${persisted?' '+t('bkKeep'):''}</p>
+      <div class="row2"><button class="mid dark" data-bksave>${t('bkSave')}</button><button class="mid" data-bkload>${t('bkLoad')}</button><button class="mid" data-bkclose>${t('bkClose')}</button></div>`;
+  }
+  $('#bkCard').innerHTML=h;
+}
+const openBk=msg=>{ bkMsg=msg||''; bkPending=null; renderBk(); $('#bk').classList.add('on'); };
+$('#bkBtn').addEventListener('click',()=>{ tone(600,.1,'triangle'); openBk(); });
+$('#bk').addEventListener('click',async e=>{
+  const g=a=>e.target.closest('['+a+']');
+  if(e.target.id==='bk'||g('data-bkclose')){ $('#bk').classList.remove('on'); renderProgress(); return; }
+  if(g('data-bksave')){ bkMsg=(await exportEverything())?t('bkSaved'):''; renderBk(); renderProgress(); }
+  else if(g('data-bkload')){ const i=$('#bkFile'); i.value=''; i.click(); }
+  else if(g('data-bkyes')){ const d=bkPending; bkPending=null; await applyBackup(d); }
+  else if(g('data-bkno')){ bkPending=null; bkMsg=''; renderBk(); }
+});
+$('#bkFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return; e.target.value='';
+  const d=await readBackup(f); if(d){ bkPending=d; bkMsg=''; } else bkMsg=t('bkBad'); renderBk();
+});
+let persisted=false;
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(p=>p||navigator.storage.persist()).then(p=>{ persisted=!!p; }).catch(()=>{}); }catch(e){}
 
 /* ============ racing: garage ============ */
 const gcv=$('#gcv'), gctx=gcv.getContext('2d');
@@ -2198,13 +2290,14 @@ function rLog(){
 /* ---------- Album ---------- */
 function rAlbum(){
   const k=rpg.albumKind, list=rpg.photos.filter(p=>k==='all'||p.kind===k);
-  const imp=pendingImport?`<div class="rcard flash"><h3>Wczytać kopię?</h3><p>Kopia z ${esc(new Date(pendingImport.saved).toLocaleString('pl-PL'))}: ${pendingImport.rpg.heroes.length} bohaterów, ${pendingImport.rpg.log.length} sesji, ${Object.keys(pendingImport.photos||{}).length} zdjęć. Zastąpi wszystko, co jest teraz w Przygodach na tym urządzeniu.</p>
+  const imp=pendingImport?`<div class="rcard flash"><h3>Wczytać kopię?</h3><p>Kopia z ${esc(new Date(pendingImport.saved).toLocaleString('pl-PL'))}: ${pendingImport.sum.h} bohaterów, ${pendingImport.sum.l} sesji, ${pendingImport.sum.f} zdjęć${pendingImport.all?`, monety ${pendingImport.sum.c}, naklejki ${pendingImport.sum.s}, planety ${pendingImport.sum.p}`:''}. ${pendingImport.all?'Zastąpi wszystko, co jest teraz na tym urządzeniu (gry i Przygody).':'To starsza kopia samych Przygód: zastąpi tylko Przygody, gry zostaną bez zmian.'}</p>
     <div class="rrow"><button class="rbtn warn" data-impok>Zastąp moje dane</button><button class="rbtn" data-impno>Anuluj</button></div></div>`:'';
   return imp+`<div class="rcard"><h3>Album</h3><p>Zdjęcia rysunków dziecka (bohaterowie, potwory, miejsca), zbudowanych scen i drużyny. Rysunek miejsca, a potem zdjęcie budowli, pokazują, jak rośnie Kraina.</p>
     <div class="rrow"><button class="rbtn dark" data-addphoto="${k==='all'?'draw':k}">📷 Dodaj zdjęcie</button></div>
     <div class="seg" style="margin-top:10px"><button data-akind="all" class="${k==='all'?'on':''}">Wszystkie (${rpg.photos.length})</button>${Object.entries(KINDS).map(([x,l])=>`<button data-akind="${x}" class="${k===x?'on':''}">${l}</button>`).join('')}</div>
     ${thumbsOf(list)||'<p style="margin-top:12px">Jeszcze nie ma tu zdjęć.</p>'}</div>
-  <div class="rcard"><h3>Kopia zapasowa</h3><p>Wszystko jest zapisane tylko na tym tablecie. Raz na jakiś czas zrób kopię (jeden plik ze zdjęciami) i wyślij ją sobie albo zapisz na dysku. Z kopii możesz też przenieść kampanię na inne urządzenie.</p>
+  <div class="rcard"><h3>Kopia zapasowa</h3><p>Wszystko zapisuje się samo, ale tylko na tym tablecie. Raz na jakiś czas zrób kopię (jeden plik z całą aplikacją: gry, Przygody i zdjęcia) i wyślij ją sobie albo zapisz na dysku. Z kopii możesz też przenieść wszystko na inne urządzenie.</p>
+    <p><b>${store.get('backupAt',0)?'Ostatnia kopia: '+esc(new Date(store.get('backupAt',0)).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'}))+'.':'Nie ma jeszcze żadnej kopii.'}</b></p>
     <div class="rrow"><button class="rbtn dark" data-export>💾 Zapisz kopię</button><button class="rbtn" data-import>📂 Wczytaj kopię</button></div></div>`;
 }
 function rView(){
@@ -2278,25 +2371,49 @@ $('#rphoto').addEventListener('change',async e=>{
   try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(err){}
   saveRpg(); renderRpg();
 });
-async function exportAll(){
-  const photos={};
-  for(const p of rpg.photos){ try{ photos[p.id]={thumb:await PDB.get('thumb',p.id),full:await PDB.get('full',p.id)}; }catch(e){} }
-  const blob=new Blob([JSON.stringify({app:'odkrywajki-przygody',v:1,saved:new Date().toISOString(),rpg,photos})],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`przygody-kopia-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+/* One backup file for the whole app: every mo_* localStorage entry (games, settings, Przygody) + all photos.
+   v1 files (Przygody only, app 'odkrywajki-przygody') can still be loaded: they replace Przygody and keep the games. */
+async function exportEverything(){
+  try{
+    saveRpg(); store.set('backupAt',new Date().toISOString());
+    const all={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('mo_')) all[k]=localStorage.getItem(k); }
+    const photos={};
+    for(const p of rpg.photos){ try{ photos[p.id]={thumb:await PDB.get('thumb',p.id),full:await PDB.get('full',p.id)}; }catch(e){} }
+    const blob=new Blob([JSON.stringify({app:'odkrywajki',v:2,saved:new Date().toISOString(),all,photos})],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`odkrywajki-kopia-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    return true;
+  }catch(e){ return false; }
+}
+async function readBackup(file){
+  try{
+    const d=JSON.parse(await file.text()); let all=null, r;
+    if(d.app==='odkrywajki'&&d.all&&typeof d.all==='object'){ all=d.all; r=JSON.parse(all.mo_rpg||'{}'); }
+    else if(d.app==='odkrywajki-przygody'&&d.rpg) r=d.rpg;
+    else return null;
+    const g=(k,def)=>{ try{ return all&&all['mo_'+k]!=null?JSON.parse(all['mo_'+k]):def; }catch(e){ return def; } };
+    const sum={c:g('coins',0),s:(g('stickers',[])||[]).length,p:(g('passport',[])||[]).length,h:(r.heroes||[]).length,l:(r.log||[]).length,f:Object.keys(d.photos||{}).length};
+    return {saved:d.saved||Date.now(),all,rpg:r,photos:d.photos||{},sum};
+  }catch(e){ return null; }
+}
+async function applyBackup(d){
+  try{ await PDB.clear(); for(const [id,v] of Object.entries(d.photos||{})) if(v&&v.thumb&&v.full) await PDB.put(id,v.thumb,v.full); }catch(err){}
+  try{
+    if(d.all){
+      Object.keys(localStorage).filter(k=>k.startsWith('mo_')).forEach(k=>localStorage.removeItem(k));
+      Object.entries(d.all).forEach(([k,v])=>{ if(k.startsWith('mo_')&&typeof v==='string') localStorage.setItem(k,v); });
+    } else store.set('rpg',d.rpg);
+  }catch(err){}
+  try{ sessionStorage.setItem('mo_restored','1'); }catch(err){}
+  location.reload();             // every game reads its state at start, so a reload is the simplest full restore
 }
 $('#rimport').addEventListener('change',async e=>{
-  const f=e.target.files[0]; if(!f) return;
-  try{ const d=JSON.parse(await f.text()); if(d.app!=='odkrywajki-przygody'||!d.rpg) throw 0; pendingImport=d; }
-  catch(err){ flash='To nie jest plik kopii Przygód.'; }
-  e.target.value=''; renderRpg();
+  const f=e.target.files[0]; if(!f) return; e.target.value='';
+  const d=await readBackup(f); if(d) pendingImport=d; else flash='To nie jest plik kopii Odkrywajek.';
+  renderRpg();
 });
-async function applyImport(){
-  const d=pendingImport; pendingImport=null;
-  try{ await PDB.clear(); for(const [id,v] of Object.entries(d.photos||{})) if(v&&v.thumb&&v.full) await PDB.put(id,v.thumb,v.full); }catch(err){}
-  loadRpg(d.rpg); rpg.tab='album'; viewId=''; saveRpg();
-  THUMBS=await PDB.thumbs().catch(()=>new Map()); flash='Kopia wczytana.'; renderRpg();
-}
+async function applyImport(){ const d=pendingImport; pendingImport=null; await applyBackup(d); }
+try{ if(sessionStorage.getItem('mo_restored')){ sessionStorage.removeItem('mo_restored'); openBk(t('bkDone')); } }catch(e){}
 
 /* ---------- events ---------- */
 $('#rpg').addEventListener('click',e=>{
@@ -2363,7 +2480,7 @@ $('#rpg').addEventListener('click',e=>{
   else if(g('data-pavatar')){ const p=rpg.photos.find(x=>x.id===viewId), h=p&&heroById(p.hero); if(h) h.photo=p.id; }
   else if(g('data-pdel')){ if(armed==='p'+viewId){ const id=viewId; rpg.photos=rpg.photos.filter(p=>p.id!==id); rpg.heroes.forEach(h=>{ if(h.photo===id) h.photo=''; }); PDB.del(id).catch(()=>{}); THUMBS.delete(id); viewId=''; } else { armed='p'+viewId; keepArm=true; } }
   else if(b=g('data-vclose')){ if(b.classList.contains('rview')&&e.target!==b) return; viewId=''; }   // close on backdrop or Gotowe, not on taps inside the card
-  else if(g('data-export')){ exportAll(); return; }
+  else if(g('data-export')){ exportEverything().then(ok=>{ flash=ok?'Kopia zapisana w Pobranych. Wyślij ją sobie albo przenieś na dysk.':'Nie udało się zapisać kopii.'; renderRpg(); }); return; }
   else if(g('data-import')){ const i=$('#rimport'); i.value=''; i.click(); return; }
   else if(g('data-impok')){ applyImport(); return; }
   else if(g('data-impno')){ pendingImport=null; }
