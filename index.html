@@ -257,12 +257,41 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .gen .out{background:#fff7dc;border-radius:14px;padding:12px 14px;font-size:20px;min-height:54px}
 .logi{border-top:2px dashed #e2e7ef;padding:10px 0}
 .logi:first-child{border-top:0}
+.advlist{display:grid;gap:8px}
+.advpick{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#f6f7fa;border-radius:14px;padding:10px 14px;font-size:19px;min-height:56px}
+.advpick.on{background:#fff3c4;box-shadow:inset 0 0 0 3px #ffc83d}
+.advpick small{font-size:15px;color:#55607a;font-weight:700;white-space:nowrap}
+.rcard.flash{background:#fff3c4;font-size:19px;font-weight:700}
+.rcard .auto{background:#f6f7fa;border-radius:12px;padding:10px 12px}
+.hero.off{opacity:.6}
+.hhead{display:flex;gap:10px;align-items:center}
+.hpic{flex:none;width:84px;height:84px;border-radius:18px;background:#f3e6d6;font-size:32px;overflow:hidden;padding:0}
+.hpic img,.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.lvl{background:#f6f7fa;border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.lvl b{font-size:18px}
+.bar{height:12px;border-radius:6px;background:#e2e7ef;overflow:hidden}
+.bar i{display:block;height:100%;background:#ffc83d}
+.rmap{width:100%;aspect-ratio:10/7;height:auto;display:block;border-radius:16px;margin-top:8px}
+.rmap.adding{outline:4px dashed #2f8cff;outline-offset:2px}
+.rmap [data-mplace]{cursor:pointer}
+.icons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.icons button{width:48px;height:48px;border-radius:12px;background:#eef1f6;font-size:26px}
+.icons button.on{background:#ffc83d}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
+.thumbs button{aspect-ratio:1;border-radius:14px;overflow:hidden;padding:0;background:#eef1f6;position:relative;font-size:30px}
+.thumbs button span{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-size:13px;font-weight:600;padding:3px 6px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rview{position:fixed;inset:0;background:#000c;z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px}
+.rview img.full{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:#222}
+.rcard select{font:inherit;font-size:18px;border:2px solid #d5dbe6;border-radius:12px;padding:8px 10px;width:100%;background:#fff}
+.story p{font-size:19px}
 </style>
 <div id="rpg" class="screen">
   <button class="back" data-home aria-label="home"></button>
   <h2>Przygody</h2>
   <div class="rtabs" id="rtabs"></div>
   <div id="rbody" style="display:contents"></div>
+  <input type="file" id="rphoto" accept="image/*" hidden>
+  <input type="file" id="rimport" accept="application/json,.json" hidden>
 </div>
 
 <script>
@@ -1602,20 +1631,35 @@ applyText();
 
 /* ============ Przygody: GM guide for a tabletop RPG with real toys ============
    This part is for the parent (the game master), so it is written in Polish text and does not depend on the hub language.
-   An adventure is plain data: ADVENTURES[i].scenes. Add an adventure = add one object. */
+   One ongoing campaign in one world (the Kraina). An adventure is plain data in ADVENTURES; its scenes use places from PLACES,
+   which are also the points on the world map. Add an adventure = add one object (and its new places to PLACES).
+   Photos (drawings, built scenes, heroes) live in IndexedDB; everything else in localStorage (mo_rpg). */
 const R_ICON={sila:'💪',spryt:'💡',serce:'❤️'};
 const R_NAME={sila:'Siła',spryt:'Spryt',serce:'Serce'};
 const R_COL={sila:'#ffe1d6',spryt:'#fff3c4',serce:'#ffe0ea'};
+/* x,y = position on the world map (viewBox 1000×700); def = suggested place in the house */
+const PLACES={
+  zamek:   {name:'Zamek',             icon:'🏰', x:520,y:330, def:'salon, zamek z klocków'},
+  las:     {name:'Kręty Las',         icon:'🌲', x:370,y:250, def:'przedpokój, labirynt z płytek magnetycznych'},
+  wioska:  {name:'Wioska nad Rzeką',  icon:'🏘️', x:290,y:390, def:'pokój dzieci, wioska Playmobil'},
+  gora:    {name:'Góra Bohaterów',    icon:'⛰️', x:470,y:150, def:'szuflada z zabawkami, superbohaterowie z Kinder'},
+  jaskinia:{name:'Jaskinia Trolla',   icon:'🪨', x:220,y:180, def:'pod stołem'},
+  laka:    {name:'Słoneczna Łąka',    icon:'🌼', x:650,y:420, def:'dywan w salonie, kwiaty z klocków'},
+  bagno:   {name:'Bagno Żab',         icon:'🐸', x:770,y:520, def:'łazienka, wanna bez wody'},
+  labirynt:{name:'Kamienny Labirynt', icon:'🧱', x:720,y:270, def:'przedpokój, labirynt z klocków albo książek'},
+  smocza:  {name:'Smocza Góra',       icon:'🐉', x:850,y:150, def:'łóżko, góra z poduszek'},
+  port:    {name:'Port',              icon:'⚓', x:480,y:555, def:'kuchnia, łódka z pudełka'},
+  morze:   {name:'Wielkie Morze',     icon:'🌊', x:370,y:640, def:'niebieski koc na podłodze'},
+  malpy:   {name:'Wyspa Małp',        icon:'🌴', x:225,y:600, def:'poduszka na kocu, zwierzątka jako małpy'},
+  mgly:    {name:'Wyspa Mgieł',       icon:'🌫️', x:105,y:520, def:'łazienka albo pokój z zasłoniętym oknem, latarka'},
+  skarb:   {name:'Wyspa Skarbu',      icon:'💰', x:90, y:645, def:'pod łóżkiem albo namiot z koca'}};
 const ADVENTURES=[{
   id:'kamien',
   title:'Kamień Światła',
+  reward:'Strażnik Światła',
   intro:'Kamień Światła, który chroni zamek przed nocnymi potworami, zniknął, a wkrótce zapadnie noc. Drużyna musi go odnaleźć i przynieść z powrotem. Ok. 45–60 minut razem z budowaniem. Można podzielić na dwa wieczory po scenie 3.',
-  places:[
-    {k:'zamek', name:'Zamek', def:'salon, zamek z klocków'},
-    {k:'las',   name:'Kręty Las', def:'przedpokój, labirynt z płytek magnetycznych'},
-    {k:'wioska',name:'Wioska nad Rzeką', def:'pokój dzieci, wioska Playmobil'},
-    {k:'gora',  name:'Góra Bohaterów', def:'szuflada z zabawkami, superbohaterowie z Kinder'},
-    {k:'jaskinia',name:'Jaskinia Trolla', def:'pod stołem'}],
+  recap:'Ktoś zabrał Kamień Światła, który chroni zamek przed nocnymi potworami. Drużyna przeszła przez Kręty Las, pomogła Wiosce nad Rzeką, przekonała superbohaterów z Góry Bohaterów i znalazła kamień w Jaskini Trolla. Troll wziął go, bo bał się ciemności. Kamień znów świeci na wieży zamku.',
+  places:['zamek','las','wioska','gora','jaskinia'],
   prep:[
     'Klocki na zamek (budujecie go razem na początku)',
     'Płytki magnetyczne lub klocki na labirynt w Krętym Lesie',
@@ -1625,7 +1669,7 @@ const ADVENTURES=[{
     'Zabawka, która zagra trolla, i zabawka, która zagra sowę',
     'Zwierzątko jako borsuk, strażnik lasu',
     'Kostka do gry (albo kostka w zakładce Kość)',
-    'Kartka i kredki na karty bohaterów',
+    'Kartka i kredki: niech dziecko narysuje swojego bohatera (zdjęcie rysunku dodacie w Drużynie)',
     'Schowaj Kamień Światła w Jaskini Trolla',
     'Schowaj klucz (jeden wyróżniający się klocek) na środku labiryntu'],
   scenes:[
@@ -1690,9 +1734,174 @@ const ADVENTURES=[{
      read:'Kamień Światła znów świeci na najwyższej wieży. Tej nocy żaden potwór nie podejdzie do zamku. Brawo, drużyno!',
      gm:['Opowiedzcie razem całą przygodę w minutę. Zapytaj: „Co było najfajniejsze?”',
          'Bohater dostaje tytuł Strażnik Światła. Przyjaciele z przygody zostają w zamku i mogą pomóc w następnej przygodzie.',
-         'Zróbcie zdjęcie drużyny w zamku i zapiszcie przygodę w Dzienniku.']}
+         'Zróbcie zdjęcie drużyny w zamku (przycisk Drużyna niżej) i zapiszcie sesję w Dzienniku.']}
+  ]},{
+  id:'jajo',
+  title:'Smocze Jajo',
+  reward:'Przyjaciel Smoków',
+  intro:'Po nocnej burzy mama smoczyca szuka swojego jaja, które porwał wiatr. Drużyna musi je znaleźć i bezpiecznie donieść na Smoczą Górę, zanim wystygnie. Ok. 45–60 minut. Można przerwać po scenie 3. Najlepiej grać po Kamieniu Światła, ale działa też osobno. Narysujcie labirynt na kartce, zanim go zbudujecie.',
+  recap:'Wielka burza porwała jajo smoczycy. Ptaszek Ćwirek wskazał drogę, Król Żab oddał jajo, na którym siedział jak na krześle, a drużyna ostrożnie przeniosła je przez Kamienny Labirynt na Smoczą Górę. Z jaja wykluł się mały smok, który teraz podróżuje z drużyną.',
+  places:['zamek','laka','bagno','labirynt','smocza'],
+  prep:[
+    'Jajo: piłeczka, jajko z niespodzianki albo zwinięta skarpetka',
+    'Łyżka do niesienia jaja i szalik albo mały kocyk, żeby je ogrzać',
+    '3 kolorowe „piórka” (klocki lub kredki) rozłożone na łące jako ślady',
+    'Figurki żab albo zielone klocki na Bagno Żab',
+    'Klocki albo książki na Kamienny Labirynt (najpierw narysujcie go na kartce)',
+    'Poduszki i koc na Smoczą Górę',
+    'Zabawka, która zagra mamę smoczycę (największy smok, dinozaur albo pluszak)',
+    'Mała zabawka jako ptaszek Ćwirek',
+    'Kostka do gry',
+    'Schowaj jajo na Bagnie Żab, np. w wannie albo za koszem na pranie'],
+  scenes:[
+    {place:'zamek', title:'Ślady po burzy',
+     read:'W nocy nad Krainą przeszła wielka burza. Grzmiało i błyskało, a wiatr hulał po wieżach zamku. Rano przed bramą leży coś dziwnego: kawałek ogromnego gniazda upleciony z całych gałęzi. A ze Smoczej Góry dobiega smutny ryk: „Moje jajo! Gdzie jest moje jajo?”',
+     gm:['Jeśli troll jest przyjacielem z Kamienia Światła, przybiega do zamku i mówi, że w nocy widział, jak wiatr niósł coś okrągłego w stronę łąki.',
+         'Wybierzcie, kto dziś gra (zakładka Drużyna). Nowy bohater może dołączyć właśnie teraz: schronił się w zamku przed burzą.',
+         'Zapytaj, co bohaterowie zabierają. Podpowiedź: coś ciepłego na jajo, np. szalik albo kocyk. Przyda się później.'],
+     ask:'Mama smoczyca szuka jaja. Co robicie?',
+     next:'Drużyna idzie na Słoneczną Łąkę.'},
+    {place:'laka', title:'Słoneczna Łąka',
+     read:'Na łące wszystko jest pomieszane po burzy. Kwiaty są połamane, a na środku siedzi mały ptaszek Ćwirek i płacze: „Burza zniszczyła mój domek! A widziałem, dokąd wiatr poniósł wielkie jajo!”',
+     gm:['Ćwirek powie, gdzie poleciało jajo, jeśli drużyna mu pomoże.',
+         'Na łące leżą 3 kolorowe piórka. Dziecko ich szuka i liczy na głos.'],
+     ways:[{s:'serce',d:3,t:'Pomóc Ćwirkowi zbudować nowy domek z 5 klocków. Ćwirek zostaje przyjacielem i leci przodem, pokazując drogę.'},
+           {s:'spryt',d:4,t:'Znaleźć 3 piórka i odgadnąć po nich, skąd wiał wiatr: wszystkie wskazują w stronę bagna.'},
+           {s:'sila', d:4,t:'Wspiąć się na wysokie drzewo i rozejrzeć się. Na niby: dziecko staje na palcach i patrzy przez „lunetę” z dłoni.'}],
+     fail:'Podmuch wiatru rozrzuca piórka po całej łące. Trzeba je zebrać jeszcze raz, ale teraz Ćwirek podpowiada „ciepło, zimno”.',
+     gain:{friends:['Ćwirek']},
+     next:'Jajo poleciało w stronę Bagna Żab.'},
+    {place:'bagno', title:'Bagno Żab',
+     read:'Na bagnie jest mokro i błotniście. Wszędzie kumkają żaby. Na największym liściu siedzi Król Żab, a pod nim… leży jajo! „Kum, kum! To moje nowe krzesło. Bardzo wygodne. Nie oddam!”',
+     gm:['Król Żab nie wie, że to jajo smoka. Myśli, że to kamień. Jest trochę zarozumiały, ale uwielbia zagadki i komplementy.',
+         'Jajo stygnie! Jeśli drużyna ma coś ciepłego (szalik, kocyk), daje to +1 w tej i w następnej scenie.'],
+     ways:[{s:'serce',d:3,t:'Opowiedzieć królowi, jak bardzo mama smoczyca tęskni za jajem. Król się wzrusza i oddaje jajo.'},
+           {s:'spryt',d:4,t:'Zadać królowi zagadkę (zakładka Pomysły). Jeśli król nie zgadnie, oddaje jajo. Dziecko naprawdę zadaje zagadkę!'},
+           {s:'sila', d:4,t:'Znaleźć królowi nowe, jeszcze wygodniejsze krzesło: przynieść największy kamień z bagna (klocek).'}],
+     fail:'Król Żab skacze ze śmiechu i wszystkie żaby ochlapują bohatera. Jest cały mokry, ale może spróbować jeszcze raz.',
+     gain:{items:['Smocze jajo'],friends:['Król Żab']},
+     tip:'Dobry moment na przerwę, jeśli dziecko jest zmęczone. Jajo może przenocować w ciepłym miejscu. Zapiszcie sesję w Dzienniku.',
+     next:'Droga na Smoczą Górę prowadzi przez Kamienny Labirynt.'},
+    {place:'labirynt', title:'Kamienny Labirynt',
+     read:'Przed Smoczą Górą stoi wielki labirynt z kamiennych ścian. Trzeba przez niego przejść, niosąc jajo bardzo, bardzo ostrożnie. Jeśli jajo spadnie, może pęknąć!',
+     gm:['Zabawa ruchowa: dziecko niesie jajo na łyżce przez prawdziwy labirynt (albo przez pokój). Gdy spadnie, nic się nie dzieje: cofa się o trzy kroki i próbuje dalej.',
+         'W labiryncie mieszka echo. Gdy ktoś coś powie, echo powtarza ostatnie słowo. Zagraj echo!',
+         'Jeśli dziecko narysowało labirynt przed budowaniem, zróbcie zdjęcie rysunku i budowli (Mapa, miejsce Kamienny Labirynt).'],
+     ways:[{s:'spryt',d:4,t:'Zapamiętać drogę: na każdym zakręcie zostawić klocek jako znak.'},
+           {s:'serce',d:3,t:'Poprosić echo o pomoc. Echo podpowiada: „w lewo… lewo… lewo…”'},
+           {s:'sila', d:4,t:'Odsunąć wielki kamień, który zatarasował najkrótsze przejście.'}],
+     fail:'Bohater skręca w złą stronę i wraca na początek. Echo śmieje się „ha, ha, ha”. Spróbujcie innej drogi.',
+     next:'Na końcu labiryntu zaczyna się ścieżka na Smoczą Górę.'},
+    {place:'smocza', title:'Smocza Góra',
+     read:'Na szczycie góry, w wielkim gnieździe, siedzi mama smoczyca. Jest ogromna i dmucha dymem z nosa. Gdy widzi drużynę, wstaje i ryczy: „Kto idzie?!”… a potem dostrzega jajo.',
+     gm:['Smoczyca jest wystraszona i zmęczona szukaniem, dlatego najpierw ryczy. Gdy zobaczy jajo, uspokaja się.',
+         'Jeśli dziecko się przestraszy, niech smoczyca od razu zrobi się miła i śmiesznie kichnie.',
+         'Trzeba ostrożnie położyć jajo w gnieździe. Jeśli jajo jest ciepłe (szalik, kocyk), daje to +1.'],
+     ways:[{s:'serce',d:3,t:'Podejść spokojnie, ukłonić się i oddać jajo.'},
+           {s:'spryt',d:4,t:'Położyć jajo na środku ścieżki i schować się, żeby smoczyca sama je znalazła i się nie wystraszyła.'},
+           {s:'sila', d:4,t:'Wnieść jajo po stromej, śliskiej ścieżce na sam szczyt.'}],
+     fail:'Smoczyca kicha dymem i wszyscy kaszlą. Bohater traci serduszko, ale smoczyca od razu przeprasza i pozwala spróbować jeszcze raz.',
+     gain:{friends:['Mama smoczyca']},
+     next:'Jajo zaczyna pękać…'},
+    {place:'smocza', title:'Wykluwanie',
+     read:'Jajo leży w gnieździe. Nagle: stuk, stuk, krrrk! Skorupka pęka i wychodzi z niej mały, zielony smok. Patrzy na drużynę wielkimi oczami i pyta: „Mama?”',
+     gm:['Niech dziecko nada imię smokowi. Dopisz je w Drużynie przy przyjacielu „Mały smok”.',
+         'Mały smok chce iść z drużyną. Mama smoczyca się zgadza, jeśli bohaterowie obiecają się nim opiekować.',
+         'Smok nie umie jeszcze latać ani ziać ogniem. Może się tego uczyć w kolejnych przygodach.'],
+     ask:'Jak ma na imię mały smok?',
+     gain:{friends:['Mały smok']},
+     next:'Drużyna wraca do zamku z nowym przyjacielem.'},
+    {place:'zamek', title:'Zakończenie',
+     read:'Drużyna wraca do zamku. Mały smok biega po dziedzińcu i próbuje zionąć ogniem, ale wychodzą mu tylko bańki mydlane. Wszyscy się śmieją. Wieczorem przylatuje mama smoczyca i zostawia na wieży prezent: wielką smoczą łuskę, która błyszczy jak tęcza.',
+     gm:['Opowiedzcie przygodę w minutę. Zapytaj: „Co było najtrudniejsze?”',
+         'Smocza łuska to nowy przedmiot: chroni przed ogniem i deszczem.',
+         'Zróbcie zdjęcie drużyny z małym smokiem i zapiszcie sesję w Dzienniku.'],
+     gain:{items:['Smocza łuska']}}
+  ]},{
+  id:'skarb',
+  title:'Skarb Kapitana Skarpety',
+  reward:'Odkrywca Mórz',
+  intro:'Do zamku przypływa butelka z listem. Pirat Kapitan Skarpeta potrzebuje pomocy, żeby złożyć podartą mapę i znaleźć skarb. Pierwsza wyprawa za morze. Ok. 60 minut. Można przerwać po scenie 3. Przyda się latarka!',
+  recap:'Kapitan Skarpeta poprosił drużynę o pomoc. Razem popłynęli po Wielkim Morzu, zaprzyjaźnili się z ośmiornicą, odzyskali kawałki mapy od małp i od papugi Kokos, która zgubiła się we mgle. Na Wyspie Skarbu znaleźli skrzynię, a w niej Starą Mapę Krainy z miejscami, w których nikt jeszcze nie był.',
+  places:['zamek','port','morze','malpy','mgly','skarb'],
+  prep:[
+    'Butelka z listem w środku: „Pomocy! Czekam w Porcie. Kapitan Skarpeta”',
+    'Łódka: pudełko, kosz na pranie albo statek z klocków',
+    'Niebieski koc jako morze i 2–3 poduszki jako wyspy',
+    'Figurka pirata (Kapitan Skarpeta) i ptak jako papuga Kokos',
+    'Zwierzątka jako małpy i coś jako ośmiornica',
+    'Mapa skarbu: narysujcie ją razem i przetnijcie na 3 części',
+    'Latarka na Wyspę Mgieł',
+    'Skrzynia skarbu: pudełko z monetami albo naklejkami (po jednej dla każdego) i złożoną kartką „Stara Mapa Krainy”',
+    'Jedna prawdziwa skarpetka schowana w kuchni',
+    'Schowaj kawałki mapy: jeden u małp, jeden we mgle, jeden zostaje u kapitana',
+    'Kostka do gry'],
+  scenes:[
+    {place:'zamek', title:'List w butelce',
+     read:'Rano strażnik zamku wyławia z fosy butelkę. W środku jest list pisany krzywymi literami: „Pomocy! Szukam skarbu, ale moja mapa się podarła. Kto mi pomoże, dostanie część skarbu. Czekam w Porcie. Kapitan Skarpeta.”',
+     gm:['Daj dziecku butelkę, niech samo wyjmie list. Przeczytaj go pirackim głosem.',
+         'Jeśli mały smok jest przyjacielem ze Smoczego Jaja, chce płynąć z drużyną. Trochę boi się wody, więc trzeba go pocieszać.',
+         'Zapytaj, co zabieracie na morze. Przydadzą się lina, latarka i coś do jedzenia.'],
+     ask:'Płyniecie pomóc kapitanowi?',
+     next:'Drużyna idzie do Portu.'},
+    {place:'port', title:'Port',
+     read:'W porcie kołysze się mały statek z łatami na żaglu. Na pokładzie stoi kapitan w jednej skarpetce. „Ahoj! Jestem Kapitan Skarpeta! Moja papuga Kokos odleciała z kawałkiem mapy, a drugi kawałek porwały małpy. Został mi tylko jeden. Popłyniecie ze mną?”',
+     gm:['Kapitan jest roztrzepany i zabawny, a nie zły. Ma jedną skarpetkę, bo drugą zgubił w burzy.',
+         'Statek trzeba przygotować do drogi. To dobra okazja do budowania.'],
+     choices:['Zbudować lepszą łódkę z klocków albo z pudełka. Każdy bohater dokłada jedną rzecz: maszt, ster albo flagę. Kapitan jest zachwycony i daje drużynie lunetę.',
+              'Pomóc kapitanowi znaleźć drugą skarpetkę (prawdziwa skarpetka schowana w kuchni). Kapitan obiecuje przyjaźń na zawsze.',
+              'Pomysł dziecka: jeśli ma sens, działa.'],
+     gain:{items:['Luneta'],friends:['Kapitan Skarpeta']},
+     next:'Statek wypływa na Wielkie Morze.'},
+    {place:'morze', title:'Wielkie Morze',
+     read:'Statek płynie po wielkim morzu. Fale robią plusk, plusk. Nagle woda zaczyna bulgotać i wynurza się z niej ogromna ośmiornica. Owija ramieniem statek i pyta: „Kto pływa po moim morzu bez pytania?”',
+     gm:['Ośmiornica nie jest groźna. Jest samotna i bardzo ciekawska. Uwielbia piosenki i liczenie.',
+         'Dziecko może „płynąć” łódką po kocu i kołysać się na falach.'],
+     ways:[{s:'serce',d:3,t:'Zaśpiewać ośmiornicy piosenkę. Jest tak zachwycona, że odprowadza statek aż pod wyspy.'},
+           {s:'spryt',d:4,t:'Policzyć ramiona ośmiornicy (jest ich 8!) i zaproponować jej grę w liczenie.'},
+           {s:'sila', d:4,t:'Wiosłować z całych sił i odpłynąć, zanim ośmiornica zdąży złapać statek.'}],
+     fail:'Ośmiornica psika atramentem i wszyscy mają czarne nosy. Bohater traci serduszko ze śmiechu, a ośmiornica pozwala spróbować jeszcze raz.',
+     gain:{friends:['Ośmiornica']},
+     tip:'Dobry moment na przerwę. Statek może zarzucić kotwicę na noc. Zapiszcie sesję w Dzienniku.',
+     next:'Na horyzoncie widać Wyspę Małp.'},
+    {place:'malpy', title:'Wyspa Małp',
+     read:'Wyspa jest pełna palm i bananów. Na drzewach skaczą małpy i piszczą do siebie. Jedna z nich trzyma w łapce kawałek mapy i macha nim jak flagą!',
+     gm:['Małpy myślą, że mapa to zabawka. Oddadzą ją za coś fajnego albo za wspólną zabawę.',
+         'Zabawa: każdy bohater przez 10 sekund naśladuje małpę. Najśmieszniejsza małpa dostaje +1.'],
+     ways:[{s:'serce',d:3,t:'Pobawić się z małpami w berka albo w naśladowanie. Małpy oddają mapę w nagrodę.'},
+           {s:'spryt',d:4,t:'Zaproponować wymianę: banany za mapę. Małpy chcą dokładnie 5 bananów, trzeba je policzyć.'},
+           {s:'sila', d:4,t:'Wspiąć się na palmę i dosięgnąć mapy.'}],
+     fail:'Małpa rzuca skórką od banana. Bohater się ślizga, robi fikołka i ląduje na plaży. Można spróbować jeszcze raz.',
+     gain:{items:['Kawałek mapy od małp'],friends:['Małpy']},
+     next:'Za Wyspą Małp zaczyna się gęsta mgła.'},
+    {place:'mgly', title:'Wyspa Mgieł',
+     read:'Robi się szaro i mglisto. Nic nie widać! Gdzieś z mgły dobiega cichy głos: „Krraa… zgubiłam się… krraa…” To papuga Kokos z drugim kawałkiem mapy w dziobie.',
+     gm:['Zgaście światło i dajcie dziecku latarkę. Papuga (figurka) jest schowana w pokoju, a dziecko jej szuka.',
+         'Jeśli drużyna ma Kamień Światła z pierwszej przygody, może nim rozświetlić mgłę i wtedy wszystko udaje się bez rzutu.',
+         'Kokos powtarza wszystko, co usłyszy. Zagraj ją!'],
+     ways:[{s:'spryt',d:3,t:'Iść za głosem: dziecko coś mówi, a papuga z ukrycia to powtarza.'},
+           {s:'serce',d:4,t:'Zawołać papugę po imieniu i obiecać jej krakersa.'},
+           {s:'sila', d:4,t:'Rozwiać mgłę, machając wielkim żaglem.'}],
+     fail:'Bohater wpada we mgle na drzewo. Bum! Traci serduszko, ale słyszy papugę już bardzo blisko.',
+     gain:{items:['Kawałek mapy od papugi'],friends:['Papuga Kokos']},
+     next:'Mapa jest cała. Prowadzi na Wyspę Skarbu.'},
+    {place:'skarb', title:'Wyspa Skarbu',
+     read:'Trzy kawałki mapy pasują do siebie. Wielki czerwony krzyżyk wskazuje miejsce pod starym drzewem. Kopiecie… i jest! Stara drewniana skrzynia. Ale na skrzyni siedzi krab z wielkimi szczypcami: „Stop! Kto chce otworzyć skrzynię, musi rozwiązać moją zagadkę!”',
+     gm:['Niech dziecko samo złoży mapę z trzech części i znajdzie skrzynię w prawdziwym pokoju.',
+         'Krab zadaje zagadkę (zakładka Pomysły). Jeśli dziecko nie zgadnie, krab podpowiada. Tu nie da się przegrać.',
+         'W skrzyni są monety (po jednej dla każdego) i złożona stara kartka.'],
+     ways:[{s:'spryt',d:3,t:'Rozwiązać zagadkę kraba.'},
+           {s:'serce',d:3,t:'Zapytać kraba, czego potrzebuje. Okazuje się, że chce nową muszelkę na dom.'},
+           {s:'sila', d:4,t:'Podnieść ciężkie wieko skrzyni razem z kapitanem.'}],
+     fail:'Krab szczypie bohatera w palec. Auć! Bohater traci serduszko, ale krab mówi: „No dobrze, spróbuj jeszcze raz.”',
+     gain:{items:['Złote monety','Stara Mapa Krainy'],friends:['Krab']},
+     next:'Drużyna rozkłada starą mapę…'},
+    {place:'zamek', title:'Zakończenie',
+     read:'Statek wraca do portu, a drużyna do zamku. Wieczorem wszyscy oglądają starą mapę. Jest na niej cała Kraina, także miejsca, w których jeszcze nikt nie był: Lodowe Szczyty na północy, Pustynia Klepsydr na wschodzie i tajemnicza Chmurna Wyspa, która unosi się w powietrzu. Kapitan Skarpeta woła: „To najlepszy skarb! Teraz wiemy, dokąd płynąć następnym razem!”',
+     gm:['Opowiedzcie przygodę w minutę. Zapytaj: „Dokąd chcesz wyruszyć następnym razem?”',
+         'Dodajcie na Mapie nowe miejsca ze starej mapy (przycisk „Dodaj miejsce”). Niech dziecko najpierw je narysuje, a zdjęcie rysunku dodajcie do miejsca.',
+         'Zróbcie zdjęcie skrzyni ze skarbem i zapiszcie sesję w Dzienniku.']}
   ]}];
-
 const RULES=[
   ['Najważniejsza zasada','Dziecko mówi, co robi jego bohater. Jeśli to ma sens, po prostu się udaje. Kostką rzucamy tylko wtedy, gdy wynik jest niepewny i ciekawy.'],
   ['Cechy','Każdy bohater ma trzy cechy: Siłę 💪, Spryt 💡 i Serce ❤️. Jedna z nich jest jego najlepszą i daje +1 do rzutu.'],
@@ -1701,7 +1910,9 @@ const RULES=[
   ['Porażka popycha historię','Nieudany rzut nigdy nie kończy przygody. Dzieje się coś zabawnego albo nowy kłopot: bohater wpada do kałuży, strażnik się budzi, mapę porywa wiatr. Historia toczy się dalej, tylko inaczej.'],
   ['Trzy drogi','Każdy problem i każdego przeciwnika można pokonać siłą, sprytem albo dobrym sercem. Dziecko wybiera. Przeciwnicy uciekają, zasypiają, gubią się albo zostają przyjaciółmi.'],
   ['Walka','Walka to pojedynek rzutów. Przegrany ucieka, poddaje się albo zostaje związany sznurkiem. Nikt nie zostaje zabity.'],
-  ['Wybory mają znaczenie','Dobre uczynki wracają później w historii: przyjaciel z lasu przychodzi z pomocą w finale. Dziecko widzi, że życzliwość się opłaca.']];
+  ['Wybory mają znaczenie','Dobre uczynki wracają później w historii: przyjaciel z lasu przychodzi z pomocą w finale. Dziecko widzi, że życzliwość się opłaca.'],
+  ['Gwiazdki i poziomy','Za ukończoną przygodę każdy bohater, który w niej grał, dostaje 2 gwiazdki. Mistrz Gry może dać 1 gwiazdkę za świetny pomysł, dobry uczynek albo odwagę. Z gwiazdek rosną poziomy: 3 gwiazdki to dodatkowe serduszko, 6 to druga mocna cecha, 10 to supermoc, 15 to Legenda Krainy.'],
+  ['Jedna wielka historia','Wszystkie przygody dzieją się w tej samej Krainie. Bohaterowie, przyjaciele i przedmioty przechodzą do następnej przygody, a mapa rośnie z każdym odkrytym miejscem.']];
 
 const TIPS=[
   ['Pytaj, a potem daj dwie opcje','Zaczynaj od „Co robisz?”. Gdy dziecko utknie, zaproponuj dwie możliwości: „Przekradasz się przez las czy prosisz sowę o pomoc?”'],
@@ -1711,50 +1922,136 @@ const TIPS=[
   ['To on jest bohaterem','Finał rozwiązuje jego figurka, nie Twoja. Jeśli grasz towarzysza, możesz doradzać, ale decyzje zostaw dziecku.'],
   ['Kończ, póki jest fajnie','Gdy dziecko jest zmęczone, złoczyńca ucieka „na razie”, a przygoda będzie miała ciąg dalszy następnym razem.'],
   ['Młodszy brat też gra','Może trzymać zwierzątko towarzysza, rzucać kostką za przyjaciół albo zagrać małego stworka, który tylko piszczy.'],
-  ['Nagradzaj dobre pomysły','Gdy dziecko wpadnie na coś sprytnego albo życzliwego, daj mu +1 albo niech się po prostu uda. Pochwal pomysł, nie tylko wynik.'],
-  ['Nie bój się zmieniać przygody','Scenariusz to tylko pomoc. Jeśli dziecko pójdzie w inną stronę, idź za nim. Zakładka Pomysły podpowie postać albo zwrot akcji.']];
+  ['Nagradzaj dobre pomysły','Gdy dziecko wpadnie na coś sprytnego albo życzliwego, daj mu +1 albo gwiazdkę. Pochwal pomysł, nie tylko wynik.'],
+  ['Nie bój się zmieniać przygody','Scenariusz to tylko pomoc. Jeśli dziecko pójdzie w inną stronę, idź za nim. Zakładka Pomysły podpowie postać albo zwrot akcji.'],
+  ['Najpierw rysunek, potem budowla','Zanim zbudujecie zamek albo labirynt, niech dziecko go narysuje. Zróbcie zdjęcie rysunku i gotowej budowli i dodajcie oba do miejsca na Mapie. Po kilku sesjach widać, jak rośnie cała Kraina.'],
+  ['Przypominaj poprzednie przygody','Na początku sesji otwórz Historię i opowiedz w minutę, co było ostatnio. Przyjaciele z dawnych przygód mogą wracać z pomocą.']];
 
 const GEN={
   name:{label:'Imię postaci',list:['Pan Guzik','Kropka','Bzyk','Kapitan Skarpeta','Babcia Konwalia','Puszek','Kleks','Grzmot','Fasolka','Śpioch','Ziutek','Pani Pietruszka','Bombel','Mruczek','Klapek','Rycerz Ogórek','Wróżka Kalarepka','Profesor Mrówka']},
   creature:{label:'Postać z problemem',list:['Mały smok, który nie umie ziać ogniem i bardzo chce się nauczyć.','Wiewiórka, która zgubiła orzechy na zimę.','Kret, który boi się słońca i potrzebuje kapelusza.','Robot, któremu skończyła się bateria.','Żaba, która chce zostać królową stawu.','Samotny duszek, który chce się z kimś pobawić.','Kucyk, który zgubił drogę do domu.','Pirat, który szuka swojej papugi.','Rycerz, który boi się pająków.','Czarodziej, który zapomniał zaklęcia.','Ślimak, który chce zdążyć na urodziny przyjaciela.','Olbrzym, który ma katar i kicha tak, że drzewa się chwieją.']},
   riddle:{label:'Zagadka',list:['Jest żółte, świeci na niebie i grzeje. (słońce)','Ma ogon i wąsy, mówi miau. (kot)','Zimą pada z nieba, a z niego lepimy bałwana. (śnieg)','Rośnie na drzewie, jest czerwone i chrupiące. (jabłko)','Ma koła i kierownicę, jeździ po drodze. (samochód)','Ma cztery nogi, a nie chodzi. (stół)','Świeci w nocy na niebie, czasem jest okrągły, a czasem jak rogalik. (księżyc)','Pada z chmur, a po nim są kałuże. (deszcz)','Ma długą szyję i je liście z wysokich drzew. (żyrafa)','Ma pancerz na plecach i chodzi bardzo powoli. (żółw)','Ma kolce, a w lesie zbiera jabłka. (jeż)','Kumka w stawie i skacze. (żaba)']},
   twist:{label:'Zwrot akcji',list:['Zaczyna padać deszcz. Trzeba szybko znaleźć schronienie.','Pojawia się gadająca papuga, która wszystko powtarza.','Wiatr porywa mapę!','Z daleka ktoś woła o pomoc.','Most zaczyna się chwiać.','Bohater znajduje tajemniczy klucz. Do czego pasuje?','Na drodze stoi ktoś, kto chce się wymienić.','Robi się ciemno. Przyda się latarka.','Przyjaciel z poprzedniej przygody nagle przychodzi z pomocą.','Wszystko zaczyna się kręcić: to zaczarowane miejsce!']},
+  place:{label:'Nowe miejsce w Krainie',list:['Lodowe Szczyty, gdzie mieszkają pingwiny-listonosze.','Pustynia Klepsydr, gdzie czas płynie raz szybko, raz wolno.','Chmurna Wyspa, która unosi się w powietrzu.','Grzybowy Gaj z grzybami wielkimi jak domy.','Zegarowa Wieża, w której zepsuł się czas.','Kryształowa Jaskinia, która śpiewa, gdy wieje wiatr.','Miasteczko Robotów, gdzie wszyscy mówią „bip”.','Cukierkowe Wzgórza, na których pada posypka.','Las Szeptów, gdzie drzewa opowiadają plotki.','Zatopione Miasto syren i krabów.']},
   fail:{label:'Co się dzieje po porażce',list:['Bohater wpada do kałuży. Głośne kichnięcie budzi strażnika.','Lina się zrywa. Trzeba poszukać innej drogi.','Stworek porywa kanapkę i ucieka.','Bohater potyka się i turla prosto pod nogi strażnika.','Drzwi się zacinają. Potrzebna pomoc przyjaciela.','Kapelusz bohatera odlatuje na drzewo.','Coś głośno spada i wszyscy się budzą.','Bohater się gubi i trafia w zupełnie nowe miejsce.']}};
 
-const RPG0={tab:'adv',scene:-1,places:{},prep:[],heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0};
-let rpg=Object.assign({},RPG0,store.get('rpg',{}));
-const saveRpg=()=>store.set('rpg',rpg);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sayPl=s=>{const L=lang; lang='pl'; say(s); lang=L;};
-const adv=()=>ADVENTURES[0];
-const placeName=k=>{const p=adv().places.find(x=>x.k===k); return p?p.name:'';};
-const placeReal=k=>{const p=adv().places.find(x=>x.k===k); return (rpg.places[k]||'').trim()||(p?p.def:'');};
-const R_TABS=[['adv','Przygoda'],['dice','Kość'],['team','Drużyna'],['rules','Zasady'],['ideas','Pomysły'],['tips','Porady'],['log','Dziennik']];
-let genOut={}, dieVal=0, dieMsg='', armed='';
+/* ---------- photos: IndexedDB (thumb + full, as JPEG data URLs) ---------- */
+const PDB=(()=>{
+  let dbp=null;
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{
+    const r=indexedDB.open('odkrywajki-zdjecia',1);
+    r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore('thumb'); d.createObjectStore('full'); };
+    r.onsuccess=()=>res(r.result); r.onerror=()=>{ dbp=null; rej(r.error); };
+  }));
+  const run=(stores,mode,fn)=>open().then(d=>new Promise((res,rej)=>{
+    const t=d.transaction(stores,mode); let out; out=fn(t);
+    t.oncomplete=()=>res(out&&typeof out==='object'&&'result' in out?out.result:out); t.onerror=t.onabort=()=>rej(t.error);
+  }));
+  return {
+    put:(id,thumb,full)=>run(['thumb','full'],'readwrite',t=>{ t.objectStore('thumb').put(thumb,id); t.objectStore('full').put(full,id); }),
+    get:(st,id)=>run(st,'readonly',t=>t.objectStore(st).get(id)),
+    del:id=>run(['thumb','full'],'readwrite',t=>{ t.objectStore('thumb').delete(id); t.objectStore('full').delete(id); }),
+    clear:()=>run(['thumb','full'],'readwrite',t=>{ t.objectStore('thumb').clear(); t.objectStore('full').clear(); }),
+    thumbs:()=>open().then(d=>new Promise((res,rej)=>{
+      const m=new Map(), c=d.transaction('thumb').objectStore('thumb').openCursor();
+      c.onsuccess=()=>{ const cur=c.result; if(cur){ m.set(cur.key,cur.value); cur.continue(); } else res(m); }; c.onerror=()=>rej(c.error);
+    }))};
+})();
+let THUMBS=new Map();
+async function shrinkPhoto(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image(); img.src=url; await img.decode();
+    const make=(max,q)=>{ const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas');
+      c.width=Math.round(img.naturalWidth*s); c.height=Math.round(img.naturalHeight*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',q); };
+    return {full:make(1400,.8),thumb:make(320,.7)};
+  } finally { URL.revokeObjectURL(url); }
+}
 
-function openRpg(){ show('rpg'); renderRpg(); $('#rpg').scrollTop=0; }
+/* ---------- state ---------- */
+const RPG0={tab:'adv',advId:'kamien',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,
+  seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],done:{},albumKind:'all',mapAll:false,mapSel:''};
+let rpg;
+const RPG0_KEYS=Object.keys(RPG0);
+const today=()=>new Date().toLocaleDateString('pl-PL');
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function loadRpg(saved){
+  rpg=Object.assign({},RPG0,saved||{});
+  RPG0_KEYS.forEach(k=>{ if(rpg[k]==null) rpg[k]=JSON.parse(JSON.stringify(RPG0[k])); });
+  if('scene' in rpg){            // state from the first version: one adventure (Kamień Światła)
+    const p={scene:rpg.scene,sceneMax:rpg.sceneMax||0,prep:rpg.prep||[]}; rpg.prog.kamien=p;
+    if(p.scene>=0||p.sceneMax>0) ADVENTURES[0].scenes.slice(0,Math.max(p.scene,p.sceneMax)+1).forEach(s=>markSeen(s.place,'kamien'));
+    delete rpg.scene; delete rpg.sceneMax; delete rpg.prep; rpg.trailLogged=rpg.trail.length;
+  }
+  rpg.heroes.forEach(h=>{ if(!h.id) h.id=uid('h'); h.stars=h.stars||0; h.titles=h.titles||[]; if(h.active==null) h.active=true;
+    ['toy','photo','best2','power'].forEach(k=>{ if(h[k]==null) h[k]=''; }); if(h.hearts==null) h.hearts=3; });
+  rpg.log.forEach(e=>{ if(!e.id) e.id=uid('s'); if(!e.advId){ const a=ADVENTURES.find(x=>x.title===e.adv); if(a) e.advId=a.id; } });
+}
+const saveRpg=()=>store.set('rpg',rpg);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sayPl=s=>{const L=lang; lang='pl'; say(s); lang=L;};
+const adv=()=>ADVENTURES.find(a=>a.id===rpg.advId)||ADVENTURES[0];
+const prog=(id=adv().id)=>rpg.prog[id]||(rpg.prog[id]={scene:-1,sceneMax:0,prep:[]});
+const P=k=>PLACES[k]||rpg.custom.find(c=>c.k===k);
+const placeName=k=>{const p=P(k); return p?p.name:'';};
+const placeReal=k=>(rpg.places[k]||'').trim()||((P(k)||{}).def||'');
+const heroById=id=>rpg.heroes.find(h=>h.id===id);
+function markSeen(k,advId){ if(!k||!P(k)||rpg.seen[k]) return false; rpg.seen[k]={date:today(),adv:advId||''}; rpg.trail.push(k); return true; }
+loadRpg(store.get('rpg',{}));
+
+/* levels: stars needed for level 1..5 */
+const LV=[0,3,6,10,15], LV_NAME=['Nowicjusz','Odkrywca','Bohater','Mistrz','Legenda Krainy'];
+const LV_PERK=['3 serduszka i jedna mocna cecha','+1 serduszko (razem 4)','druga mocna cecha (też +1)','supermoc: raz na przygodę coś po prostu się udaje','+1 serduszko (razem 5) i tytuł Legenda Krainy'];
+const lvl=h=>LV.filter(x=>(h.stars||0)>=x).length;
+const maxH=h=>3+(lvl(h)>=2)+(lvl(h)>=5);
+function addStars(h,n){
+  const a=lvl(h); h.stars=Math.max(0,(h.stars||0)+n); const b=lvl(h);
+  if(b>a){ h.hearts=maxH(h); if(b===5&&!h.titles.includes('Legenda Krainy')) h.titles.push('Legenda Krainy');
+    return `🎉 ${h.name||'Bohater'} ma teraz poziom ${b}: ${LV_NAME[b-1]}! Nowa umiejętność: ${LV_PERK[b-1]}.`; }
+  h.hearts=Math.min(h.hearts,maxH(h)); return '';
+}
+
+const R_TABS=[['adv','Przygoda'],['dice','Kość'],['team','Drużyna'],['map','Mapa'],['log','Dziennik'],['album','Album'],['story','Historia'],['rules','Zasady'],['ideas','Pomysły'],['tips','Porady']];
+const KINDS={draw:'🖍️ Rysunek',build:'🧱 Budowla',team:'🧸 Drużyna',hero:'🦸 Bohater',other:'📷 Inne'};
+const NEW_ICONS=['📍','🏔️','❄️','🏜️','☁️','🍄','🌋','🏝️','🌳','🗼','🏯','💎','🤖','🍭','🧜','🦄'];
+let genOut={}, dieVal=0, dieMsg='', armed='', flash='', viewId='', photoCtx=null, pendingPlace=null, newIcon='📍', mapAdd=false, pendingImport=null;
+const fanfare=()=>[523,659,784,1047].forEach((q,k)=>tone(q,.22,'sine',.15,k*.12));
+
+function openRpg(){ show('rpg'); renderRpg(); $('#rpg').scrollTop=0;
+  PDB.thumbs().then(m=>{ THUMBS=m; renderRpg(); }).catch(()=>{}); }
 function renderRpg(){
   $('#rtabs').innerHTML=R_TABS.map(([k,l])=>`<button data-rtab="${k}" class="${rpg.tab===k?'on':''}">${l}</button>`).join('');
-  const f={adv:rAdv,dice:rDice,team:rTeam,rules:rRules,ideas:rIdeas,tips:rTips,log:rLog}[rpg.tab]||rAdv;
-  $('#rbody').innerHTML=f();
+  const f={adv:rAdv,dice:rDice,team:rTeam,map:rMap,log:rLog,album:rAlbum,story:rStory,rules:rRules,ideas:rIdeas,tips:rTips}[rpg.tab]||rAdv;
+  $('#rbody').innerHTML=(flash?`<div class="rcard flash">${esc(flash)}</div>`:'')+f()+(viewId?rView():'');
+  flash='';
+  if(viewId) PDB.get('full',viewId).then(src=>{ const im=$('#rfull'); if(im&&src) im.src=src; }).catch(()=>{});
 }
+const thumb=(id,label)=>`<button data-pview="${id}">${THUMBS.get(id)?`<img src="${THUMBS.get(id)}" alt="">`:'📷'}${label?`<span>${esc(label)}</span>`:''}</button>`;
+const thumbsOf=list=>list.length?`<div class="thumbs">${list.map(p=>thumb(p.id,p.cap||KINDS[p.kind]||'')).join('')}</div>`:'';
+
+/* ---------- Przygoda ---------- */
 function rAdv(){
-  const a=adv();
-  if(rpg.scene<0){
-    const n=a.prep.length, done=rpg.prep.length;
-    return `<div class="rcard"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>
-      <div class="rrow"><button class="rbtn dark" data-rgo="${rpg.sceneMax||0}">${rpg.sceneMax>0?'Wróć do sceny '+(rpg.sceneMax+1):'Zaczynamy: scena 1'}</button></div></div>
-    <div class="rcard"><h3>Miejsca w domu</h3><p>Każdy pokój to kraina. Wpisz, gdzie u Was jest każde miejsce.</p>
-      <div class="places">${a.places.map(p=>`<b>${esc(p.name)}</b><input type="text" data-place="${p.k}" placeholder="${esc(p.def)}" value="${esc(rpg.places[p.k]||'')}">`).join('')}</div></div>
-    <div class="rcard prep"><h3>Przygotowanie (${done}/${n})</h3>
-      ${a.prep.map((x,i)=>`<label><input type="checkbox" data-prep="${i}" ${rpg.prep.includes(i)?'checked':''}> <span>${esc(x)}</span></label>`).join('')}</div>`;
+  const a=adv(), pr=prog();
+  if(pr.scene<0){
+    const list=ADVENTURES.map((x,i)=>{ const p=rpg.prog[x.id];
+      const st=rpg.done[x.id]?`✓ Ukończona ${rpg.done[x.id]}`:p&&(p.sceneMax>0||p.scene>=0)?`W trakcie: scena ${(p.sceneMax||0)+1}`:'Nowa';
+      return `<button class="advpick ${x.id===a.id?'on':''}" data-radv="${x.id}"><b>${i+1}. ${esc(x.title)}</b><small>${st}</small></button>`; }).join('');
+    return `<div class="rcard"><h3>Przygody w Krainie</h3><p>Wszystkie przygody dzieją się w tej samej Krainie, a drużyna, przyjaciele i przedmioty przechodzą dalej. Najlepiej grać po kolei, ale każda działa też osobno.</p><div class="advlist">${list}</div></div>
+    <div class="rcard"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>
+      <div class="rrow"><button class="rbtn dark" data-rgo="${pr.sceneMax||0}">${pr.sceneMax>0?'Wróć do sceny '+(pr.sceneMax+1):'Zaczynamy: scena 1'}</button>
+      ${pr.sceneMax>0?`<button class="rbtn warn" data-rrestart>${armed==='restart'?'Na pewno? Dotknij jeszcze raz':'Zagraj od początku'}</button>`:''}</div></div>
+    <div class="rcard"><h3>Miejsca w domu</h3><p>Każdy pokój to kraina. Wpisz, gdzie u Was jest każde miejsce. Zapamiętam to na następne przygody.</p>
+      <div class="places">${a.places.map(k=>`<b>${P(k).icon} ${esc(placeName(k))}</b><input type="text" data-place="${k}" placeholder="${esc(P(k).def)}" value="${esc(rpg.places[k]||'')}">`).join('')}</div></div>
+    <div class="rcard prep"><h3>Przygotowanie (${pr.prep.length}/${a.prep.length})</h3>
+      ${a.prep.map((x,i)=>`<label><input type="checkbox" data-prep="${i}" ${pr.prep.includes(i)?'checked':''}> <span>${esc(x)}</span></label>`).join('')}</div>`;
   }
-  const i=rpg.scene, s=a.scenes[i], last=i===a.scenes.length-1;
+  const i=pr.scene, s=a.scenes[i], last=i===a.scenes.length-1;
   const ways=(s.ways||[]).map(w=>`<div class="way"><div class="wi" style="background:${R_COL[w.s]}">${R_ICON[w.s]}</div><p><b>${R_NAME[w.s]}, ${w.d}+.</b> ${esc(w.t)}</p><button class="rollq" data-rroll="${w.d}">Rzuć ${w.d}+</button></div>`).join('');
   const gain=s.gain?[...(s.gain.items||[]).map(x=>['item',x]),...(s.gain.friends||[]).map(x=>['friend',x])]:[];
+  const team=rpg.heroes.filter(h=>h.active&&h.name).map(h=>h.name).join(', ');
   return `<div class="rcard"><div class="dots">${a.scenes.map((_,k)=>`<button data-rgo="${k}" class="${k===i?'on':k<i?'done':''}">${k+1}</button>`).join('')}</div></div>
   <div class="rcard">
-    <span class="chip">${esc(placeName(s.place))}: ${esc(placeReal(s.place))}</span>
+    <span class="chip">${P(s.place).icon} ${esc(placeName(s.place))}: ${esc(placeReal(s.place))}</span>${team?`<span class="chip">Drużyna: ${esc(team)}</span>`:''}
     <h3>${i+1}. ${esc(s.title)}</h3>
     <h4>Przeczytaj na głos</h4>
     <div class="readal">${esc(s.read)}</div>
@@ -1768,9 +2065,14 @@ function rAdv(){
     ${gain.length?`<h4>Do zdobycia</h4><div class="rrow">${gain.map(([k,x])=>{const has=(k==='item'?rpg.items:rpg.friends).includes(x); return `<button class="rbtn ${has?'':'dark'}" data-rgain="${k}" data-v="${esc(x)}">${has?'✓ ':'+ '}${k==='item'?'Przedmiot':'Przyjaciel'}: ${esc(x)}</button>`;}).join('')}</div>`:''}
     ${s.tip?`<h4>Wskazówka</h4><p>${esc(s.tip)}</p>`:''}
     ${s.next?`<p><b>Dalej:</b> ${esc(s.next)}</p>`:''}
+    <h4>Zdjęcia</h4><div class="rrow"><button class="rbtn" data-addphoto="draw" data-place="${s.place}">🖍️ Rysunek</button><button class="rbtn" data-addphoto="build" data-place="${s.place}">🧱 Budowla</button><button class="rbtn" data-addphoto="team" data-place="${s.place}">🧸 Drużyna</button></div>
+    ${last?`<h4>Koniec przygody</h4><p>Każdy bohater, który dziś gra, dostaje 2 ⭐ i tytuł „${esc(a.reward)}”.</p>
+      <div class="rrow">${rpg.done[a.id]?`<span class="chip">✓ Ukończona ${esc(rpg.done[a.id])}</span>`:`<button class="rbtn dark" data-rfinish>🏆 Zakończ przygodę</button>`}</div>`:''}
     <div class="rnav"><button class="rbtn" data-rgo="${i-1}">‹ ${i?'Poprzednia':'Przygotowanie'}</button>${last?`<button class="rbtn dark" data-rtabgo="log">Zapisz w Dzienniku</button>`:`<button class="rbtn dark" data-rgo="${i+1}">Następna ›</button>`}</div>
   </div>`;
 }
+
+/* ---------- Kość ---------- */
 const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]};
 const dieSvg=v=>`<svg class="die" id="rdie" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#14213d" stroke-width="4"/>${v?PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.5" fill="#14213d"/>`).join(''):'<text x="50" y="62" text-anchor="middle" font-size="34" font-weight="800" fill="#9aa3b2">?</text>'}</svg>`;
 function rDice(){
@@ -1778,7 +2080,7 @@ function rDice(){
   return `<div class="rcard"><h3>Kość</h3>
     <p>Wybierz trudność i premię, potem podaj tablet dziecku.</p>
     <h4>Trudność</h4><div class="seg">${T.map(([v,l])=>`<button data-rtarget="${v}" class="${rpg.dTarget===v?'on':''}">${l}</button>`).join('')}</div>
-    <h4>Premia (najlepsza cecha, przyjaciel, przedmiot)</h4><div class="seg">${[0,1,2,3].map(v=>`<button data-rbonus="${v}" class="${rpg.dBonus===v?'on':''}">+${v}</button>`).join('')}</div>
+    <h4>Premia (mocna cecha, przyjaciel, przedmiot)</h4><div class="seg">${[0,1,2,3].map(v=>`<button data-rbonus="${v}" class="${rpg.dBonus===v?'on':''}">+${v}</button>`).join('')}</div>
     <button data-rdie style="background:none;display:block;margin:0 auto">${dieSvg(dieVal)}</button>
     <div class="dres" id="rres">${dieMsg||'Dotknij kostki, żeby rzucić!'}</div></div>`;
 }
@@ -1791,21 +2093,164 @@ function rollDie(){
   if(ok) [523,659,784].forEach((q,k)=>tone(q,.2,'sine',.15,k*.1)); else tone(300,.25,'triangle',.15);
   sayPl(`Wypadło ${N(v)}.`+(b?` Plus ${N(b)}, razem ${N(sum)}.`:'')+(ok?' Udało się!':' Prawie! Coś poszło inaczej.'));
 }
+
+/* ---------- Drużyna ---------- */
 function rTeam(){
-  const hs=rpg.heroes.map((h,i)=>`<div class="hero">
-      <input type="text" data-hname="${i}" placeholder="Imię bohatera" value="${esc(h.name)}">
-      <div class="seg">${['sila','spryt','serce'].map(s=>`<button data-hbest="${i}" data-s="${s}" class="${h.best===s?'on':''}">${R_ICON[s]} ${R_NAME[s]}</button>`).join('')}</div>
-      <div class="rrow"><span class="hearts">${[0,1,2].map(k=>`<button data-hheart="${i}" data-k="${k}" class="${k<h.hearts?'':'off'}" aria-label="serduszko">❤️</button>`).join('')}</span>
-      <button class="rbtn warn" data-hdel="${i}" style="margin-left:auto">${armed==='h'+i?'Na pewno usunąć?':'Usuń'}</button></div></div>`).join('');
+  const seg=(i,attr,cur,skip)=>['sila','spryt','serce'].filter(s=>s!==skip).map(s=>`<button data-${attr}="${i}" data-s="${s}" class="${cur===s?'on':''}">${R_ICON[s]} ${R_NAME[s]}</button>`).join('');
+  const hs=rpg.heroes.map((h,i)=>{ const L=lvl(h), prev=LV[L-1], nx=LV[L], pct=nx==null?100:Math.round((h.stars-prev)/(nx-prev)*100);
+    return `<div class="hero ${h.active?'':'off'}">
+      <div class="hhead"><button class="hpic" data-hphoto="${i}" aria-label="zdjęcie bohatera">${h.photo&&THUMBS.get(h.photo)?`<img src="${THUMBS.get(h.photo)}" alt="">`:'📷'}</button>
+        <div style="flex:1;display:grid;gap:6px"><input type="text" data-hname="${i}" placeholder="Imię bohatera" value="${esc(h.name)}">
+        <input type="text" data-htoy="${i}" placeholder="Jaka to zabawka? np. rycerz Lego" value="${esc(h.toy)}"></div></div>
+      <div class="lvl"><div class="rrow"><b>Poziom ${L}: ${LV_NAME[L-1]}</b><span style="margin-left:auto;font-weight:800">⭐ ${h.stars}${nx!=null?` / ${nx}`:''}</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="rrow"><button class="rbtn" data-hstar="${i}" data-n="-1" aria-label="odejmij gwiazdkę">−⭐</button><button class="rbtn dark" data-hstar="${i}" data-n="1">+⭐ Gwiazdka</button></div></div>
+      ${h.titles.length?`<div>${h.titles.map(t=>`<span class="chip">🏅 ${esc(t)}</span>`).join('')}</div>`:''}
+      <div><h4 style="margin-top:0">Najlepsza cecha</h4><div class="seg">${seg(i,'hbest',h.best)}</div></div>
+      ${L>=3?`<div><h4 style="margin-top:0">Druga mocna cecha</h4><div class="seg">${seg(i,'hbest2',h.best2,h.best)}</div></div>`:''}
+      ${L>=4?`<div><h4 style="margin-top:0">Supermoc</h4><div class="rrow"><input type="text" data-hpower="${i}" placeholder="np. lata, rozmawia ze zwierzętami" value="${esc(h.power)}" style="flex:1"><button class="rbtn ${h.powerUsed?'':'dark'}" data-hpused="${i}">${h.powerUsed?'Już użyta':'Gotowa'}</button></div></div>`:''}
+      <div class="rrow"><span class="hearts">${Array.from({length:maxH(h)},(_,k)=>`<button data-hheart="${i}" data-k="${k}" class="${k<h.hearts?'':'off'}" aria-label="serduszko">❤️</button>`).join('')}</span>
+        <button class="rbtn ${h.active?'dark':''}" data-hact="${i}" style="margin-left:auto">${h.active?'✓ Gra dziś':'Odpoczywa'}</button>
+        <button class="rbtn warn" data-hdel="${i}">${armed==='h'+i?'Na pewno usunąć?':'Usuń'}</button></div></div>`; }).join('');
   const tags=(arr,k)=>arr.map((x,i)=>`<span class="tag">${esc(x)}<button data-tdel="${k}" data-i="${i}" aria-label="usuń">×</button></span>`).join('')||'<p>Na razie pusto.</p>';
-  return `<div class="rcard"><h3>Bohaterowie</h3>${hs||'<p>Dodaj 1–3 bohaterów. Najlepsza cecha daje +1 do rzutu.</p>'}
-      ${rpg.heroes.length<3?'<button class="rbtn dark" data-hadd>+ Dodaj bohatera</button>':''}</div>
-    <div class="rcard"><h3>Przyjaciele</h3><p>Każdy przyjaciel, który pomaga w danej chwili, daje +1.</p>${tags(rpg.friends,'friends')}
+  return `<div class="rcard"><h3>Bohaterowie</h3><p>Każda ulubiona zabawka może być bohaterem. Zaznacz, kto gra dziś. Reszta odpoczywa w zamku i zachowuje swoje gwiazdki.</p>${hs||'<p>Dodaj pierwszego bohatera. Najlepsza cecha daje +1 do rzutu.</p>'}
+      <button class="rbtn dark" data-hadd>+ Dodaj bohatera</button></div>
+    <div class="rcard"><h3>Gwiazdki i poziomy</h3><p>2 ⭐ za ukończoną przygodę, 1 ⭐ za świetny pomysł, dobry uczynek albo odwagę.</p>
+      <ul>${LV.map((x,k)=>`<li><b>Poziom ${k+1}, ${x} ⭐: ${LV_NAME[k]}.</b> ${LV_PERK[k]}</li>`).join('')}</ul></div>
+    <div class="rcard"><h3>Przyjaciele</h3><p>Każdy przyjaciel, który pomaga w danej chwili, daje +1. Zostają z drużyną na kolejne przygody.</p>${tags(rpg.friends,'friends')}
       <div class="rrow"><input type="text" id="addFriend" placeholder="Nowy przyjaciel" style="flex:1"><button class="rbtn" data-tadd="friends">Dodaj</button></div></div>
     <div class="rcard"><h3>Przedmioty</h3><p>Pasujący przedmiot daje +1.</p>${tags(rpg.items,'items')}
       <div class="rrow"><input type="text" id="addItem" placeholder="Nowy przedmiot" style="flex:1"><button class="rbtn" data-tadd="items">Dodaj</button></div></div>
-    <div class="rcard"><h3>Nowa przygoda</h3><p>Zaczyna przygodę od nowa: serduszka wracają do 3, przedmioty znikają, a scena wraca do początku. Bohaterowie i przyjaciele zostają.</p>
-      <button class="rbtn warn" data-rnew>${armed==='new'?'Na pewno? Dotknij jeszcze raz':'Zacznij od nowa'}</button></div>`;
+    <div class="rcard"><h3>Odpoczynek</h3><p>Przed nową sesją: wszystkie serduszka wracają, a supermoce są znów gotowe. Gwiazdki, przyjaciele i przedmioty zostają.</p>
+      <button class="rbtn dark" data-rrest>😴 Odpocznijcie</button></div>`;
+}
+
+/* ---------- Mapa ---------- */
+function mapSvg(gm){
+  const pts=[...Object.entries(PLACES).map(([k,p])=>Object.assign({k},p)),...rpg.custom];
+  const showAll=gm&&rpg.mapAll, vis=p=>rpg.seen[p.k]||showAll;
+  const trail=rpg.trail.map(P).filter(Boolean);
+  const tree=(x,y)=>`<path d="M${x} ${y-22} L${x+13} ${y+4} H${x-13}Z" fill="#5f9a4a"/>`;
+  const mount=(x,y,s=1)=>`<path d="M${x-30*s} ${y+18*s} L${x} ${y-24*s} L${x+30*s} ${y+18*s}Z" fill="#b9a27a"/><path d="M${x-9*s} ${y-11*s} L${x} ${y-24*s} L${x+9*s} ${y-11*s}Z" fill="#fff"/>`;
+  const fog=p=>`<g opacity=".93"><circle cx="${p.x-22}" cy="${p.y+6}" r="30" fill="#f4f1ea"/><circle cx="${p.x+20}" cy="${p.y+4}" r="32" fill="#f4f1ea"/><circle cx="${p.x}" cy="${p.y-16}" r="34" fill="#fbfaf6"/><text x="${p.x}" y="${p.y+2}" text-anchor="middle" font-size="30" font-weight="800" fill="#c8bfae">?</text></g>`;
+  const mark=p=>`<g data-mplace="${p.k}"><circle cx="${p.x}" cy="${p.y}" r="31" fill="${rpg.mapSel===p.k?'#ffc83d':'#fff'}" stroke="#8d5a2b" stroke-width="4" ${rpg.seen[p.k]?'':'stroke-dasharray="6 6"'}/>
+    <text x="${p.x}" y="${p.y+12}" text-anchor="middle" font-size="32">${p.icon}</text>
+    <text x="${p.x}" y="${p.y+56}" text-anchor="middle" font-size="22" font-weight="800" fill="#4a2c0d" stroke="#fff8e8" stroke-width="6" paint-order="stroke">${esc(p.name)}</text></g>`;
+  return `<svg class="rmap ${mapAdd&&gm?'adding':''}" id="${gm?'rmap':'rmap2'}" viewBox="0 0 1000 700" ${gm?'data-rmap':''}>
+    <rect width="1000" height="700" fill="#9fd0ea"/>
+    <path d="M120 90 C260 30 520 40 700 60 C860 70 960 120 950 260 C945 380 900 470 830 560 C770 640 650 660 570 615 C525 590 470 610 420 565 C370 515 300 470 200 450 C110 430 40 360 50 250 C55 170 70 120 120 90Z" fill="#eedcaa" stroke="#c49a5a" stroke-width="5"/>
+    <ellipse cx="225" cy="605" rx="70" ry="42" fill="#eedcaa" stroke="#c49a5a" stroke-width="4"/>
+    <ellipse cx="105" cy="525" rx="62" ry="40" fill="#e3dccb" stroke="#b9ac94" stroke-width="4"/>
+    <ellipse cx="90" cy="648" rx="66" ry="38" fill="#eedcaa" stroke="#c49a5a" stroke-width="4"/>
+    <path d="M470 150 C440 220 400 260 380 310 C360 360 320 380 290 400 C260 420 235 440 215 455" fill="none" stroke="#8cc6e6" stroke-width="12" stroke-linecap="round"/>
+    ${tree(330,230)}${tree(400,215)}${tree(350,285)}${tree(410,280)}${tree(600,460)}${tree(250,110)}
+    ${mount(420,115,.8)}${mount(520,120,.9)}${mount(800,110)}${mount(900,175,.8)}
+    <path d="M60 80 l14 -30 l14 30 l-14 -8z" fill="#8d5a2b"/><text x="74" y="104" text-anchor="middle" font-size="20" font-weight="800" fill="#8d5a2b">N</text>
+    <text x="960" y="680" text-anchor="end" font-size="30" font-weight="800" fill="#4a2c0d" opacity=".6" font-style="italic">Kraina</text>
+    ${trail.length>1?`<polyline points="${trail.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#8d5a2b" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round" opacity=".75"/>`:''}
+    ${pts.filter(p=>!vis(p)).map(fog).join('')}
+    ${pts.filter(vis).map(mark).join('')}
+    ${pendingPlace?`<circle cx="${pendingPlace.x}" cy="${pendingPlace.y}" r="31" fill="#fff" stroke="#2f8cff" stroke-width="5"/><text x="${pendingPlace.x}" y="${pendingPlace.y+12}" text-anchor="middle" font-size="32">${newIcon}</text>`:''}
+  </svg>`;
+}
+function rMap(){
+  const n=Object.keys(rpg.seen).length, total=Object.keys(PLACES).length+rpg.custom.length;
+  let detail='';
+  if(pendingPlace) detail=`<div class="rcard"><h3>Nowe miejsce</h3><p>Jak się nazywa? Wybierz też znaczek.</p>
+      <input type="text" id="npName" placeholder="np. Lodowe Szczyty">
+      <div class="icons">${NEW_ICONS.map(c=>`<button data-npicon="${c}" class="${c===newIcon?'on':''}">${c}</button>`).join('')}</div>
+      <div class="rrow"><button class="rbtn dark" data-npadd>Dodaj do mapy</button><button class="rbtn" data-npcancel>Anuluj</button></div></div>`;
+  else if(rpg.mapSel&&P(rpg.mapSel)){
+    const k=rpg.mapSel, p=P(k), s=rpg.seen[k], a=s&&ADVENTURES.find(x=>x.id===s.adv), custom=!PLACES[k];
+    const inAdv=ADVENTURES.filter(x=>x.places.includes(k)).map(x=>x.title);
+    detail=`<div class="rcard"><h3>${p.icon} ${esc(p.name)}</h3>
+      ${s?`<p>Odkryte ${esc(s.date)}${a?`, w przygodzie „${esc(a.title)}”`:''}.</p>`:`<p>Jeszcze nieodkryte. Widzisz je, bo włączony jest podgląd Mistrza Gry.</p><button class="rbtn" data-mseen="${k}">Oznacz jako odkryte</button>`}
+      ${inAdv.length?`<p>Przygody: ${inAdv.map(esc).join(', ')}.</p>`:''}
+      <h4>Gdzie to jest w domu</h4><input type="text" data-place="${k}" placeholder="${esc(p.def||'np. balkon')}" value="${esc(rpg.places[k]||'')}">
+      <h4>Notatki</h4><textarea data-pnote="${k}" placeholder="Kto tu mieszka? Co się tu wydarzyło?">${esc(rpg.placeNotes[k]||'')}</textarea>
+      <h4>Rysunki i budowle</h4>${thumbsOf(rpg.photos.filter(f=>f.place===k))||'<p>Narysujcie to miejsce, potem je zbudujcie i dodajcie oba zdjęcia.</p>'}
+      <div class="rrow"><button class="rbtn" data-addphoto="draw" data-place="${k}">🖍️ Dodaj rysunek</button><button class="rbtn" data-addphoto="build" data-place="${k}">🧱 Dodaj budowlę</button>
+      ${custom?`<button class="rbtn warn" data-mdel="${k}" style="margin-left:auto">${armed==='m'+k?'Na pewno usunąć?':'Usuń miejsce'}</button>`:''}</div></div>`;
+  }
+  return `<div class="rcard"><h3>Mapa Krainy</h3><p>Odkryte miejsca: ${n} z ${total}. Miejsce pojawia się na mapie, gdy drużyna pierwszy raz do niego dotrze. Przerywana linia to droga drużyny. Dotknij miejsca, żeby zobaczyć rysunki i budowle.</p>
+    ${mapSvg(true)}
+    <div class="rrow" style="margin-top:10px"><button class="rbtn ${mapAdd?'dark':''}" data-maddmode>${mapAdd?'Dotknij mapy, gdzie ma być nowe miejsce':'➕ Dodaj miejsce'}</button>
+    <button class="rbtn ${rpg.mapAll?'dark':''}" data-mall>👁 ${rpg.mapAll?'Ukryj nieodkryte':'Podgląd MG: cała mapa'}</button></div></div>${detail}`;
+}
+
+/* ---------- Dziennik ---------- */
+function rLog(){
+  const a=adv(), pr=prog(), d=today();
+  const act=rpg.heroes.filter(h=>h.active&&h.name).map(h=>h.name);
+  const newP=rpg.trail.slice(rpg.trailLogged||0).map(placeName).filter(Boolean);
+  const photosToday=rpg.photos.filter(p=>p.date===d).length;
+  return `<div class="rcard"><h3>Zapisz dzisiejszą sesję</h3>
+    <p class="auto">📖 ${esc(a.title)}, scena ${(pr.sceneMax||0)+1} z ${a.scenes.length}${rpg.done[a.id]?' (ukończona)':''}<br>
+    🧸 ${act.length?esc(act.join(', ')):'Nikt nie jest zaznaczony w Drużynie'}${newP.length?`<br>🗺️ Nowe miejsca: ${esc(newP.join(', '))}`:''}${photosToday?`<br>📷 Zdjęcia z dziś: ${photosToday}`:''}</p>
+    <textarea id="logNote" placeholder="Co było najfajniejsze? Jakie wybory podjął bohater? Kogo spotkaliście? Gdzie skończyliście?"></textarea>
+    <div class="rrow" style="margin-top:8px"><button class="rbtn dark" data-logsave>Zapisz sesję</button></div></div>
+  <div class="rcard"><h3>Sesje (${rpg.log.length})</h3>${rpg.log.length?rpg.log.map((e,i)=>`<div class="logi"><b>${esc(e.date)}: ${esc(e.adv)}${e.upTo?`, do sceny ${e.upTo}`:''}</b>
+      ${e.heroes?`<p>Drużyna: ${esc(e.heroes)}</p>`:''}${e.places&&e.places.length?`<p>Nowe miejsca: ${esc(e.places.join(', '))}</p>`:''}${e.friends?`<p>Przyjaciele: ${esc(e.friends)}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}
+      ${thumbsOf(rpg.photos.filter(p=>p.date===e.date))}
+      <button class="rbtn warn" data-logdel="${i}">${armed==='l'+i?'Na pewno usunąć?':'Usuń'}</button></div>`).join(''):`<p>Jeszcze nic tu nie ma. Po pierwszej sesji zapiszcie ją tutaj.</p>`}</div>`;
+}
+
+/* ---------- Album ---------- */
+function rAlbum(){
+  const k=rpg.albumKind, list=rpg.photos.filter(p=>k==='all'||p.kind===k);
+  const imp=pendingImport?`<div class="rcard flash"><h3>Wczytać kopię?</h3><p>Kopia z ${esc(new Date(pendingImport.saved).toLocaleString('pl-PL'))}: ${pendingImport.rpg.heroes.length} bohaterów, ${pendingImport.rpg.log.length} sesji, ${Object.keys(pendingImport.photos||{}).length} zdjęć. Zastąpi wszystko, co jest teraz w Przygodach na tym urządzeniu.</p>
+    <div class="rrow"><button class="rbtn warn" data-impok>Zastąp moje dane</button><button class="rbtn" data-impno>Anuluj</button></div></div>`:'';
+  return imp+`<div class="rcard"><h3>Album</h3><p>Zdjęcia rysunków dziecka (bohaterowie, potwory, miejsca), zbudowanych scen i drużyny. Rysunek miejsca, a potem zdjęcie budowli, pokazują, jak rośnie Kraina.</p>
+    <div class="rrow"><button class="rbtn dark" data-addphoto="${k==='all'?'draw':k}">📷 Dodaj zdjęcie</button></div>
+    <div class="seg" style="margin-top:10px"><button data-akind="all" class="${k==='all'?'on':''}">Wszystkie (${rpg.photos.length})</button>${Object.entries(KINDS).map(([x,l])=>`<button data-akind="${x}" class="${k===x?'on':''}">${l}</button>`).join('')}</div>
+    ${thumbsOf(list)||'<p style="margin-top:12px">Jeszcze nie ma tu zdjęć.</p>'}</div>
+  <div class="rcard"><h3>Kopia zapasowa</h3><p>Wszystko jest zapisane tylko na tym tablecie. Raz na jakiś czas zrób kopię (jeden plik ze zdjęciami) i wyślij ją sobie albo zapisz na dysku. Z kopii możesz też przenieść kampanię na inne urządzenie.</p>
+    <div class="rrow"><button class="rbtn dark" data-export>💾 Zapisz kopię</button><button class="rbtn" data-import>📂 Wczytaj kopię</button></div></div>`;
+}
+function rView(){
+  const p=rpg.photos.find(x=>x.id===viewId); if(!p){ viewId=''; return ''; }
+  const places=[...Object.keys(PLACES).filter(k=>rpg.seen[k]||k===p.place),...rpg.custom.map(c=>c.k)];
+  return `<div class="rview" data-vclose><div class="rcard">
+    <img class="full" id="rfull" src="${THUMBS.get(p.id)||''}" alt="">
+    <h4>Co to jest?</h4><div class="seg">${Object.entries(KINDS).map(([x,l])=>`<button data-pkind="${x}" class="${p.kind===x?'on':''}">${l}</button>`).join('')}</div>
+    <h4>Podpis</h4><input type="text" data-pcap placeholder="np. Troll, którego narysował Staś" value="${esc(p.cap)}">
+    <h4>Miejsce</h4><select data-pplace><option value="">(żadne)</option>${places.map(k=>`<option value="${k}" ${p.place===k?'selected':''}>${esc(P(k).icon+' '+P(k).name)}</option>`).join('')}</select>
+    <h4>Bohater</h4><select data-phero><option value="">(żaden)</option>${rpg.heroes.map(h=>`<option value="${h.id}" ${p.hero===h.id?'selected':''}>${esc(h.name||'bez imienia')}</option>`).join('')}</select>
+    ${p.hero&&heroById(p.hero)?`<div class="rrow" style="margin-top:8px"><button class="rbtn" data-pavatar>${heroById(p.hero).photo===p.id?'✓ To zdjęcie bohatera':'Ustaw jako zdjęcie bohatera'}</button></div>`:''}
+    <p style="color:#55607a">Dodane ${esc(p.date)}</p>
+    <div class="rnav"><button class="rbtn warn" data-pdel>${armed==='p'+p.id?'Na pewno usunąć?':'Usuń zdjęcie'}</button><button class="rbtn dark" data-vclose>Gotowe</button></div></div></div>`;
+}
+
+/* ---------- Historia (recap for the family or a new player) ---------- */
+function storyText(){
+  const hs=rpg.heroes.filter(h=>h.name), out=[];
+  if(hs.length) out.push('Drużyna: '+hs.map(h=>`${h.name}${h.toy?` (${h.toy})`:''}, poziom ${lvl(h)}${h.titles.length?`, ${h.titles.join(', ')}`:''}`).join('; ')+'.');
+  ADVENTURES.forEach((a,i)=>{ const p=rpg.prog[a.id];
+    if(rpg.done[a.id]) out.push(`Przygoda ${i+1}, „${a.title}”. ${a.recap}`);
+    else if(p&&(p.sceneMax>0||p.scene>=0)){ const s=a.scenes[p.sceneMax||0]; out.push(`Teraz trwa przygoda „${a.title}”. Drużyna doszła do sceny „${s.title}” (${placeName(s.place)}).`); } });
+  const places=rpg.trail.map(placeName).filter(Boolean);
+  if(places.length) out.push(`Odkryte miejsca: ${places.join(', ')}.`);
+  if(rpg.friends.length) out.push(`Przyjaciele drużyny: ${rpg.friends.join(', ')}.`);
+  if(rpg.items.length) out.push(`W plecaku: ${rpg.items.join(', ')}.`);
+  return out;
+}
+function rStory(){
+  const txt=storyText();
+  const advs=ADVENTURES.filter(a=>rpg.done[a.id]||rpg.prog[a.id]&&(rpg.prog[a.id].sceneMax>0||rpg.prog[a.id].scene>=0)||rpg.log.some(e=>e.advId===a.id));
+  const tl=advs.map(a=>{ const ss=rpg.log.filter(e=>e.advId===a.id).slice().reverse();
+    return `<div class="logi"><h4 style="margin-top:0">${esc(a.title)} ${rpg.done[a.id]?'<span class="chip">✓ ukończona</span>':'<span class="chip">w trakcie</span>'}</h4>
+      ${rpg.done[a.id]?`<p>${esc(a.recap)}</p>`:''}
+      ${ss.map(e=>`<p><b>${esc(e.date)}${e.upTo?`, do sceny ${e.upTo}`:''}:</b> ${esc(e.note||'(bez notatki)')}</p>${thumbsOf(rpg.photos.filter(p=>p.date===e.date))}`).join('')}</div>`; }).join('');
+  return `<div class="rcard story"><h3>Historia naszej Krainy</h3>
+    ${txt.length?txt.map(t=>`<p>${esc(t)}</p>`).join('')+`<div class="rrow"><button class="rbtn" data-storysay>🔊 Przeczytaj na głos</button></div>`:'<p>Historia zacznie się po pierwszej przygodzie. Tutaj zobaczysz streszczenie wszystkiego, co się wydarzyło.</p>'}</div>
+    <div class="rcard"><h3>Gdzie już byliśmy</h3>${mapSvg(false)}</div>
+    ${tl?`<div class="rcard"><h3>Przygody po kolei</h3>${tl}</div>`:''}
+    <div class="rcard"><h3>Dla nowego gracza</h3><ul>
+      <li>Każdy gracz ma swojego bohatera: zabawkę, którą sam wybiera. Dodaj go w zakładce Drużyna i zrób mu zdjęcie albo narysuj.</li>
+      <li>Nowy bohater dołącza w pierwszej scenie następnej przygody. Wymyślcie razem, skąd się wziął: zgubił się w lesie, przypłynął statkiem albo przyleciał na smoku.</li>
+      <li>Mówisz, co robi Twój bohater. Gdy wynik jest niepewny, rzucasz kostką: 3+, 4+ albo 5+. Mocna cecha, przyjaciel i pasujący przedmiot dają po +1.</li>
+      <li>Nikt nie ginie i nikt nie przegrywa. Porażka to tylko zabawny zwrot akcji.</li>
+      <li>Nowy bohater zaczyna od poziomu 1, ale może korzystać z przyjaciół i przedmiotów całej drużyny.</li></ul></div>`;
 }
 const rList=(arr)=>arr.map(([h,p])=>`<h4>${esc(h)}</h4><p>${esc(p)}</p>`).join('');
 function rRules(){ return `<div class="rcard"><h3>Zasady na jednej karcie</h3>${rList(RULES)}</div>`; }
@@ -1814,49 +2259,142 @@ function rIdeas(){
   return `<div class="rcard"><h3>Pomysły na szybko</h3><p>Gdy dziecko pójdzie w inną stronę niż scenariusz, wylosuj coś tutaj.</p><div class="gen">
     ${Object.entries(GEN).map(([k,g])=>`<div><h4>${esc(g.label)}</h4><div class="rrow"><div class="out" style="flex:1">${esc(genOut[k]||'…')}</div><button class="rbtn dark" data-gen="${k}">Losuj</button></div></div>`).join('')}</div></div>`;
 }
-function rLog(){
-  const a=adv();
-  return `<div class="rcard"><h3>Dziennik przygód</h3><p>Zapisz, co się wydarzyło. Następna przygoda może do tego wrócić.</p>
-    <textarea id="logNote" placeholder="Co było najfajniejsze? Jakie wybory podjął bohater? Gdzie skończyliście?"></textarea>
-    <div class="rrow" style="margin-top:8px"><button class="rbtn dark" data-logsave>Zapisz</button></div></div>
-  <div class="rcard">${rpg.log.length?rpg.log.map((e,i)=>`<div class="logi"><b>${esc(e.date)}: ${esc(e.adv)}</b>
-      ${e.heroes?`<p>Drużyna: ${esc(e.heroes)}</p>`:''}${e.friends?`<p>Przyjaciele: ${esc(e.friends)}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}
-      <button class="rbtn warn" data-logdel="${i}">${armed==='l'+i?'Na pewno usunąć?':'Usuń'}</button></div>`).join(''):`<p>Jeszcze nic tu nie ma. Po pierwszej przygodzie (${esc(a.title)}) zapiszcie ją tutaj.</p>`}</div>`;
+
+/* ---------- photos: add, export, import ---------- */
+function pickPhoto(ctx){ photoCtx=ctx; const inp=$('#rphoto'); inp.value=''; inp.multiple=!ctx.hero; inp.click(); }
+$('#rphoto').addEventListener('change',async e=>{
+  const files=[...e.target.files], ctx=photoCtx||{}; if(!files.length) return;
+  let last='', bad=0;
+  for(const f of files){
+    try{ const {thumb,full}=await shrinkPhoto(f), id=uid('p');
+      await PDB.put(id,thumb,full); THUMBS.set(id,thumb);
+      rpg.photos.unshift({id,date:today(),kind:ctx.kind||'other',cap:'',place:ctx.place||'',hero:ctx.hero||''}); last=id;
+      if(ctx.hero){ const h=heroById(ctx.hero); if(h) h.photo=id; }
+    }catch(err){ bad++; }
+  }
+  if(bad) flash=`Nie udało się dodać ${bad===1?'zdjęcia':'niektórych zdjęć'}. Spróbuj jeszcze raz albo wybierz inne zdjęcie.`;
+  else if(last) tone(784,.15,'triangle');
+  if(files.length===1&&last&&!ctx.hero) viewId=last;
+  try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(err){}
+  saveRpg(); renderRpg();
+});
+async function exportAll(){
+  const photos={};
+  for(const p of rpg.photos){ try{ photos[p.id]={thumb:await PDB.get('thumb',p.id),full:await PDB.get('full',p.id)}; }catch(e){} }
+  const blob=new Blob([JSON.stringify({app:'odkrywajki-przygody',v:1,saved:new Date().toISOString(),rpg,photos})],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`przygody-kopia-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
+$('#rimport').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); if(d.app!=='odkrywajki-przygody'||!d.rpg) throw 0; pendingImport=d; }
+  catch(err){ flash='To nie jest plik kopii Przygód.'; }
+  e.target.value=''; renderRpg();
+});
+async function applyImport(){
+  const d=pendingImport; pendingImport=null;
+  try{ await PDB.clear(); for(const [id,v] of Object.entries(d.photos||{})) if(v&&v.thumb&&v.full) await PDB.put(id,v.thumb,v.full); }catch(err){}
+  loadRpg(d.rpg); rpg.tab='album'; viewId=''; saveRpg();
+  THUMBS=await PDB.thumbs().catch(()=>new Map()); flash='Kopia wczytana.'; renderRpg();
+}
+
+/* ---------- events ---------- */
 $('#rpg').addEventListener('click',e=>{
   const g=(a)=>e.target.closest('['+a+']'), q=(el,a)=>el.getAttribute(a);
   let b, keepArm=false;
-  if(b=g('data-rtab')){ rpg.tab=q(b,'data-rtab'); }
-  else if(b=g('data-rtabgo')){ rpg.tab=q(b,'data-rtabgo'); }
-  else if(b=g('data-rgo')){ rpg.scene=Math.max(-1,Math.min(adv().scenes.length-1,+q(b,'data-rgo'))); rpg.sceneMax=Math.max(rpg.sceneMax||0,rpg.scene); $('#rpg').scrollTop=0; }
-  else if(g('data-rsay')){ sayPl(adv().scenes[rpg.scene].read.replace(/[„”]/g,'')); return; }
+  if(b=g('data-rtab')){ rpg.tab=q(b,'data-rtab'); viewId=''; mapAdd=false; pendingPlace=null; $('#rpg').scrollTop=0; }
+  else if(b=g('data-rtabgo')){ rpg.tab=q(b,'data-rtabgo'); $('#rpg').scrollTop=0; }
+  else if(b=g('data-radv')){ rpg.advId=q(b,'data-radv'); }
+  else if(b=g('data-rgo')){ const a=adv(), pr=prog(); pr.scene=Math.max(-1,Math.min(a.scenes.length-1,+q(b,'data-rgo'))); pr.sceneMax=Math.max(pr.sceneMax||0,pr.scene);
+    if(pr.scene>=0&&markSeen(a.scenes[pr.scene].place,a.id)){ const p=P(a.scenes[pr.scene].place); flash=`🗺️ Nowe miejsce na mapie: ${p.icon} ${p.name}!`; tone(880,.18,'triangle'); }
+    $('#rpg').scrollTop=0; }
+  else if(g('data-rrestart')){ if(armed==='restart'){ rpg.prog[adv().id]={scene:-1,sceneMax:0,prep:[]}; } else { armed='restart'; keepArm=true; } }
+  else if(g('data-rsay')){ sayPl(adv().scenes[prog().scene].read.replace(/[„”]/g,'')); return; }
   else if(b=g('data-rroll')){ rpg.dTarget=+q(b,'data-rroll'); rpg.tab='dice'; dieVal=0; dieMsg=''; $('#rpg').scrollTop=0; }
   else if(b=g('data-rgain')){ const k=q(b,'data-rgain')==='item'?'items':'friends', v=q(b,'data-v'); if(!rpg[k].includes(v)){ rpg[k].push(v); tone(784,.15,'triangle'); } }
-  else if(b=g('data-prep')){ const i=+q(b,'data-prep'); rpg.prep=b.checked?[...new Set([...rpg.prep,i])]:rpg.prep.filter(x=>x!==i); saveRpg(); const h=$('#rpg .prep h3'); if(h) h.textContent=`Przygotowanie (${rpg.prep.length}/${adv().prep.length})`; return; }
+  else if(b=g('data-prep')){ const i=+q(b,'data-prep'), pr=prog(); pr.prep=b.checked?[...new Set([...pr.prep,i])]:pr.prep.filter(x=>x!==i); saveRpg(); const h=$('#rpg .prep h3'); if(h) h.textContent=`Przygotowanie (${pr.prep.length}/${adv().prep.length})`; return; }
+  else if(g('data-rfinish')){ const a=adv(), act=rpg.heroes.filter(h=>h.active), ups=[];
+    rpg.done[a.id]=today();
+    act.forEach(h=>{ if(a.reward&&!h.titles.includes(a.reward)) h.titles.push(a.reward); const u=addStars(h,2); if(u) ups.push(u); });
+    flash=`🏆 Przygoda „${a.title}” ukończona!`+(act.length?` Każdy bohater dostaje 2 ⭐ i tytuł „${a.reward}”.`:'')+(ups.length?' '+ups.join(' '):'');
+    fanfare(); sayPl(flash.replace(/[^\p{L}\p{N}\s.,!:„”-]/gu,'').replace(/[„”]/g,'')); $('#rpg').scrollTop=0; }
   else if(b=g('data-rtarget')){ rpg.dTarget=+q(b,'data-rtarget'); }
   else if(b=g('data-rbonus')){ rpg.dBonus=+q(b,'data-rbonus'); }
   else if(g('data-rdie')){ saveRpg(); rollDie(); return; }
-  else if(g('data-hadd')){ rpg.heroes.push({name:'',best:'sila',hearts:3}); }
-  else if(b=g('data-hbest')){ rpg.heroes[+q(b,'data-hbest')].best=q(b,'data-s'); }
+  else if(g('data-hadd')){ rpg.heroes.push({id:uid('h'),name:'',toy:'',best:'sila',best2:'',hearts:3,stars:0,titles:[],active:true,photo:'',power:'',powerUsed:false}); }
+  else if(b=g('data-hphoto')){ const h=rpg.heroes[+q(b,'data-hphoto')]; pickPhoto({kind:'hero',hero:h.id}); return; }
+  else if(b=g('data-hbest')){ const h=rpg.heroes[+q(b,'data-hbest')]; h.best=q(b,'data-s'); if(h.best2===h.best) h.best2=''; }
+  else if(b=g('data-hbest2')){ rpg.heroes[+q(b,'data-hbest2')].best2=q(b,'data-s'); }
+  else if(b=g('data-hstar')){ const h=rpg.heroes[+q(b,'data-hstar')], n=+q(b,'data-n'); const u=addStars(h,n);
+    if(u){ flash=u; fanfare(); sayPl(u.replace(/[^\p{L}\p{N}\s.,!:()-]/gu,'')); } else if(n>0) tone(988,.15,'triangle'); }
+  else if(b=g('data-hpused')){ const h=rpg.heroes[+q(b,'data-hpused')]; h.powerUsed=!h.powerUsed; }
+  else if(b=g('data-hact')){ const h=rpg.heroes[+q(b,'data-hact')]; h.active=!h.active; }
   else if(b=g('data-hheart')){ const h=rpg.heroes[+q(b,'data-hheart')], k=+q(b,'data-k'); h.hearts=h.hearts===k+1?k:k+1; tone(h.hearts>k?660:330,.12,'triangle'); }
   else if(b=g('data-hdel')){ const i=+q(b,'data-hdel'); if(armed==='h'+i) rpg.heroes.splice(i,1); else { armed='h'+i; keepArm=true; } }
+  else if(g('data-rrest')){ rpg.heroes.forEach(h=>{ h.hearts=maxH(h); h.powerUsed=false; }); flash='Wszyscy odpoczęli. Serduszka i supermoce są gotowe.'; tone(660,.15,'triangle'); }
   else if(b=g('data-tdel')){ rpg[q(b,'data-tdel')].splice(+q(b,'data-i'),1); }
   else if(b=g('data-tadd')){ const k=q(b,'data-tadd'), inp=$(k==='friends'?'#addFriend':'#addItem'), v=inp.value.trim(); if(!v) return; rpg[k].push(v); }
-  else if(g('data-rnew')){ if(armed==='new'){ rpg.items=[]; rpg.scene=-1; rpg.sceneMax=0; rpg.prep=[]; rpg.heroes.forEach(h=>h.hearts=3); } else { armed='new'; keepArm=true; } }
   else if(b=g('data-gen')){ const k=q(b,'data-gen'), L=GEN[k].list; let v; do{ v=L[Math.floor(Math.random()*L.length)]; }while(L.length>1&&v===genOut[k]); genOut[k]=v; tone(660,.1,'triangle'); }
-  else if(g('data-logsave')){ const note=$('#logNote').value.trim(); const d=new Date();
-    rpg.log.unshift({date:d.toLocaleDateString('pl-PL'),adv:adv().title,note,heroes:rpg.heroes.map(h=>h.name).filter(Boolean).join(', '),friends:rpg.friends.join(', ')}); tone(784,.15,'triangle'); }
+  /* map */
+  else if(b=g('data-mplace')){ if(mapAdd) return; const k=q(b,'data-mplace'); rpg.mapSel=rpg.mapSel===k?'':k; pendingPlace=null; }
+  else if(g('data-maddmode')){ mapAdd=!mapAdd; pendingPlace=null; rpg.mapSel=''; }
+  else if(g('data-mall')){ rpg.mapAll=!rpg.mapAll; }
+  else if(b=g('data-rmap')){ if(!mapAdd) return; const r=b.getBoundingClientRect();
+    pendingPlace={x:Math.round((e.clientX-r.left)/r.width*1000),y:Math.round((e.clientY-r.top)/r.height*700)}; mapAdd=false;
+    renderRpg(); const n=$('#npName'); if(n) n.focus(); return; }
+  else if(b=g('data-npicon')){ newIcon=q(b,'data-npicon'); const v=($('#npName')||{}).value||''; renderRpg(); const n=$('#npName'); if(n) n.value=v; return; }
+  else if(g('data-npcancel')){ pendingPlace=null; }
+  else if(g('data-npadd')){ const name=($('#npName').value||'').trim(); if(!name){ $('#npName').focus(); return; }
+    const k=uid('c'); rpg.custom.push({k,name,icon:newIcon,x:pendingPlace.x,y:pendingPlace.y,def:''}); markSeen(k,''); rpg.mapSel=k; pendingPlace=null; newIcon='📍'; tone(880,.18,'triangle'); }
+  else if(b=g('data-mseen')){ markSeen(q(b,'data-mseen'),''); }
+  else if(b=g('data-mdel')){ const k=q(b,'data-mdel'); if(armed==='m'+k){ rpg.custom=rpg.custom.filter(c=>c.k!==k); delete rpg.seen[k]; rpg.trail=rpg.trail.filter(x=>x!==k); rpg.trailLogged=Math.min(rpg.trailLogged,rpg.trail.length); rpg.photos.forEach(p=>{ if(p.place===k) p.place=''; }); rpg.mapSel=''; } else { armed='m'+k; keepArm=true; } }
+  /* diary */
+  else if(g('data-logsave')){ const note=$('#logNote').value.trim(), a=adv(), pr=prog();
+    rpg.log.unshift({id:uid('s'),date:today(),adv:a.title,advId:a.id,upTo:(pr.sceneMax||0)+1,note,
+      heroes:rpg.heroes.filter(h=>h.active).map(h=>h.name).filter(Boolean).join(', '),friends:rpg.friends.join(', '),
+      places:rpg.trail.slice(rpg.trailLogged||0).map(placeName).filter(Boolean)});
+    rpg.trailLogged=rpg.trail.length; flash='Sesja zapisana w Dzienniku.'; tone(784,.15,'triangle'); }
   else if(b=g('data-logdel')){ const i=+q(b,'data-logdel'); if(armed==='l'+i) rpg.log.splice(i,1); else { armed='l'+i; keepArm=true; } }
+  /* album */
+  else if(b=g('data-addphoto')){ pickPhoto({kind:q(b,'data-addphoto'),place:q(b,'data-place')||''}); return; }
+  else if(b=g('data-akind')){ rpg.albumKind=q(b,'data-akind'); }
+  else if(b=g('data-pview')){ viewId=q(b,'data-pview'); }
+  else if(b=g('data-pkind')){ const p=rpg.photos.find(x=>x.id===viewId); if(p) p.kind=q(b,'data-pkind'); }
+  else if(g('data-pavatar')){ const p=rpg.photos.find(x=>x.id===viewId), h=p&&heroById(p.hero); if(h) h.photo=p.id; }
+  else if(g('data-pdel')){ if(armed==='p'+viewId){ const id=viewId; rpg.photos=rpg.photos.filter(p=>p.id!==id); rpg.heroes.forEach(h=>{ if(h.photo===id) h.photo=''; }); PDB.del(id).catch(()=>{}); THUMBS.delete(id); viewId=''; } else { armed='p'+viewId; keepArm=true; } }
+  else if(b=g('data-vclose')){ if(b.classList.contains('rview')&&e.target!==b) return; viewId=''; }   // close on backdrop or Gotowe, not on taps inside the card
+  else if(g('data-export')){ exportAll(); return; }
+  else if(g('data-import')){ const i=$('#rimport'); i.value=''; i.click(); return; }
+  else if(g('data-impok')){ applyImport(); return; }
+  else if(g('data-impno')){ pendingImport=null; }
+  else if(g('data-storysay')){ sayPl(storyText().join(' ').replace(/[„”]/g,'')); return; }
   else return;
   if(!keepArm) armed='';
   saveRpg(); renderRpg();
 });
 $('#rpg').addEventListener('input',e=>{
-  const el=e.target;
-  if(el.dataset.place){ rpg.places[el.dataset.place]=el.value; saveRpg(); }
-  else if(el.dataset.hname!=null){ rpg.heroes[+el.dataset.hname].name=el.value; saveRpg(); }
+  const el=e.target, d=el.dataset;
+  if(d.place){ rpg.places[d.place]=el.value; }
+  else if(d.hname!=null){ rpg.heroes[+d.hname].name=el.value; }
+  else if(d.htoy!=null){ rpg.heroes[+d.htoy].toy=el.value; }
+  else if(d.hpower!=null){ rpg.heroes[+d.hpower].power=el.value; }
+  else if(d.pnote!=null){ rpg.placeNotes[d.pnote]=el.value; }
+  else if(d.pcap!=null){ const p=rpg.photos.find(x=>x.id===viewId); if(p) p.cap=el.value; }
+  else return;
+  saveRpg();
 });
-$('#rpg').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='addFriend'||e.target.id==='addItem')){ e.preventDefault(); e.target.nextElementSibling.click(); } });
+$('#rpg').addEventListener('change',e=>{
+  const el=e.target, p=rpg.photos.find(x=>x.id===viewId); if(!p) return;
+  if(el.dataset.pplace!=null) p.place=el.value;
+  else if(el.dataset.phero!=null){ p.hero=el.value; if(el.value&&p.kind==='other') p.kind='hero'; }
+  else return;
+  saveRpg(); renderRpg();
+});
+$('#rpg').addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  if(e.target.id==='addFriend'||e.target.id==='addItem'){ e.preventDefault(); e.target.nextElementSibling.click(); }
+  else if(e.target.id==='npName'){ e.preventDefault(); $('[data-npadd]').click(); }
+});
 }
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>

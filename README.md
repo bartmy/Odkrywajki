@@ -19,3 +19,7 @@ Replace `index.html` in the repository with the new version and change `VERSION`
 The tablet picks up the update the next time the game is opened with internet (it shows the new version on the following start).
 
 Progress (coins, colours, stickers) is stored on the tablet and survives updates.
+
+## Przygody (campaign data and photos)
+The Przygody GM guide keeps the campaign (heroes, map, diary) in localStorage and photos in IndexedDB, both on the tablet only.
+Use Przygody → Album → "Zapisz kopię" now and then to save one backup file with everything, and "Wczytaj kopię" to restore it or move it to another device.
