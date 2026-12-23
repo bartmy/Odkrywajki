@@ -247,6 +247,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .way .wi{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:24px}
 .way p{margin:0}
 .way .rollq{flex:none;margin-left:auto;height:44px;padding:0 14px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;white-space:nowrap}
+.way .alt{font-size:16px;color:#55607a;margin-top:4px}
+.foe{background:#fbeee9;border-left:6px solid #d9603b;border-radius:12px;padding:10px 14px;margin:8px 0}
+.foe .way{background:#fff}
+.foe.animal{background:#eaf6ec;border-left-color:#3f9a57}
+.fhead{display:flex;gap:12px;align-items:center}
+.fhead .fi{font-size:46px;line-height:1.1}
+.fhead b{font-size:21px}
+.fhead small{display:block;font-size:16px;color:#55607a}
+.tower{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.tower i{width:20px;height:16px;border-radius:4px;background:#d9603b}
 .rbtn{height:50px;padding:0 18px;border-radius:14px;background:#eef1f6;font-weight:800;font-size:18px}
 .rbtn.dark{background:var(--ink);color:#fff}
 .rbtn.warn{background:#ffe1e1;color:#a4232d}
@@ -291,7 +301,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .lvl b{font-size:18px}
 .bar{height:12px;border-radius:6px;background:#e2e7ef;overflow:hidden}
 .bar i{display:block;height:100%;background:#ffc83d}
-.rmap{width:100%;aspect-ratio:10/7;height:auto;display:block;border-radius:16px;margin-top:8px}
+.rmap{width:100%;aspect-ratio:1280/955;height:auto;display:block;border-radius:16px;margin-top:8px}
 .rmap.adding{outline:4px dashed #2f8cff;outline-offset:2px}
 .rmap [data-mplace]{cursor:pointer}
 .icons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -2411,12 +2421,14 @@ applyText();
 /* ============ Przygody: GM guide for a tabletop RPG with real toys ============
    This part is for the parent (the game master), so it is written in Polish text and does not depend on the hub language.
    One ongoing campaign in one world (the Kraina). An adventure is plain data in ADVENTURES; its scenes use places from PLACES,
-   which are also the points on the world map. Add an adventure = add one object (and its new places to PLACES).
+   which are also the points on the world map.
+   A scene can have ways (three rolls), choices, a foe (a fight where every move is a small learning task) or an animal (tamed by answering questions). Add an adventure = add one object (and its new places to PLACES).
    Photos (drawings, built scenes, heroes) live in IndexedDB; everything else in localStorage (mo_rpg). */
 const R_ICON={sila:'💪',spryt:'💡',serce:'❤️'};
 const R_NAME={sila:'Siła',spryt:'Spryt',serce:'Serce'};
 const R_COL={sila:'#ffe1d6',spryt:'#fff3c4',serce:'#ffe0ea'};
-/* x,y = position on the world map (viewBox 1000×700); def = suggested place in the house */
+/* x,y = position on the world map (see MAP; the first lands fill 0..1000 × 0..700, later ones lie north and east of them); def = suggested place in the house */
+const MAP={x:0,y:-240,w:1280,h:955};
 const PLACES={
   zamek:   {name:'Zamek',             icon:'🏰', x:520,y:330, def:'salon, zamek z klocków'},
   las:     {name:'Kręty Las',         icon:'🌲', x:370,y:250, def:'przedpokój, labirynt z płytek magnetycznych'},
@@ -2431,7 +2443,16 @@ const PLACES={
   morze:   {name:'Wielkie Morze',     icon:'🌊', x:370,y:640, def:'niebieski koc na podłodze'},
   malpy:   {name:'Wyspa Małp',        icon:'🌴', x:225,y:600, def:'poduszka na kocu, zwierzątka jako małpy'},
   mgly:    {name:'Wyspa Mgieł',       icon:'🌫️', x:105,y:520, def:'łazienka albo pokój z zasłoniętym oknem, latarka'},
-  skarb:   {name:'Wyspa Skarbu',      icon:'💰', x:90, y:645, def:'pod łóżkiem albo namiot z koca'}};
+  skarb:   {name:'Wyspa Skarbu',      icon:'💰', x:90, y:645, def:'pod łóżkiem albo namiot z koca'},
+  zatoka:  {name:'Zatoka Pingwinów',  icon:'🐧', x:370,y:-105,def:'łazienka albo biały koc na podłodze'},
+  lodowe:  {name:'Lodowe Szczyty',    icon:'🏔️', x:570,y:-150,def:'kanapa, góry z poduszek i białego koca'},
+  grota:   {name:'Kryształowa Grota', icon:'❄️', x:765,y:-95, def:'pod stołem nakrytym prześcieradłem'},
+  pustynia:{name:'Pustynia Klepsydr', icon:'⏳', x:1115,y:230,def:'żółty koc w salonie'},
+  oaza:    {name:'Oaza Wielbłądów',   icon:'🐪', x:1165,y:375,def:'kuchnia, woda i dwa kubki'},
+  wieza:   {name:'Zegarowa Wieża',    icon:'🕰️', x:1085,y:510,def:'pokój dzieci, wieża z klocków'},
+  gniazdo: {name:'Orle Gniazdo',      icon:'🦅', x:1010,y:-20,def:'fotel albo kosz na pranie'},
+  chmurna: {name:'Chmurna Wyspa',     icon:'☁️', x:1050,y:-160,def:'łóżko albo poduszki na podłodze'},
+  burza:   {name:'Zamek Burzy',       icon:'⛈️', x:1195,y:-75,def:'przedpokój przy zgaszonym świetle, latarka'}};
 const ADVENTURES=[{
   id:'kamien',
   title:'Kamień Światła',
@@ -2678,8 +2699,322 @@ const ADVENTURES=[{
     {place:'zamek', title:'Zakończenie',
      read:'Statek wraca do portu, a drużyna do zamku. Wieczorem wszyscy oglądają starą mapę. Jest na niej cała Kraina, także miejsca, w których jeszcze nikt nie był: Lodowe Szczyty na północy, Pustynia Klepsydr na wschodzie i tajemnicza Chmurna Wyspa, która unosi się w powietrzu. Kapitan Skarpeta woła: „To najlepszy skarb! Teraz wiemy, dokąd płynąć następnym razem!”',
      gm:['Opowiedzcie przygodę w minutę. Zapytaj: „Dokąd chcesz wyruszyć następnym razem?”',
-         'Dodajcie na Mapie nowe miejsca ze starej mapy (przycisk „Dodaj miejsce”). Niech dziecko najpierw je narysuje, a zdjęcie rysunku dodajcie do miejsca.',
+         'Nowe krainy czekają na Mapie pod mgłą, a do każdej prowadzi osobna przygoda. Niech dziecko narysuje, jak je sobie wyobraża. Zdjęcie rysunku dodajcie do Albumu.',
          'Zróbcie zdjęcie skrzyni ze skarbem i zapiszcie sesję w Dzienniku.']}
+  ]},{
+  id:'lod',
+  title:'Ryk Lodowego Olbrzyma',
+  reward:'Pogromca Mrozu',
+  intro:'Z Lodowych Szczytów dobiega straszny ryk, a z każdym rykiem na Krainę spada więcej śniegu. Drużyna rusza na północ, walczy ze śnieżnymi stworkami i lodowym pająkiem, a na końcu staje przed Olbrzymem. Ok. 60 minut. Można przerwać po scenie 3.',
+  learn:'liczenie do 10, dodawanie i odejmowanie na klockach, kształty, zwierzęta polarne',
+  recap:'Z Lodowych Szczytów dobiegał ryk, od którego cała Kraina tonęła w śniegu. Drużyna pomogła pingwinom, oswoiła niedźwiedzicę polarną i pokonała Kryształowego Pająka. Okazało się, że Lodowy Olbrzym ryczał, bo bolał go ząb: utknął w nim sopel. Drużyna wyjęła sopel i wróciła wiosna.',
+  places:['zamek','zatoka','lodowe','grota'],
+  prep:[
+    '10 jednakowych klocków na wieżę siły potwora',
+    'Biały koc, prześcieradło albo poduszki jako śnieg i góry',
+    '6 śnieżek: zwinięte skarpetki',
+    'Figurki lub zwierzątka: pingwin, renifer, niedźwiedź (albo coś, co je zagra)',
+    '4 małe klocki jako Śnieżne Psotki',
+    'Coś na pająka: figurka, klocki albo rysunek dziecka',
+    'Największy pluszak w domu jako Lodowy Olbrzym',
+    'Piłeczka albo skarpetka jako pingwinie jajo',
+    'Dzień wcześniej: zamroź klocek w kubeczku wody. To Ciepły Kryształ uwięziony w lodzie. Zapas: owiń klocek w kilka warstw papieru',
+    'Sznurek i biały klocek jako sopel w zębie Olbrzyma',
+    'Papierowe kształty: koło, kwadrat, trójkąt i prostokąt',
+    'Kostka do gry'],
+  scenes:[
+    {place:'zamek', title:'Śnieg w środku zamku',
+     read:'Drużyna budzi się i… brr! W zamku leży śnieg. Na stole śnieg, na schodach śnieg, nawet w butach śnieg! Nagle z daleka słychać: „UAAAAAA!” Mury drżą, a z nieba sypie się jeszcze więcej śniegu. Do bramy przybiega zmarznięty renifer: „To Lodowy Olbrzym z północy! Ryczy i ryczy, a od tego ryku robi się coraz zimniej!”',
+     gm:['Rozłóżcie razem „śnieg” (koc, poduszki). Dziecko pokazuje, jak jego bohater ubiera się na mróz: czapka, szalik, rękawiczki.',
+         'Oswajanie zwierzęcia to nowa część gry. Zadaj pytania z karty renifera. Zgadywanie jest dozwolone, a po podpowiedzi dziecko próbuje jeszcze raz.'],
+     animal:{name:'Renifer', icon:'🦌',
+       q:[['Co renifer je zimą, gdy wszystko przykrywa śnieg?','Porosty, czyli takie „mchy”. Wygrzebuje je spod śniegu kopytami.'],
+          ['Co renifer nosi na głowie?','Poroże. U reniferów mają je i tatusiowie, i mamy.']],
+       act:'Pokażcie, jak renifer grzebie kopytem w śniegu. Policzcie głośno 5 grzebnięć.',
+       help:'Renifer zna drogę na północ i wiezie drużynę na grzbiecie.'},
+     ask:'Co zabieracie na mroźną wyprawę?',
+     gain:{friends:['Renifer']},
+     next:'Renifer wiezie drużynę do Zatoki Pingwinów.'},
+    {place:'zatoka', title:'Zatoka Pingwinów',
+     read:'Nad lodową zatoką mieszkają pingwiny listonosze. Ale dziś jest tu straszny bałagan! Po śniegu skaczą małe, białe stworki, rozrzucają listy i chichoczą: „Hi, hi, hi! Nie złapiecie nas!” To Śnieżne Psotki.',
+     gm:['Najpierw zabawa: pingwini tata nosi jajo na stopach. Dziecko kładzie „jajo” na stopach i idzie małymi kroczkami przez zatokę. Gdy spadnie, podnosi je i idzie dalej.',
+         'To pierwsza walka, więc pokaż spokojnie, jak działa: zadanie, kostka, zdejmowanie klocków.',
+         'Ciekawostka: pingwiny mieszkają na południu świata, a niedźwiedzie polarne na północy. Spotykają się tylko w bajkach, takich jak nasza!'],
+     foe:{name:'Śnieżne Psotki', icon:'☃️', hp:4,
+       moves:[{s:'sila',t:'Rzuć 3 śnieżki (skarpetki) do kosza albo pudełka. Policzcie, ile wpadło.',easy:'Kosz stoi o krok od dziecka.',hard:'Ile śnieżek nie wpadło? Ile to razem?'},
+              {s:'spryt',t:'MG kładzie dwie kupki klocków. Dziecko mówi, gdzie jest więcej.',easy:'2 i 5 klocków.',hard:'6 i 7 klocków. O ile więcej?'},
+              {s:'serce',t:'Zaproś Psotki do zabawy: zróbcie razem 5 pajacyków i policzcie na głos.',easy:'3 podskoki.',hard:'Liczcie od 5 do 1.'}],
+       turn:'Psotka rzuca jedną śnieżką. Dziecko robi unik albo ją łapie.',
+       win:'Psotki siadają zdyszane w śniegu. Po prostu się nudziły! W zamian za wspólną zabawę zbierają wszystkie listy.'},
+     gain:{friends:['Pingwin listonosz']},
+     next:'Pingwin pokazuje ścieżkę na Lodowe Szczyty.'},
+    {place:'lodowe', title:'Niedźwiedzica na przełęczy',
+     read:'Ścieżka wspina się coraz wyżej. Śnieg skrzypi: skrzyp, skrzyp. Nagle biała zaspa… otwiera oczy! To ogromna niedźwiedzica polarna. Za nią chowa się mały miś. „Ani kroku dalej! Pilnuję mojego dziecka” mruczy groźnie.',
+     gm:['Z niedźwiedzicą się nie walczy: ona broni malucha. Zapytaj dziecko: „Dlaczego jest zła?”',
+         'Ułóż ze skarpetek ślady na śniegu. Dziecko idzie po nich, stawiając stopy dokładnie w śladach, i liczy kroki.'],
+     animal:{name:'Niedźwiedzica polarna', icon:'🐻‍❄️',
+       q:[['Na co poluje niedźwiedź polarny?','Najczęściej na foki. Czeka na nie na lodzie.'],
+          ['Jakiego koloru jest skóra niedźwiedzia pod białym futrem?','Czarna!'],
+          ['Czy niedźwiedź polarny umie pływać?','Tak, świetnie. Potrafi płynąć przez wiele godzin.']],
+       act:'Przejdźcie 6 kroków jak niedźwiedź: na rękach i nogach, cicho i powoli, żeby nie przestraszyć misia.',
+       help:'Niedźwiedzica ogrzewa drużynę futrem. W walce z Olbrzymem może raz zasłonić bohatera przed ciosem.'},
+     gain:{friends:['Niedźwiedzica polarna']},
+     tip:'Dobry moment na przerwę. Drużyna może przenocować wtulona w futro niedźwiedzicy. Zapiszcie sesję w Dzienniku.',
+     next:'Niedźwiedzica mówi: „Na Olbrzyma potrzebny jest Ciepły Kryształ. Leży w Kryształowej Grocie”.'},
+    {place:'grota', title:'Kryształowy Pająk',
+     read:'W grocie wszystko się mieni: niebiesko, różowo, srebrno. W samym środku wisi wielka lodowa sieć, a na niej siedzi Kryształowy Pająk. Ma osiem nóg i każda dzwoni jak dzwoneczek. „Dzyń, dzyń! Kto wszedł do mojej groty? Kryształ jest mój!”',
+     gm:['Rozłóż na podłodze papierowe kształty jako sieć pająka.',
+         'Jeśli dziecko boi się pająków, zamień go w Kryształowego Kraba albo daj pająkowi śmieszny, piskliwy głos i 8 kolorowych skarpetek.',
+         'Po walce dziecko dostaje kryształ uwięziony w lodzie. Zapytaj: „Jak go wyjąć?” Może chuchać, trzymać w dłoniach albo włożyć do miski z letnią wodą. Lód można zostawić w misce i sprawdzić w finale.'],
+     foe:{name:'Kryształowy Pająk', icon:'🕷️', hp:6,
+       moves:[{s:'sila',t:'Skacz po sieci: MG mówi kształt, a dziecko wskakuje na niego obiema nogami. Trzy skoki.',easy:'Tylko koło i kwadrat.',hard:'Dwa kształty naraz: „trójkąt, a potem koło”.'},
+              {s:'spryt',t:'Znajdź w pokoju 3 rzeczy w kształcie koła, zanim pająk policzy do 20.',easy:'Jedna rzecz, bez liczenia.',hard:'Jedno koło, jeden prostokąt i jeden trójkąt.'},
+              {s:'serce',t:'Pająkowi marzną nogi. Policz, ile skarpetek potrzebuje, jeśli ma 8 nóg, a na 5 już są.',easy:'Policzcie razem 8 nóg.',hard:'A ile skarpetek potrzebują dwa pająki?'}],
+       turn:'Pająk rzuca lodową nić. Dziecko przeczołguje się pod stołem albo pod krzesłem, żeby uciec.',
+       win:'Pająk zwija sieć i wzdycha: „Dobrze walczycie”. Oddaje kryształ, a jeśli dostał skarpetki, obiecuje pomóc.'},
+     gain:{items:['Ciepły Kryształ'],friends:['Kryształowy Pająk']},
+     next:'Ryk jest już bardzo blisko. Pora wejść na szczyt.'},
+    {place:'lodowe', title:'Lodowy Olbrzym',
+     read:'Na samym szczycie siedzi Lodowy Olbrzym. Jest wielki jak góra, ma brodę z sopli i krzyczy: „UAAAA! Idźcie stąd! Nie mam dziś humoru!” Tupie nogą, a cała góra się trzęsie.',
+     gm:['To wielka walka. Olbrzym może stać na krześle albo na łóżku, żeby był wyżej niż dziecko.',
+         'Każdy przyjaciel może raz pomóc: zdejmuje z wieży 1 dodatkowy klocek. Niech dziecko powie, jak pomaga.',
+         'W połowie walki Olbrzym łapie się za policzek i jęczy: „Auuu…”. Nie tłumacz tego. Zobacz, czy dziecko zapyta, co mu jest. Jeśli zapyta, od razu przejdźcie do następnej sceny.'],
+     foe:{name:'Lodowy Olbrzym', icon:'🥶', hp:8, boss:true,
+       moves:[{s:'sila',t:'Rzuć kostką i zrób tyle przysiadów, ile wypadło. Od tupania pęka lód!',easy:'Podskoki zamiast przysiadów.',hard:'Rzuć dwa razy i dodaj oczka.'},
+              {s:'spryt',t:'MG chowa pod kubkiem kilka z 5 klocków, a resztę zostawia na wierzchu. Ile jest pod kubkiem?',easy:'Z 3 klocków.',hard:'Z 8 klocków.'},
+              {s:'serce',t:'Zrób Olbrzymowi szalik: ułóż z klocków wzór w dwóch kolorach, 6 klocków na zmianę.',easy:'MG zaczyna, dziecko dokłada 2 ostatnie.',hard:'Wzór w trzech kolorach.'}],
+       turn:'Olbrzym tupie i wszystko się trzęsie. Dziecko stoi na jednej nodze, aż policzycie do 5. Gdy się przewróci, traci serduszko.',
+       win:'Olbrzym siada z hukiem i zaczyna płakać soplami: „Ja nie jestem zły. Boli mnie ząb!”'},
+     next:'Trzeba zajrzeć Olbrzymowi do buzi.'},
+    {place:'lodowe', title:'Sopel w zębie',
+     read:'Olbrzym otwiera wielką buzię. Aaaa! Między zębami utknął ogromny sopel. To dlatego ryczał! „Gryzłem lodowe cukierki i nie myłem zębów” przyznaje cicho. „Pomożecie mi?”',
+     gm:['Umieść biały klocek w „buzi” pluszaka i przywiąż do niego sznurek.',
+         'Jeśli dziecko wyjęło już kryształ z lodu, Ciepły Kryształ topi sopel i udaje się bez rzutu.',
+         'Na koniec pokażcie Olbrzymowi, jak się myje zęby. Tak samo umyjecie je dziś wieczorem!'],
+     ways:[{s:'sila', d:4,t:'Pociągnąć za sznurek razem z przyjaciółmi: raz, dwa, trzy, hop!'},
+           {s:'spryt',d:4,t:'Wymyślić, co topi lód: ciepłe chuchanie, słońce albo ciepła herbata.'},
+           {s:'serce',d:3,t:'Trzymać Olbrzyma za palec i śpiewać mu piosenkę, żeby się nie bał.'}],
+     fail:'Olbrzym kicha i cała drużyna ląduje w zaspie. Otrzepcie się ze śniegu i spróbujcie jeszcze raz.',
+     gain:{items:['Śnieżny róg'],friends:['Lodowy Olbrzym']},
+     next:'Śnieg przestaje padać. Drużyna wraca do domu.'},
+    {place:'zamek', title:'Zakończenie',
+     read:'Śnieg w zamku się topi: kap, kap, kap. Pod oknem rosną pierwsze kwiaty. Z daleka znów słychać Olbrzyma, ale teraz już nie ryczy, tylko śpiewa, bo myje zęby! Drużyna dostała od niego Śnieżny Róg. Kto w niego zadmie, przywoła na chwilę śnieg.',
+     gm:['Opowiedzcie przygodę w minutę. Zapytaj: „Które zwierzę było najciekawsze i dlaczego?”',
+         'Niech dziecko narysuje potwora, z którym najbardziej lubiło walczyć. Zdjęcie rysunku dodajcie do Albumu.',
+         'Zapowiedź: zegar w zamku nagle robi „tik… tak… tik… tik?” i staje. Coś dziwnego dzieje się na Pustyni Klepsydr!']}
+  ]},{
+  id:'czas',
+  title:'Czkawka na Pustyni Klepsydr',
+  reward:'Strażnik Czasu',
+  intro:'W Krainie oszalał czas: na śniadanie jest noc, a na kolację świta. Ślad prowadzi na Pustynię Klepsydr, gdzie ktoś połknął Złotą Klepsydrę. Po drodze tańczące kaktusy, skorpion strażnik i wielki piaskowy robak. Ok. 60 minut. Można przerwać po scenie 3.',
+  learn:'wzory i rytmy, kolejność zdarzeń, ile trwa minuta, zwierzęta pustyni',
+  recap:'W Krainie oszalał czas. Na Pustyni Klepsydr drużyna wygrała z tańczącymi kaktusami, pomogła wielbłądzicy i pokonała Skorpiona Strażnika. W Zegarowej Wieży odkryła, że piaskowy robak Czkawek połknął Złotą Klepsydrę i dostał czkawki, a od każdego „hik!” czas skakał. Drużyna wyleczyła czkawkę i czas znów płynie równo.',
+  places:['zamek','pustynia','oaza','wieza'],
+  prep:[
+    '10 jednakowych klocków na wieżę siły potwora',
+    'Żółty albo brązowy koc jako pustynia',
+    '4 kartki z rysunkami dnia: pobudka, śniadanie, zabawa, spanie (narysujcie je razem)',
+    'Zielone klocki jako kaktusy',
+    'Klocki w 2–3 kolorach do układania wzorów',
+    'Figurki lub zwierzątka: lisek (fenek), wielbłąd i skorpion (albo coś, co je zagra)',
+    '2 kubki i trochę wody do przelewania',
+    '3 kółka albo okrągłe klocki jako zębatki, schowane w Zegarowej Wieży',
+    'Tunel z koca, długa poducha albo śpiwór jako robak Czkawek',
+    'Coś złotego jako Złota Klepsydra, schowane w środku robaka',
+    'Minutnik albo zegarek w telefonie',
+    'Kostka do gry'],
+  scenes:[
+    {place:'zamek', title:'Dzień na opak',
+     read:'Kukuryku! Kogut pieje, ale za oknem świeci księżyc. Kucharz podaje na śniadanie kolację, a strażnik idzie spać w butach na głowie. Zegar na wieży robi: „Tik… tak… HIK!” i wskazówki skaczą do tyłu. Kto popsuł czas?',
+     gm:['Pomieszaj 4 kartki z rysunkami dnia. Dziecko układa je po kolei: co jest najpierw, a co potem?',
+         'Trudniej: dołóżcie jeszcze obiad i kąpiel.',
+         'Gdy kartki leżą dobrze, na chwilę wszystko się uspokaja i widać ślad: smużkę złotego piasku, która prowadzi na wschód.'],
+     ask:'Co robicie rano najpierw, a co potem?',
+     next:'Złoty piasek prowadzi na Pustynię Klepsydr.'},
+    {place:'pustynia', title:'Tańczące kaktusy',
+     read:'Pustynia jest wielka i gorąca, a w piasku stoją setki klepsydr. Nagle z ziemi wyskakują kaktusy w kapeluszach! „Cza, cza, cza! Kto nie zna naszego tańca, ten dalej nie przejdzie!”',
+     gm:['Pustynia jest gorąca: „ała, ała, piasek parzy!” Dziecko biegnie po kocu na paluszkach.',
+         'Wzór to coś, co się powtarza: klask, tup, klask, tup… Zapytaj: „Co będzie dalej?”'],
+     foe:{name:'Tańczące Kaktusy', icon:'🌵', hp:5,
+       moves:[{s:'sila',t:'Zatańcz wzór: klask, tup, klask, tup. Powtórz go 3 razy.',easy:'Tańczycie razem.',hard:'Klask, klask, tup, obrót.'},
+              {s:'spryt',t:'MG układa klocki: czerwony, niebieski, czerwony, niebieski… Dziecko dokłada 2 następne.',easy:'Dziecko dokłada jeden.',hard:'Wzór z trzech kolorów albo: czerwony, czerwony, niebieski.'},
+              {s:'serce',t:'Naucz kaktusy swojego tańca: dziecko wymyśla wzór z 3 ruchów, a MG go powtarza.',easy:'Wzór z 2 ruchów.',hard:'Wzór z 4 ruchów, bez pomyłki 2 razy.'}],
+       turn:'Kaktusy strzelają kolcami: „Fiu, fiu!” Dziecko kuca, gdy MG mówi „góra”, i podskakuje, gdy mówi „dół”.',
+       win:'Kaktusy padają na piasek i śmieją się: „Ale zabawa!” Z wdzięczności dają drużynie kapelusz od słońca.'},
+     gain:{items:['Kapelusz od słońca']},
+     next:'Zza wydmy wystają dwa ogromne uszy…'},
+    {place:'oaza', title:'Oaza Wielbłądów',
+     read:'Wielkie uszy należą do małego liska. To fenek! „Cicho sza! Słyszę, jak pod piaskiem coś robi HIK” szepcze i prowadzi was do oazy. Pod palmą leży wielbłądzica. Jest bardzo spragniona, a studnia stoi daleko.',
+     gm:['Zadanie z wodą: dziecko przelewa wodę do dwóch kubków tak, żeby w obu było po równo, dla wielbłądzicy i dla fenka. Najlepiej w kuchni albo w łazience.',
+         'Pytania o fenka: „Po co mu takie wielkie uszy?” Dobrze nimi słyszy i oddaje przez nie ciepło, więc go chłodzą.'],
+     animal:{name:'Wielbłądzica', icon:'🐪',
+       q:[['Co wielbłąd ma w garbie: wodę czy tłuszcz?','Tłuszcz! To zapas jedzenia na długą drogę.'],
+          ['Dlaczego wielbłąd ma takie długie rzęsy?','Chronią oczy przed piaskiem.'],
+          ['Czy wielbłąd może długo nie pić?','Tak, wiele dni. A potem potrafi wypić naraz prawie całą wannę wody.']],
+       act:'Zamknijcie oczy przed burzą piaskową i zróbcie 5 powolnych, bujających się kroków wielbłąda.',
+       help:'Wielbłądzica niesie drużynę przez pustynię. W walce może raz zatrzymać piasek swoim wielkim garbem.'},
+     gain:{friends:['Fenek','Wielbłądzica']},
+     tip:'Dobry moment na przerwę. Drużyna nocuje w oazie pod gwiazdami. Zapiszcie sesję w Dzienniku.',
+     next:'Fenek słyszy: „HIK!” Dźwięk dobiega od Zegarowej Wieży. Ale drogi ktoś pilnuje.'},
+    {place:'pustynia', title:'Skorpion Strażnik',
+     read:'Drogę zagradza Skorpion Strażnik. Jego pancerz błyszczy, szczypce robią klap, klap, a ogon kiwa się jak wskazówka zegara. „Tik, tak! Przejdzie tylko ten, kto umie obchodzić się z czasem!”',
+     gm:['Ciekawostka: skorpiony świecą na zielono i niebiesko, gdy poświeci się na nie światłem ultrafioletowym. Zgaście światło i poświećcie latarką na figurkę.',
+         'Skorpion jest dumny i honorowy. Kłania się przed walką i po walce. Dziecko też może się ukłonić.'],
+     foe:{name:'Skorpion Strażnik', icon:'🦂', hp:6,
+       moves:[{s:'sila',t:'Wyścig z czasem: pobiegnij do drzwi i z powrotem, zanim MG policzy do 10.',easy:'MG liczy bardzo powoli.',hard:'Trzy razy tam i z powrotem w pół minuty.'},
+              {s:'spryt',t:'Co było najpierw? Ułóż w kolejności: jajko, pisklę, kura. Albo: nasionko, kiełek, kwiat.',easy:'Tylko dwie rzeczy: „najpierw skarpetki czy buty?”',hard:'Opowiedz po kolei 4 kroki robienia kanapki.'},
+              {s:'serce',t:'Skorpion jest zmęczony staniem na straży. Posiedźcie z nim cicho i nieruchomo, aż policzycie do 10.',easy:'Do 5.',hard:'Pół minuty bez ruchu.'}],
+       turn:'Skorpion macha ogonem nisko nad ziemią (sznurek albo szalik). Dziecko przez niego przeskakuje.',
+       win:'Skorpion się kłania: „Szanujecie czas. Możecie przejść”. Daje drużynie Piaskowy Klucz do wieży.'},
+     gain:{items:['Piaskowy Klucz'],friends:['Skorpion Strażnik']},
+     next:'Klucz pasuje do drzwi Zegarowej Wieży.'},
+    {place:'wieza', title:'Zegarowa Wieża',
+     read:'W wieży stoi największy zegar świata. Ale nie tyka! Brakuje w nim trzech zębatek, a na środku jest puste miejsce po Złotej Klepsydrze. Na podłodze widać długi, falisty ślad… jakby przepełzło tędy coś ogromnego.',
+     gm:['Dziecko szuka w pokoju 3 schowanych zębatek. Podpowiadaj „ciepło, zimno”.',
+         'Zabawa w minutę: dziecko zamyka oczy i mówi „już!”, gdy myśli, że minęła minuta. Sprawdźcie na zegarku. Potem MG próbuje tego samego.',
+         'Gdy zębatki są na miejscu, zegar rusza i spod podłogi słychać: „HIK!”'],
+     ways:[{s:'spryt',d:4,t:'Ułożyć zębatki od najmniejszej do największej, żeby pasowały do siebie.'},
+           {s:'sila', d:4,t:'Zakręcić wielką korbą zegara. Dziecko robi 10 dużych kółek ręką.'},
+           {s:'serce',d:3,t:'Porozmawiać z zegarową kukułką. Boi się, ale powie, że klepsydrę połknął robak Czkawek.'}],
+     fail:'Zegar robi „BIM!” i wszyscy przez chwilę ruszają się w zwolnionym tempie. Potem możecie spróbować jeszcze raz.',
+     gain:{friends:['Kukułka']},
+     next:'Podłoga drży. Coś wychodzi spod piasku!'},
+    {place:'wieza', title:'Robak Czkawek',
+     read:'Piasek się rozstępuje i wyłania się z niego olbrzymi robak w paski. „HIK! Przepraszam. HIK! Połknąłem coś błyszczącego i HIK! nie mogę przestać!” Z każdym „hik” robak podskakuje, a wieża się trzęsie. Uwaga, leci prosto na was!',
+     gm:['Czkawek nie chce nikomu zrobić krzywdy, ale przy każdym „HIK!” rzuca się na wszystkie strony. Trzeba go uspokoić.',
+         'Każdy przyjaciel może raz pomóc: zdejmuje z wieży 1 dodatkowy klocek.',
+         'Gdy krzykniesz „HIK!” w środku zadania, wszyscy muszą podskoczyć i dokończyć zadanie. To najśmieszniejsza część walki.'],
+     foe:{name:'Robak Czkawek', icon:'🪱', hp:8, boss:true,
+       moves:[{s:'sila',t:'Przeczołgaj się przez tunel z koca (brzuch robaka!) i wróć, zanim MG policzy do 15.',easy:'Bez liczenia.',hard:'Z klockiem na plecach.'},
+              {s:'spryt',t:'Robak jest w paski. Dokończ wzór: żółty, żółty, zielony, żółty, żółty… Ułóżcie go z klocków.',easy:'Żółty, zielony, żółty, zielony.',hard:'Znajdź błąd, który MG schował we wzorze.'},
+              {s:'serce',t:'Naucz robaka spokojnie oddychać: 4 powolne wdechy i wydechy. Dziecko pokazuje i liczy.',easy:'2 oddechy.',hard:'Wdech na 3, wydech na 4.'}],
+       turn:'„HIK!” Robak podskakuje. Dziecko w jednej chwili zamiera jak posąg. Kto się poruszy, traci serduszko.',
+       win:'Robak kładzie się na piasku i ciężko dyszy. Ale czkawka jeszcze nie minęła…'},
+     next:'Trzeba wyleczyć czkawkę.'},
+    {place:'wieza', title:'Lekarstwo na czkawkę',
+     read:'„HIK! Pomóżcie mi, proszę” mówi robak cichutko. „HIK! Obiecuję już nie jeść zegarów”.',
+     gm:['Niech dziecko samo wymyśli lekarstwo. Każdy śmieszny pomysł działa.',
+         'Gdy czkawka mija, robak robi ostatnie, wielkie „HIIIK!” i Złota Klepsydra wypada na podłogę. Dziecko zanosi ją na środek zegara.'],
+     ways:[{s:'sila', d:4,t:'Przestraszyć czkawkę: na trzy wszyscy krzyczą „BU!”.'},
+           {s:'spryt',d:4,t:'Podać robakowi wodę i liczyć 7 małych łyków.'},
+           {s:'serce',d:3,t:'Pomasować robakowi brzuch i opowiedzieć mu coś spokojnego.'}],
+     fail:'„HIK!” Czas cofa się o chwilę i wszyscy muszą powtórzyć ostatni ruch od tyłu. Potem spróbujcie jeszcze raz.',
+     gain:{items:['Mała klepsydra'],friends:['Robak Czkawek']},
+     next:'Zegar tyka równo. Pora do domu.'},
+    {place:'zamek', title:'Zakończenie',
+     read:'Tik, tak, tik, tak. W zamku wszystko dzieje się po kolei: najpierw kolacja, potem kąpiel, a na końcu bajka. Na półce drużyny stoi prezent z pustyni, mała klepsydra. Kto ją odwróci, może raz powtórzyć nieudany rzut.',
+     gm:['Opowiedzcie przygodę po kolei: co było najpierw, co potem, a co na końcu? To też ćwiczenie!',
+         'Mała klepsydra działa raz na przygodę: pozwala powtórzyć jeden rzut kostką.',
+         'Zapowiedź: na bramie zamku ktoś zjadł literę Z. Został tylko napis „AMEK”. Ślady okruszków prowadzą… w górę, do chmur.']}
+  ]},{
+  id:'litery',
+  title:'Literożerca z Chmurnej Wyspy',
+  reward:'Mistrz Liter',
+  intro:'Ktoś zjada litery! Z zamku zrobił się „amek”, a z trolla „roll”. Drużyna leci na Chmurną Wyspę, gdzie czekają bodące chmury, Błyskawiczny Kocur i Literożerca, największy potwór ze wszystkich. Ok. 60 minut. Można przerwać po scenie 4.',
+  learn:'pierwsze głoski, litery i imię dziecka, rymy, kolory tęczy, pogoda i zwierzęta, które latają',
+  recap:'Ktoś zjadał litery w całej Krainie. Drużyna poleciała z orlicą na Chmurną Wyspę, wygrała z Chmurnymi Baranami, przeszła po tęczowym moście i oswoiła Błyskawicznego Kocura. W Zamku Burzy mieszkał Literożerca, który jadł litery, bo nigdy nie dostał żadnego listu. Drużyna napisała mu pierwszy list, a on oddał wszystkie litery.',
+  places:['zamek','gniazdo','chmurna','burza'],
+  prep:[
+    '10 jednakowych klocków na wieżę siły potwora',
+    'Kartki z literami, po jednej na kartce: litery imienia dziecka oraz Z, S, T i M',
+    'Kartka z napisem AMEK (brakuje Z) na bramę zamku',
+    'Poduszki i białe koce jako chmury',
+    'Kosz albo pudełko jako gondola pod orlicą',
+    'Figurki lub zwierzątka: ptak (orlica), nietoperz, kot i baranki (albo coś, co je zagra)',
+    'Klocki albo kredki w 6 kolorach tęczy',
+    'Latarka jako błyskawica',
+    'Skarpetka na rękę: to Literożerca, który naprawdę połyka kartki z literami',
+    'Schowaj litery imienia dziecka w Zamku Burzy',
+    'Kartka, kredki i koperta na list',
+    'Kostka do gry'],
+  scenes:[
+    {place:'zamek', title:'Kto zjadł litery?',
+     read:'Rano na bramie zamku wisi dziwny napis: „AMEK”. Ktoś zjadł pierwszą literę! Do drużyny podbiega troll i płacze: „Od rana wszyscy mówią na mnie Roll!” Na ziemi leżą okruszki liter, a z góry, z chmur, dobiega głośne: „Mniam, mniam, BEEEK!”',
+     gm:['Zabawa w brakującą głoskę. Powiedz słowo bez początku, a dziecko zgaduje: „…owa” (sowa), „…mok” (smok), „…ot” (kot), „…yba” (ryba).',
+         'Łatwiej: pokaż przy tym zabawkę albo obrazek. Trudniej: dziecko samo wymyśla takie zagadki dla Ciebie.',
+         'Dziecko dokłada literę Z do napisu na bramie. Nie musi umieć czytać, wystarczy, że znajdzie kartkę z zygzakiem.'],
+     ask:'Jak brzmiałoby Twoje imię bez pierwszej litery?',
+     next:'Na Chmurną Wyspę trzeba polecieć. Pomoże ktoś z Orlego Gniazda.'},
+    {place:'gniazdo', title:'Orle Gniazdo',
+     read:'Wysoko wśród chmur, na czubku skały, jest wielkie gniazdo. Siedzi w nim orlica i patrzy na was z góry złotymi oczami. „Widziałam was już z daleka. Z góry wyglądacie jak mrówki! Czego szukacie w moim niebie?”',
+     gm:['Po oswojeniu orlicy lecicie! Dziecko siada w koszu albo na poduszce i przechyla się w lewo i w prawo, tak jak mówisz: „Chmura po lewej! Teraz po prawej!”',
+         'Jeśli młodszy brat też chce lecieć, może zagrać pisklę orlicy.'],
+     animal:{name:'Orlica', icon:'🦅',
+       q:[['Dlaczego orzeł widzi więcej niż my?','Ma bardzo bystry wzrok. Z wysoka wypatrzy nawet małego zająca.'],
+          ['Gdzie orły budują gniazda?','Wysoko: na skałach i wielkich drzewach.'],
+          ['Czym orzeł łapie jedzenie?','Szponami, czyli mocnymi pazurami u stóp.']],
+       act:'Rozłóżcie skrzydła i zróbcie 8 powolnych machnięć. Potem szybujcie bez machania.',
+       help:'Orlica zanosi drużynę na Chmurną Wyspę. W finale może raz przynieść zgubioną literę.'},
+     gain:{friends:['Orlica']},
+     next:'Orlica ląduje na miękkiej, białej chmurze.'},
+    {place:'chmurna', title:'Chmurne Barany',
+     read:'Na wyspie wszystko jest miękkie i podskakuje. Boing, boing! Nagle chmury dostają rogów i zaczynają beczeć: „Beee! Kto depcze po naszej łące? Zaraz was ubodziemy!” To Chmurne Barany.',
+     gm:['Rozłóż poduszki na podłodze. Dziecko przechodzi po nich, nie dotykając ziemi. Zabierz ostre i twarde rzeczy z okolicy.',
+         'Rym to słowa, które podobnie się kończą: kotek, płotek. Rymy mogą być zmyślone i śmieszne.'],
+     foe:{name:'Chmurne Barany', icon:'🐏', hp:5,
+       moves:[{s:'sila',t:'Bitwa na poduszki: 4 uderzenia w poduszkę, którą trzyma MG. Przy każdym dziecko mówi jedną sylabę: ba-ran, chmu-ra.',easy:'Uderza i liczy.',hard:'Tyle uderzeń, ile sylab ma słowo „po-dusz-ka” (3).'},
+              {s:'spryt',t:'Dokończ rym: „Był raz baranek, co zjadł…” (obwarzanek). Albo wybierz, co się rymuje z „kotek”: płotek czy słoń?',easy:'MG daje dwa słowa do wyboru.',hard:'Dziecko samo wymyśla rym do słowa „mama” albo „koza”.'},
+              {s:'serce',t:'Zaśpiewaj baranom kołysankę i policz 7 baranów. Przy siódmym ziewają.',easy:'5 baranów.',hard:'10 baranów, a potem od 10 do 1.'}],
+       turn:'Baran bierze rozbieg z poduszką: „Beee!” Dziecko odskakuje w bok albo zatrzymuje go rękami.',
+       win:'Barany robią się śpiące i zmieniają się z powrotem w puszyste chmurki. Jedna chce iść z wami.'},
+     gain:{friends:['Chmurny Baranek']},
+     next:'Na końcu łąki zaczyna się tęczowy most.'},
+    {place:'chmurna', title:'Tęczowy most',
+     read:'Przed wami powinien stać tęczowy most, ale wszystkie kolory się pomieszały! Pod mostem, do góry nogami, wisi mały nietoperz. „Pii! Nic nie widzę w tej mgle, ale świetnie słyszę. Pomożecie mi naprawić most?”',
+     gm:['Kolory tęczy po kolei: czerwony, pomarańczowy, żółty, zielony, niebieski, fioletowy. Dziecko układa z klocków most w tej kolejności.',
+         'Kiedy widać tęczę? Gdy świeci słońce i jednocześnie pada deszcz.',
+         'Zabawa w echo: dziecko zamyka oczy, a MG klaszcze w różnych miejscach pokoju. Dziecko pokazuje palcem, skąd dobiega dźwięk.'],
+     animal:{name:'Nietoperz', icon:'🦇',
+       q:[['Jak nietoperz trafia do celu po ciemku?','Piszczy i słucha echa, które do niego wraca.'],
+          ['Jak śpi nietoperz?','Do góry nogami!'],
+          ['Czy nietoperz to ptak?','Nie. Ma futerko i karmi małe mlekiem, więc jest ssakiem, tak jak my.']],
+       act:'Zawołajcie cicho „pii!” i posłuchajcie, czy pokój odpowiada. Spróbujcie też w łazience.',
+       help:'Nietoperz prowadzi drużynę przez ciemne miejsca i ostrzega przed potworami.'},
+     gain:{friends:['Nietoperz Pik']},
+     tip:'Dobry moment na przerwę. Drużyna śpi na najmiększej chmurze. Zapiszcie sesję w Dzienniku.',
+     next:'Za mostem niebo robi się ciemne. To Zamek Burzy.'},
+    {place:'burza', title:'Błyskawiczny Kocur',
+     read:'Zamek Burzy jest cały z czarnych chmur. BŁYSK! Na schodach siedzi kot z futrem jak błyskawice. „Mrrrr-GRZMOT! Nikt nie wchodzi do mojego pana, dopóki mnie nie dogoni!”',
+     gm:['Zgaście światło. MG błyska latarką, a po chwili bije brawo jak grzmot.',
+         'Ciekawostka: najpierw widać błysk, a dopiero potem słychać grzmot, bo światło jest szybsze niż dźwięk. Im dłużej liczymy między nimi, tym dalej jest burza.',
+         'Jeśli dziecko nie lubi ciemności, zostawcie zapaloną lampkę, a Kocur niech mruczy zamiast grzmieć.',
+         'Gdyby prawdziwa burza złapała Was na dworze: nie chowamy się pod drzewem, tylko idziemy do domu albo do samochodu.'],
+     foe:{name:'Błyskawiczny Kocur', icon:'🐱', hp:6,
+       moves:[{s:'sila',t:'Goń błyskawicę: MG świeci latarką na podłogę, a dziecko dotyka światła stopą. 5 razy.',easy:'Światło rusza się powoli.',hard:'Na zmianę: raz ręką, raz stopą.'},
+              {s:'spryt',t:'Policz sekundy między błyskiem a grzmotem i powiedz, czy burza jest blisko, czy daleko.',easy:'MG liczy razem z dzieckiem.',hard:'Dwa błyski: która burza jest bliżej?'},
+              {s:'serce',t:'Znajdź coś na głoskę K, jak kot, i pokaż to Kocurowi. Lubi rzeczy na swoją literę!',easy:'MG pokazuje dwie rzeczy, dziecko wybiera.',hard:'Znajdź trzy rzeczy na K.'}],
+       turn:'BŁYSK! Dziecko ma się schować (za kanapę, pod koc), zanim usłyszy grzmot, czyli brawo.',
+       win:'Kocur zwija się w kłębek i mruczy tak głośno, że aż iskrzy. „Mój pan nie jest zły. On jest tylko bardzo głodny słów”.'},
+     gain:{friends:['Błyskawiczny Kocur']},
+     next:'Wielkie drzwi się otwierają.'},
+    {place:'burza', title:'Literożerca',
+     read:'W wielkiej sali siedzi Literożerca. Ma brzuch jak balon, a w brzuchu grzechoczą litery. „MNIAM! Kto przyniósł mi deser? O, jakie smaczne imię!” I… chaps! Połyka litery z imienia bohatera!',
+     gm:['Załóż skarpetkę na rękę. Literożerca naprawdę połyka kartki z literami imienia dziecka. Za każde zadanie dziecko odzyskuje jedną literę.',
+         'Każdy przyjaciel może raz pomóc: zdejmuje z wieży 1 dodatkowy klocek.',
+         'Ułóżcie odzyskane litery w imię. Możesz podpisać wzór na kartce, żeby dziecko dopasowało litery do wzoru.'],
+     foe:{name:'Literożerca', icon:'👾', hp:9, boss:true,
+       moves:[{s:'sila',t:'Narysuj wielką literę całym ciałem: rozłóż się na podłodze jak X, stań jak T albo jak I.',easy:'MG pokazuje, dziecko powtarza.',hard:'Zróbcie literę we dwoje, np. A albo M.'},
+              {s:'spryt',t:'Na jaką głoskę zaczyna się słowo „smok”? A „lampa”? Dwie dobre odpowiedzi i Literożerca oddaje literę.',easy:'„Mmmmysz” zaczyna się na M czy na K?',hard:'Na jaką głoskę kończy się słowo „kot”?'},
+              {s:'serce',t:'Napisz palcem w powietrzu pierwszą literę swojego imienia i podaruj ją potworowi.',easy:'MG prowadzi rękę dziecka.',hard:'Napisz całe imię kredką na kartce.'}],
+       turn:'Literożerca kłapie: „Chaps!” MG mówi szybko trzy słowa. Dziecko klaszcze, gdy usłyszy słowo na tę samą głoskę co jego imię.',
+       win:'Literożerca siada, a w brzuchu cicho mu burczy. „Zjadłem tysiąc liter i wciąż jestem smutny” wzdycha.'},
+     next:'Dlaczego Literożerca jest smutny?'},
+    {place:'burza', title:'Pierwszy list',
+     read:'„Pingwiny listonosze latem i zimą noszą listy po całej Krainie” mówi Literożerca. „Ale do mnie nikt nigdy nie napisał. Myślałem, że jak zjem dużo liter, to zrobi się z nich list. A zrobił się tylko ból brzucha”.',
+     gm:['To najważniejszy wybór w tej przygodzie. Zapytaj: „Co możemy dla niego zrobić?” i poczekaj na pomysł dziecka.',
+         'List może być rysunkiem z jedną literą albo z podpisem. Włóżcie go do koperty i wręczcie potworowi. Nie trzeba rzucać kostką.'],
+     choices:['Napisać albo narysować Literożercy list. Potwór płacze ze szczęścia, oddaje wszystkie litery i zostaje przyjacielem.',
+              'Nauczyć go pisać: dziecko pokazuje mu jedną literę. Potwór obiecuje, że odtąd będzie litery pisać, a nie zjadać.',
+              'Zabrać litery i odejść. Litery wracają, ale Literożerca zostaje sam. Może drużyna wróci do niego kiedyś z listem?',
+              'Pomysł dziecka: jeśli ma sens, działa.'],
+     gain:{items:['Zaczarowane pióro'],friends:['Literożerca']},
+     next:'Litery wracają na swoje miejsca, a drużyna do domu.'},
+    {place:'zamek', title:'Zakończenie',
+     read:'Na bramie znów wisi cały napis: ZAMEK. Troll jest trollem, sowa jest sową, a imię bohatera świeci na wieży wielkimi literami. Wieczorem pingwin listonosz przynosi kopertę. W środku jest krzywo napisany list: „DZIĘKUJĘ. WASZ LITEROŻERCA”.',
+     gm:['Opowiedzcie przygodę w minutę. Zapytaj: „Którego potwora zaprosisz do zamku na przyjęcie?”',
+         'Zaczarowane pióro: raz na przygodę to, co dziecko narysuje, pojawia się naprawdę, np. most, lina albo kanapka.',
+         'Powieście imię dziecka z odzyskanych liter na drzwiach pokoju i zróbcie zdjęcie.',
+         'Niech dziecko wymyśli i narysuje własnego potwora. Ile ma siły? Jakie ma zadania? W następnej walce Ty będziesz bohaterem, a dziecko poprowadzi potwora!']}
   ]}];
 const RULES=[
   ['Najważniejsza zasada','Dziecko mówi, co robi jego bohater. Jeśli to ma sens, po prostu się udaje. Kostką rzucamy tylko wtedy, gdy wynik jest niepewny i ciekawy.'],
@@ -2689,6 +3024,9 @@ const RULES=[
   ['Porażka popycha historię','Nieudany rzut nigdy nie kończy przygody. Dzieje się coś zabawnego albo nowy kłopot: bohater wpada do kałuży, strażnik się budzi, mapę porywa wiatr. Historia toczy się dalej, tylko inaczej.'],
   ['Trzy drogi','Każdy problem i każdego przeciwnika można pokonać siłą, sprytem albo dobrym sercem. Dziecko wybiera. Przeciwnicy uciekają, zasypiają, gubią się albo zostają przyjaciółmi.'],
   ['Walka','Walka to pojedynek rzutów. Przegrany ucieka, poddaje się albo zostaje związany sznurkiem. Nikt nie zostaje zabity.'],
+  ['Walka z potworem: wieża siły','Zbudujcie przy potworze wieżę z klocków: tyle klocków, ile ma siły. W każdej rundzie dziecko wybiera ruch (Siła, Spryt albo Serce) i robi zadanie. Potem rzuca kostką: 1–3 zdejmuje 1 klocek, 4 lub więcej zdejmuje 2. Mocna cecha bohatera i pasujący przedmiot dają +1 do rzutu. Każdy przyjaciel może raz w walce zdjąć 1 dodatkowy klocek. Potem ruch potwora: dziecko robi unik, a jeśli się nie uda, traci serduszko. Gdy wieża zniknie, potwór jest pokonany.'],
+  ['Zadanie się nie udało?','Nic nie szkodzi. Podpowiedz, daj łatwiejszą wersję i niech dziecko spróbuje jeszcze raz. Za samo zadanie nigdy nie traci się serduszek.'],
+  ['Oswajanie zwierząt','Ze zwierzętami nie walczymy, tylko je poznajemy. Zadaj pytania z karty i pozwól zgadywać. Potem zróbcie razem ruch zwierzęcia i zwierzę dołącza do drużyny.'],
   ['Wybory mają znaczenie','Dobre uczynki wracają później w historii: przyjaciel z lasu przychodzi z pomocą w finale. Dziecko widzi, że życzliwość się opłaca.'],
   ['Gwiazdki i poziomy','Za ukończoną przygodę każdy bohater, który w niej grał, dostaje 2 gwiazdki. Mistrz Gry może dać 1 gwiazdkę za świetny pomysł, dobry uczynek albo odwagę. Z gwiazdek rosną poziomy: 3 gwiazdki to dodatkowe serduszko, 6 to druga mocna cecha, 10 to supermoc, 15 to Legenda Krainy.'],
   ['Jedna wielka historia','Wszystkie przygody dzieją się w tej samej Krainie. Bohaterowie, przyjaciele i przedmioty przechodzą do następnej przygody, a mapa rośnie z każdym odkrytym miejscem.']];
@@ -2702,6 +3040,8 @@ const TIPS=[
   ['Kończ, póki jest fajnie','Gdy dziecko jest zmęczone, złoczyńca ucieka „na razie”, a przygoda będzie miała ciąg dalszy następnym razem.'],
   ['Młodszy brat też gra','Może trzymać zwierzątko towarzysza, rzucać kostką za przyjaciół albo zagrać małego stworka, który tylko piszczy.'],
   ['Nagradzaj dobre pomysły','Gdy dziecko wpadnie na coś sprytnego albo życzliwego, daj mu +1 albo gwiazdkę. Pochwal pomysł, nie tylko wynik.'],
+  ['Niech dziecko prowadzi walkę','Po pierwszej walce dziecko zna już kolejność: ruch, zadanie, kostka, klocki. Pozwól mu samemu budować wieżę, wybierać ruchy i zdejmować klocki, a Ty graj tylko potwora. Potem zamieńcie się rolami: dziecko wymyśla potwora i zadania dla Ciebie.'],
+  ['Dobierz trudność','Przy każdym zadaniu jest wersja łatwiejsza i trudniejsza. Dwa razy z rzędu poszło bez trudu? Weź trudniejszą. Dziecko się złości? Weź łatwiejszą i idźcie dalej. Zadanie ma trwać najwyżej minutę.'],
   ['Nie bój się zmieniać przygody','Scenariusz to tylko pomoc. Jeśli dziecko pójdzie w inną stronę, idź za nim. Zakładka Pomysły podpowie postać albo zwrot akcji.'],
   ['Najpierw rysunek, potem budowla','Zanim zbudujecie zamek albo labirynt, niech dziecko go narysuje. Zróbcie zdjęcie rysunku i gotowej budowli i dodajcie oba do miejsca na Mapie. Po kilku sesjach widać, jak rośnie cała Kraina.'],
   ['Przypominaj poprzednie przygody','Na początku sesji otwórz Historię i opowiedz w minutę, co było ostatnio. Przyjaciele z dawnych przygód mogą wracać z pomocą.']];
@@ -2762,6 +3102,13 @@ function loadRpg(saved){
     if(p.scene>=0||p.sceneMax>0) ADVENTURES[0].scenes.slice(0,Math.max(p.scene,p.sceneMax)+1).forEach(s=>markSeen(s.place,'kamien'));
     delete rpg.scene; delete rpg.sceneMax; delete rpg.prep; rpg.trailLogged=rpg.trail.length;
   }
+  rpg.custom=rpg.custom.filter(c=>{   // a place the family added by hand that is now built in: keep its notes, photos and date
+    const k=Object.keys(PLACES).find(x=>PLACES[x].name.toLowerCase()===String(c.name||'').trim().toLowerCase()); if(!k) return true;
+    ['seen','places','placeNotes'].forEach(f=>{ if(rpg[f][c.k]&&!rpg[f][k]) rpg[f][k]=rpg[f][c.k]; delete rpg[f][c.k]; });
+    const cut=rpg.trail.slice(0,rpg.trailLogged), uniq=t=>t.map(x=>x===c.k?k:x).filter((x,i,arr)=>arr.indexOf(x)===i);
+    rpg.trail=uniq(rpg.trail); rpg.trailLogged=uniq(cut).length;
+    rpg.photos.forEach(p=>{ if(p.place===c.k) p.place=k; }); if(rpg.mapSel===c.k) rpg.mapSel=k;
+    return false; });
   rpg.heroes.forEach(h=>{ if(!h.id) h.id=uid('h'); h.stars=h.stars||0; h.titles=h.titles||[]; if(h.active==null) h.active=true;
     ['toy','photo','best2','power'].forEach(k=>{ if(h[k]==null) h[k]=''; }); if(h.hearts==null) h.hearts=3; });
   rpg.log.forEach(e=>{ if(!e.id) e.id=uid('s'); if(!e.advId){ const a=ADVENTURES.find(x=>x.title===e.adv); if(a) e.advId=a.id; } });
@@ -2809,6 +3156,23 @@ const thumb=(id,label)=>`<button data-pview="${id}">${THUMBS.get(id)?`<img src="
 const thumbsOf=list=>list.length?`<div class="thumbs">${list.map(p=>thumb(p.id,p.cap||KINDS[p.kind]||'')).join('')}</div>`:'';
 
 /* ---------- Przygoda ---------- */
+function foeCard(f){
+  const moves=f.moves.map(m=>`<div class="way"><div class="wi" style="background:${R_COL[m.s]}">${R_ICON[m.s]}</div><div><p><b>${R_NAME[m.s]}.</b> ${esc(m.t)}</p>
+    <p class="alt"><b>Łatwiej:</b> ${esc(m.easy)}</p><p class="alt"><b>Trudniej:</b> ${esc(m.hard)}</p></div></div>`).join('');
+  return `<h4>${f.boss?'Wielka walka':'Walka'}</h4><div class="foe">
+    <div class="fhead"><span class="fi">${f.icon}</span><div><b>${esc(f.name)}</b><div class="tower" aria-hidden="true">${'<i></i>'.repeat(f.hp)}</div><small>Wieża siły: ${f.hp} ${f.hp<5?'klocki':'klocków'}</small></div></div>
+    <p><b>Runda:</b> dziecko wybiera ruch i robi zadanie, potem rzuca kostką. 1–3 zdejmuje 1 klocek, 4 lub więcej zdejmuje 2.</p>
+    <div class="ways">${moves}</div>
+    <p><b>Ruch potwora:</b> ${esc(f.turn)}</p>
+    <p><b>Gdy wieża zniknie:</b> ${esc(f.win)}</p></div>`;
+}
+function animalCard(n){
+  return `<h4>Oswój zwierzę</h4><div class="foe animal">
+    <div class="fhead"><span class="fi">${n.icon}</span><div><b>${esc(n.name)}</b><small>Zapytaj, pozwól zgadywać, potem przeczytaj odpowiedź</small></div></div>
+    <ol>${n.q.map(([q,o])=>`<li><b>${esc(q)}</b><br>${esc(o)}</li>`).join('')}</ol>
+    <p><b>Ruch zwierzęcia:</b> ${esc(n.act)}</p>
+    <p><b>Jak pomaga:</b> ${esc(n.help)}</p></div>`;
+}
 function rAdv(){
   const a=adv(), pr=prog();
   if(pr.scene<0){
@@ -2816,7 +3180,7 @@ function rAdv(){
       const st=rpg.done[x.id]?`✓ Ukończona ${rpg.done[x.id]}`:p&&(p.sceneMax>0||p.scene>=0)?`W trakcie: scena ${(p.sceneMax||0)+1}`:'Nowa';
       return `<button class="advpick ${x.id===a.id?'on':''}" data-radv="${x.id}"><b>${i+1}. ${esc(x.title)}</b><small>${st}</small></button>`; }).join('');
     return `<div class="rcard"><h3>Przygody w Krainie</h3><p>Wszystkie przygody dzieją się w tej samej Krainie, a drużyna, przyjaciele i przedmioty przechodzą dalej. Najlepiej grać po kolei, ale każda działa też osobno.</p><div class="advlist">${list}</div></div>
-    <div class="rcard"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>
+    <div class="rcard"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>${a.learn?`<p><b>Ćwiczymy po drodze:</b> ${esc(a.learn)}.</p>`:''}
       <div class="rrow"><button class="rbtn dark" data-rgo="${pr.sceneMax||0}">${pr.sceneMax>0?'Wróć do sceny '+(pr.sceneMax+1):'Zaczynamy: scena 1'}</button>
       ${pr.sceneMax>0?`<button class="rbtn warn" data-rrestart>${armed==='restart'?'Na pewno? Dotknij jeszcze raz':'Zagraj od początku'}</button>`:''}</div></div>
     <div class="rcard"><h3>Miejsca w domu</h3><p>Każdy pokój to kraina. Wpisz, gdzie u Was jest każde miejsce. Zapamiętam to na następne przygody.</p>
@@ -2838,6 +3202,8 @@ function rAdv(){
     <h4>Dla Ciebie</h4>
     <div class="gmn"><ul>${s.gm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${s.ask?`<h4>Zapytaj</h4><p>„${esc(s.ask)}”</p>`:''}
+    ${s.animal?animalCard(s.animal):''}
+    ${s.foe?foeCard(s.foe):''}
     ${ways?`<h4>Trzy drogi</h4><div class="ways">${ways}</div>`:''}
     ${s.choices?`<h4>Wybory</h4><ol>${s.choices.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
     ${s.fail?`<h4>Gdy się nie uda</h4><p>${esc(s.fail)}</p>`:''}
@@ -2914,9 +3280,15 @@ function mapSvg(gm){
   const fog=p=>`<g opacity=".93"><circle cx="${p.x-22}" cy="${p.y+6}" r="30" fill="#f4f1ea"/><circle cx="${p.x+20}" cy="${p.y+4}" r="32" fill="#f4f1ea"/><circle cx="${p.x}" cy="${p.y-16}" r="34" fill="#fbfaf6"/><text x="${p.x}" y="${p.y+2}" text-anchor="middle" font-size="30" font-weight="800" fill="#c8bfae">?</text></g>`;
   const mark=p=>`<g data-mplace="${p.k}"><circle cx="${p.x}" cy="${p.y}" r="31" fill="${rpg.mapSel===p.k?'#ffc83d':'#fff'}" stroke="#8d5a2b" stroke-width="4" ${rpg.seen[p.k]?'':'stroke-dasharray="6 6"'}/>
     <text x="${p.x}" y="${p.y+12}" text-anchor="middle" font-size="32">${p.icon}</text>
-    <text x="${p.x}" y="${p.y+56}" text-anchor="middle" font-size="22" font-weight="800" fill="#4a2c0d" stroke="#fff8e8" stroke-width="6" paint-order="stroke">${esc(p.name)}</text></g>`;
-  return `<svg class="rmap ${mapAdd&&gm?'adding':''}" id="${gm?'rmap':'rmap2'}" viewBox="0 0 1000 700" ${gm?'data-rmap':''}>
-    <rect width="1000" height="700" fill="#9fd0ea"/>
+    <text x="${p.x}" y="${p.y+56}" text-anchor="middle" font-size="25" font-weight="800" fill="#4a2c0d" stroke="#fff8e8" stroke-width="6" paint-order="stroke">${esc(p.name)}</text></g>`;
+  return `<svg class="rmap ${mapAdd&&gm?'adding':''}" id="${gm?'rmap':'rmap2'}" viewBox="${MAP.x} ${MAP.y} ${MAP.w} ${MAP.h}" ${gm?'data-rmap':''}>
+    <rect x="${MAP.x}" y="${MAP.y}" width="${MAP.w}" height="${MAP.h}" fill="#9fd0ea"/>
+    <path d="M285 -80 C270 -170 380 -205 480 -205 C600 -235 740 -205 820 -165 C880 -130 860 -40 790 -25 C690 0 600 -35 520 -15 C430 5 300 0 285 -80Z" fill="#f3f8fc" stroke="#b5cfe0" stroke-width="5"/>
+    <path d="M1020 190 C1070 130 1200 130 1235 200 C1265 290 1262 420 1225 500 C1190 590 1080 620 1025 565 C985 510 1035 440 1020 370 C1008 310 985 240 1020 190Z" fill="#f5cf7a" stroke="#cf9a45" stroke-width="5"/>
+    <g fill="#fff" opacity=".9"><circle cx="985" cy="-120" r="50"/><circle cx="1050" cy="-160" r="66"/><circle cx="1130" cy="-150" r="62"/><circle cx="1200" cy="-105" r="62"/><circle cx="1130" cy="-85" r="62"/><circle cx="1050" cy="-95" r="58"/></g>
+    <path d="M965 25 L1010 -45 L1055 25Z" fill="#b9a27a"/>
+    <path d="M1060 300 q22 -14 44 0 t44 0 M1080 445 q22 -14 44 0 t44 0" fill="none" stroke="#cf9a45" stroke-width="4" stroke-linecap="round"/>
+    ${mount(470,-140,.8)}${mount(670,-130)}${mount(660,-55,.7)}
     <path d="M120 90 C260 30 520 40 700 60 C860 70 960 120 950 260 C945 380 900 470 830 560 C770 640 650 660 570 615 C525 590 470 610 420 565 C370 515 300 470 200 450 C110 430 40 360 50 250 C55 170 70 120 120 90Z" fill="#eedcaa" stroke="#c49a5a" stroke-width="5"/>
     <ellipse cx="225" cy="605" rx="70" ry="42" fill="#eedcaa" stroke="#c49a5a" stroke-width="4"/>
     <ellipse cx="105" cy="525" rx="62" ry="40" fill="#e3dccb" stroke="#b9ac94" stroke-width="4"/>
@@ -2925,7 +3297,7 @@ function mapSvg(gm){
     ${tree(330,230)}${tree(400,215)}${tree(350,285)}${tree(410,280)}${tree(600,460)}${tree(250,110)}
     ${mount(420,115,.8)}${mount(520,120,.9)}${mount(800,110)}${mount(900,175,.8)}
     <path d="M60 80 l14 -30 l14 30 l-14 -8z" fill="#8d5a2b"/><text x="74" y="104" text-anchor="middle" font-size="20" font-weight="800" fill="#8d5a2b">N</text>
-    <text x="960" y="680" text-anchor="end" font-size="30" font-weight="800" fill="#4a2c0d" opacity=".6" font-style="italic">Kraina</text>
+    <text x="1250" y="675" text-anchor="end" font-size="36" font-weight="800" fill="#4a2c0d" opacity=".6" font-style="italic">Kraina</text>
     ${trail.length>1?`<polyline points="${trail.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#8d5a2b" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round" opacity=".75"/>`:''}
     ${pts.filter(p=>!vis(p)).map(fog).join('')}
     ${pts.filter(vis).map(mark).join('')}
@@ -3144,7 +3516,7 @@ $('#rpg').addEventListener('click',e=>{
   else if(g('data-maddmode')){ mapAdd=!mapAdd; pendingPlace=null; rpg.mapSel=''; }
   else if(g('data-mall')){ rpg.mapAll=!rpg.mapAll; }
   else if(b=g('data-rmap')){ if(!mapAdd) return; const r=b.getBoundingClientRect();
-    pendingPlace={x:Math.round((e.clientX-r.left)/r.width*1000),y:Math.round((e.clientY-r.top)/r.height*700)}; mapAdd=false;
+    pendingPlace={x:Math.round(MAP.x+(e.clientX-r.left)/r.width*MAP.w),y:Math.round(MAP.y+(e.clientY-r.top)/r.height*MAP.h)}; mapAdd=false;
     renderRpg(); const n=$('#npName'); if(n) n.focus(); return; }
   else if(b=g('data-npicon')){ newIcon=q(b,'data-npicon'); const v=($('#npName')||{}).value||''; renderRpg(); const n=$('#npName'); if(n) n.value=v; return; }
   else if(g('data-npcancel')){ pendingPlace=null; }
