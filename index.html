@@ -2422,7 +2422,8 @@ applyText();
    This part is for the parent (the game master), so it is written in Polish text and does not depend on the hub language.
    One ongoing campaign in one world (the Kraina). An adventure is plain data in ADVENTURES; its scenes use places from PLACES,
    which are also the points on the world map.
-   A scene can have ways (three rolls), choices, a foe (a fight where every move is a small learning task) or an animal (tamed by answering questions). Add an adventure = add one object (and its new places to PLACES).
+   A scene can have ways (three rolls), choices, a foe (a fight where every move is a small learning task) or an animal (tamed by answering questions).
+   quick:true = a 10-15 minute adventure with no preparation and no learning tasks; its scenes say where to play (where) and its fights are three hits of 3+. Add an adventure = add one object (and its new places to PLACES).
    Photos (drawings, built scenes, heroes) live in IndexedDB; everything else in localStorage (mo_rpg). */
 const R_ICON={sila:'💪',spryt:'💡',serce:'❤️'};
 const R_NAME={sila:'Siła',spryt:'Spryt',serce:'Serce'};
@@ -3015,6 +3016,143 @@ const ADVENTURES=[{
          'Zaczarowane pióro: raz na przygodę to, co dziecko narysuje, pojawia się naprawdę, np. most, lina albo kanapka.',
          'Powieście imię dziecka z odzyskanych liter na drzwiach pokoju i zróbcie zdjęcie.',
          'Niech dziecko wymyśli i narysuje własnego potwora. Ile ma siły? Jakie ma zadania? W następnej walce Ty będziesz bohaterem, a dziecko poprowadzi potwora!']}
+  ]},{
+  id:'q-smok', quick:true, stars:1,
+  title:'Smok pod kołdrą',
+  reward:'Pogromca Kołdrowego Smoka',
+  intro:'Pod kołdrą chrapie smok i nie chce wstać. Świetna na leniwy poranek.',
+  recap:'Pod kołdrą zamieszkał smok, który zabrał całe ciepło. Drużyna wygrała z nim bitwę i smok obiecał się dzielić.',
+  places:['jaskinia'], prep:[],
+  scenes:[
+    {place:'jaskinia', where:'łóżko albo kanapa', title:'Coś się rusza!',
+     read:'Cicho… Słyszycie? Chrrr… chrrr… Pod kołdrą ktoś chrapie! Kołdra unosi się i opada. Wystaje spod niej wielka, smocza stopa.',
+     gm:['Smokiem jesteś Ty, schowany pod kołdrą lub kocem. Bohater to ta zabawka, którą dziecko ma pod ręką, albo samo dziecko.',
+         'Chrap głośno i czekaj, co dziecko zrobi. Każdy pomysł jest dobry.'],
+     ask:'To smocza stopa! Co robisz?',
+     next:'Smok się budzi!'},
+    {place:'jaskinia', where:'łóżko albo kanapa', title:'Bitwa z Kołdrowym Smokiem',
+     read:'„GROAAAR! Kto mnie obudził? To moja kołdra! Moja, moja, moja!” Smok wstaje i rozkłada kołdrowe skrzydła!',
+     gm:['Rycz, machaj kołdrą i przewracaj się teatralnie po każdym trafieniu.'],
+     foe:{name:'Kołdrowy Smok', icon:'🐲', hp:3,
+       moves:[{s:'sila',t:'Zepchnąć smoka z łóżka.'},{s:'spryt',t:'Połaskotać go w wystającą stopę.'},{s:'serce',t:'Przytulić smoka tak mocno, że mięknie.'}],
+       turn:'Smok nakrywa bohatera kołdrą. Trzeba się spod niej wydostać!',
+       win:'Smok pada na plecy: „Poddaję się! Ale zimno mi w ogon…”'},
+     next:'Co zrobić ze smokiem?'},
+    {place:'jaskinia', where:'łóżko albo kanapa', title:'Co dalej ze smokiem?',
+     read:'Smok patrzy na was wielkimi oczami. „Ja tylko chciałem, żeby było mi ciepło” szepcze.',
+     gm:['Dziecko decyduje, co stanie się ze smokiem. Każde zakończenie jest dobre.'],
+     choices:['Podzielić się kołdrą. Wszyscy robią wielkie, ciepłe gniazdo.','Wypuścić smoka, żeby poleciał do domu. Smok bierze bohatera na lot dookoła pokoju.','Pomysł dziecka.'],
+     gain:{friends:['Kołdrowy Smok']}}
+  ]},{
+  id:'q-laskotek', quick:true, stars:1,
+  title:'Atak Łaskotka',
+  reward:'Obrońca Kanapy',
+  intro:'Potwór Łaskotek chce zdobyć zamek, a zamkiem jest kanapa. Dużo śmiechu i ruchu.',
+  recap:'Potwór Łaskotek chciał zdobyć zamek. Drużyna go odparła, a on przyznał, że sam ma okropne łaskotki.',
+  places:['zamek'], prep:[],
+  scenes:[
+    {place:'zamek', where:'kanapa', title:'Alarm w zamku',
+     read:'Tra-ta-ta! Alarm! Do zamku zbliża się Łaskotek, potwór o stu palcach. Kogo złapie, tego łaskocze! Szybko, wszyscy na mury!',
+     gm:['Kanapa jest zamkiem. Dziecko i jego bohater wskakują na nią i są bezpieczni.',
+         'Łaskotkiem jesteś Ty. Skradaj się powoli i przebieraj palcami.'],
+     ask:'Łaskotek już idzie! Jak obronisz zamek?',
+     next:'Łaskotek atakuje!'},
+    {place:'zamek', where:'kanapa', title:'Bitwa o kanapę',
+     read:'„Gili, gili, gili! Zaraz was wyłaskoczę!” woła Łaskotek i wyciąga swoje sto palców.',
+     gm:['Gdy dziecko powie „stop”, Łaskotek od razu przestaje. To święta zasada zamku.'],
+     foe:{name:'Łaskotek', icon:'👹', hp:3,
+       moves:[{s:'sila',t:'Odepchnąć potwora od murów.'},{s:'spryt',t:'Schować się i wyskoczyć z okrzykiem „Mam cię!”.'},{s:'serce',t:'Zrobić tak śmieszną minę, że potwór sam się śmieje.'}],
+       turn:'Łaskotek łaskocze przez chwilę. Bohater ucieka z powrotem na kanapę.',
+       win:'Łaskotek pada na dywan i śmieje się do łez. Okazuje się, że sam ma okropne łaskotki!'},
+     next:'Teraz wasza kolej!'},
+    {place:'zamek', where:'kanapa', title:'Zemsta na Łaskotku',
+     read:'„Tylko nie łaskotki! Tylko nie pod pachami!” piszczy Łaskotek i próbuje uciec.',
+     gm:['Dziecko goni Łaskotka i go łaskocze. Potem decyduje, co dalej.'],
+     choices:['Łaskotek zostaje strażnikiem zamku i od dziś łaskocze tylko złoczyńców.','Łaskotek ucieka i woła: „Ja tu jeszcze wrócę!”','Pomysł dziecka.'],
+     gain:{friends:['Łaskotek']}}
+  ]},{
+  id:'q-tygrys', quick:true, stars:1,
+  title:'Tygrys w dżungli',
+  reward:'Przyjaciel Tygrysa',
+  intro:'Pokój zamienia się w dżunglę, podłoga w rzekę, a za fotelem czai się tygrys.',
+  recap:'W dżungli za Krętym Lasem drużyna spotkała groźnego tygrysa. Po walce okazało się, że miał w łapie kolec.',
+  places:['las'], prep:[],
+  scenes:[
+    {place:'las', where:'pokój, w którym jesteście', title:'Przez dziką rzekę',
+     read:'Uwaga! Podłoga zamieniła się w rzekę, a w rzece pływają głodne krokodyle. Trzeba przejść na drugą stronę i nie zamoczyć nóg!',
+     gm:['Dziecko przechodzi przez pokój po dywanie, poduszkach i kanapie, po tym, co akurat jest pod ręką.',
+         'Kto wpadnie do wody, tego krokodyl podgryza w piętę: chaps! Potem gracie dalej.'],
+     ask:'Jak przejdziesz przez rzekę?',
+     next:'Na drugim brzegu coś mruczy…'},
+    {place:'las', where:'za fotelem albo za drzwiami', title:'Walka z tygrysem',
+     read:'Grrrr… Zza krzaków wychodzi wielki, pasiasty tygrys. Oblizuje się i patrzy prosto na was. RRRAU!',
+     gm:['Tygrysem jesteś Ty, na czworakach, albo dowolna zabawka.'],
+     foe:{name:'Tygrys', icon:'🐯', hp:3,
+       moves:[{s:'sila',t:'Zaryczeć głośniej niż tygrys.'},{s:'spryt',t:'Wskoczyć na „drzewo” (kanapę) i spaść na niego z góry na niby.'},{s:'serce',t:'Podrapać tygrysa za uchem.'}],
+       turn:'Tygrys skacze! Bohater ucieka w bok albo turla się po dywanie.',
+       win:'Tygrys siada i liże łapę. „Miau… to znaczy, grrr… Kolec mi się wbił”.'},
+     next:'Trzeba pomóc tygrysowi.'},
+    {place:'las', where:'pokój, w którym jesteście', title:'Kolec w łapie',
+     read:'Tygrys podaje wam wielką łapę. Siedzi w niej malutki kolec. To dlatego był taki zły!',
+     gm:['Dziecko wyciąga kolec na niby. Potem tygrys wozi bohatera (albo dziecko) na grzbiecie przez dżunglę.'],
+     ask:'Dokąd pojedziesz na tygrysie?',
+     gain:{friends:['Tygrys']}}
+  ]},{
+  id:'q-olbrzym', quick:true, stars:1,
+  title:'Skarb śpiącego olbrzyma',
+  reward:'Mistrz Skradania',
+  intro:'Olbrzym śpi na skarbie. Trzeba podkraść się na palcach. Dobra, gdy chcesz sobie chwilę poleżeć.',
+  recap:'Olbrzym Chrapacz zabrał skarb i zasnął. Drużyna podkradła się na palcach, wygrała z nim bitwę i odzyskała skarb.',
+  places:['gora'], prep:[],
+  scenes:[
+    {place:'gora', where:'kanapa, łóżko albo dywan', title:'Na paluszkach',
+     read:'Chrrr… fiuuu… Na szczycie góry śpi olbrzym Chrapacz. W ręce trzyma wasz skarb! Jeśli będziecie bardzo, bardzo cicho, może się nie obudzi…',
+     gm:['Olbrzymem jesteś Ty. Połóż się i trzymaj w ręce skarb: skarpetkę, pilota albo cokolwiek, co leży obok.',
+         'Dziecko się skrada. Gdy usłyszysz hałas, mrucz i otwórz jedno oko. Wtedy wszyscy zamierają bez ruchu.',
+         'Gdy dziecko dotknie skarbu, olbrzym się budzi.'],
+     ask:'Jak się podkradniesz?',
+     next:'Oj, olbrzym się obudził!'},
+    {place:'gora', where:'kanapa, łóżko albo dywan', title:'Olbrzym się budzi',
+     read:'„KTO TU TUPIE? KTO RUSZA MÓJ SKARB?” Olbrzym siada, przeciąga się i ziewa tak mocno, że wieje wiatr.',
+     gm:['Olbrzym jest ogromny, ale strasznie powolny i zaspany. Co chwilę przysypia w środku walki.'],
+     foe:{name:'Chrapacz', icon:'🗿', hp:3,
+       moves:[{s:'sila',t:'Wyrwać mu skarb: przeciąganie kto mocniej!'},{s:'spryt',t:'Biegać dookoła, aż zakręci mu się w głowie.'},{s:'serce',t:'Zaśpiewać mu kołysankę.'}],
+       turn:'Olbrzym łapie bohatera w wielkie ramiona i chce go użyć jako poduszki. Trzeba się wykręcić!',
+       win:'Olbrzym ziewa, kładzie się i znowu zasypia. Chrrr… Skarb leży obok.'},
+     next:'Teraz szybko do domu!'},
+    {place:'gora', where:'droga do drugiego pokoju', title:'Ucieczka ze skarbem',
+     read:'Macie skarb! Ale olbrzym mruczy przez sen i macha ręką. Trzeba uciekać, i to już!',
+     gm:['Dziecko biegnie ze skarbem do kryjówki, którą samo wybierze. Olbrzym goni bardzo powoli i nigdy nie dogania.',
+         'Na koniec dziecko mówi, czym naprawdę jest ten skarb i co potrafi.'],
+     ask:'Co to za skarb? Jaką ma moc?'}
+  ]},{
+  id:'q-rekin', quick:true, stars:1,
+  title:'Rekin w salonie',
+  reward:'Kapitan Kanapy',
+  intro:'Kanapa jest statkiem, dywan morzem, a dookoła pływa głodny rekin.',
+  recap:'Drużyna pływała po morzu na kanapie, aż zaatakował ją rekin. Był po prostu głodny i dostał kanapkę.',
+  places:['morze'], prep:[],
+  scenes:[
+    {place:'morze', where:'kanapa jako statek, dywan jako morze', title:'Cała naprzód!',
+     read:'Wszyscy na pokład! Podnieść kotwicę! Statek wypływa na wielkie morze. Fala w lewo! Fala w prawo! Och, jak buja!',
+     gm:['Kapitanem jest dziecko i to ono wydaje rozkazy, a Ty je wykonujesz.',
+         'Bujajcie się na falach. Po chwili pokaż ręką płetwę, która krąży wokół statku.'],
+     ask:'Kapitanie, dokąd płyniemy?',
+     next:'Płetwa jest coraz bliżej!'},
+    {place:'morze', where:'kanapa jako statek, dywan jako morze', title:'Atak rekina',
+     read:'Ta-dam… ta-dam… ta-dam, ta-dam! Z wody wyskakuje REKIN! Kłapie zębami i chce ugryźć statek!',
+     gm:['Rekinem jesteś Ty: pływaj po dywanie z ręką na głowie jak płetwa.'],
+     foe:{name:'Rekin', icon:'🦈', hp:3,
+       moves:[{s:'sila',t:'Odgonić rekina wiosłem na niby.'},{s:'spryt',t:'Rzucić coś daleko (skarpetkę, poduszkę), żeby za tym popłynął.'},{s:'serce',t:'Zapytać rekina, dlaczego jest taki zły.'}],
+       turn:'Rekin gryzie statek: chrup! Wszyscy podnoszą nogi do góry.',
+       win:'Rekin wystawia głowę z wody: „Przepraszam. Jestem strasznie głodny…”'},
+     next:'Co je rekin?'},
+    {place:'morze', where:'kanapa jako statek, dywan jako morze', title:'Obiad dla rekina',
+     read:'Rekin otwiera wielką paszczę i czeka. W brzuchu burczy mu tak, że robią się fale.',
+     gm:['Dziecko karmi rekina wymyślonym jedzeniem. Im dziwniejsze, tym lepiej. Rekin wszystko zjada i głośno beka.',
+         'Dobry koniec: przerwa na prawdziwą przekąskę.'],
+     ask:'Czym nakarmisz rekina?',
+     gain:{friends:['Rekin']}}
   ]}];
 const RULES=[
   ['Najważniejsza zasada','Dziecko mówi, co robi jego bohater. Jeśli to ma sens, po prostu się udaje. Kostką rzucamy tylko wtedy, gdy wynik jest niepewny i ciekawy.'],
@@ -3028,7 +3166,7 @@ const RULES=[
   ['Zadanie się nie udało?','Nic nie szkodzi. Podpowiedz, daj łatwiejszą wersję i niech dziecko spróbuje jeszcze raz. Za samo zadanie nigdy nie traci się serduszek.'],
   ['Oswajanie zwierząt','Ze zwierzętami nie walczymy, tylko je poznajemy. Zadaj pytania z karty i pozwól zgadywać. Potem zróbcie razem ruch zwierzęcia i zwierzę dołącza do drużyny.'],
   ['Wybory mają znaczenie','Dobre uczynki wracają później w historii: przyjaciel z lasu przychodzi z pomocą w finale. Dziecko widzi, że życzliwość się opłaca.'],
-  ['Gwiazdki i poziomy','Za ukończoną przygodę każdy bohater, który w niej grał, dostaje 2 gwiazdki. Mistrz Gry może dać 1 gwiazdkę za świetny pomysł, dobry uczynek albo odwagę. Z gwiazdek rosną poziomy: 3 gwiazdki to dodatkowe serduszko, 6 to druga mocna cecha, 10 to supermoc, 15 to Legenda Krainy.'],
+  ['Gwiazdki i poziomy','Za ukończoną przygodę każdy bohater, który w niej grał, dostaje 2 gwiazdki, a za szybką przygodę 1. Mistrz Gry może dać 1 gwiazdkę za świetny pomysł, dobry uczynek albo odwagę. Z gwiazdek rosną poziomy: 3 gwiazdki to dodatkowe serduszko, 6 to druga mocna cecha, 10 to supermoc, 15 to Legenda Krainy.'],
   ['Jedna wielka historia','Wszystkie przygody dzieją się w tej samej Krainie. Bohaterowie, przyjaciele i przedmioty przechodzą do następnej przygody, a mapa rośnie z każdym odkrytym miejscem.']];
 
 const TIPS=[
@@ -3156,7 +3294,14 @@ const thumb=(id,label)=>`<button data-pview="${id}">${THUMBS.get(id)?`<img src="
 const thumbsOf=list=>list.length?`<div class="thumbs">${list.map(p=>thumb(p.id,p.cap||KINDS[p.kind]||'')).join('')}</div>`:'';
 
 /* ---------- Przygoda ---------- */
-function foeCard(f){
+function foeCard(f,quick){
+  if(quick) return `<h4>Walka</h4><div class="foe">
+    <div class="fhead"><span class="fi">${f.icon}</span><div><b>${esc(f.name)}</b><small>${f.hp} trafienia i po walce</small></div></div>
+    <p>Dziecko mówi, co robi bohater, i rzuca kostką. 3 lub więcej: trafienie! 1 lub 2: ruch potwora. Bez kostki? Niech potwór broni się dwa razy, a potem przegrywa.</p>
+    <div class="ways">${f.moves.map(m=>`<div class="way"><div class="wi" style="background:${R_COL[m.s]}">${R_ICON[m.s]}</div><p><b>${R_NAME[m.s]}.</b> ${esc(m.t)}</p></div>`).join('')}</div>
+    <div class="rrow"><button class="rbtn dark" data-rroll="3">🎲 Rzuć kostką w aplikacji</button></div>
+    <p><b>Ruch potwora:</b> ${esc(f.turn)}</p>
+    <p><b>Po ${f.hp} trafieniach:</b> ${esc(f.win)}</p></div>`;
   const moves=f.moves.map(m=>`<div class="way"><div class="wi" style="background:${R_COL[m.s]}">${R_ICON[m.s]}</div><div><p><b>${R_NAME[m.s]}.</b> ${esc(m.t)}</p>
     <p class="alt"><b>Łatwiej:</b> ${esc(m.easy)}</p><p class="alt"><b>Trudniej:</b> ${esc(m.hard)}</p></div></div>`).join('');
   return `<h4>${f.boss?'Wielka walka':'Walka'}</h4><div class="foe">
@@ -3176,17 +3321,19 @@ function animalCard(n){
 function rAdv(){
   const a=adv(), pr=prog();
   if(pr.scene<0){
-    const list=ADVENTURES.map((x,i)=>{ const p=rpg.prog[x.id];
+    const pick=(x,i)=>{ const p=rpg.prog[x.id];
       const st=rpg.done[x.id]?`✓ Ukończona ${rpg.done[x.id]}`:p&&(p.sceneMax>0||p.scene>=0)?`W trakcie: scena ${(p.sceneMax||0)+1}`:'Nowa';
-      return `<button class="advpick ${x.id===a.id?'on':''}" data-radv="${x.id}"><b>${i+1}. ${esc(x.title)}</b><small>${st}</small></button>`; }).join('');
-    return `<div class="rcard"><h3>Przygody w Krainie</h3><p>Wszystkie przygody dzieją się w tej samej Krainie, a drużyna, przyjaciele i przedmioty przechodzą dalej. Najlepiej grać po kolei, ale każda działa też osobno.</p><div class="advlist">${list}</div></div>
-    <div class="rcard"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>${a.learn?`<p><b>Ćwiczymy po drodze:</b> ${esc(a.learn)}.</p>`:''}
+      return `<button class="advpick ${x.id===a.id?'on':''}" data-radv="${x.id}"><b>${x.quick?'⚡':i+1+'.'} ${esc(x.title)}</b><small>${st}</small></button>`; };
+    const list=ADVENTURES.filter(x=>!x.quick).map(pick).join(''), quick=ADVENTURES.filter(x=>x.quick).map(pick).join('');
+    return `<div class="rcard"><h3>Przygody w Krainie</h3><p>Wszystkie przygody dzieją się w tej samej Krainie, a drużyna, przyjaciele i przedmioty przechodzą dalej. Najlepiej grać po kolei, ale każda działa też osobno.</p><div class="advlist">${list}</div>
+      <h4>⚡ Szybkie przygody</h4><p>10–15 minut, bez przygotowań i bez zadań. Wystarczy to, co macie pod ręką. W dowolnej kolejności.</p><div class="advlist">${quick}</div></div>
+    <div class="rcard" id="advsel"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>${a.learn?`<p><b>Ćwiczymy po drodze:</b> ${esc(a.learn)}.</p>`:''}
       <div class="rrow"><button class="rbtn dark" data-rgo="${pr.sceneMax||0}">${pr.sceneMax>0?'Wróć do sceny '+(pr.sceneMax+1):'Zaczynamy: scena 1'}</button>
-      ${pr.sceneMax>0?`<button class="rbtn warn" data-rrestart>${armed==='restart'?'Na pewno? Dotknij jeszcze raz':'Zagraj od początku'}</button>`:''}</div></div>
+      ${pr.sceneMax>0?`<button class="rbtn warn" data-rrestart>${armed==='restart'?'Na pewno? Dotknij jeszcze raz':'Zagraj od początku'}</button>`:''}</div></div>`+(a.quick?'':`
     <div class="rcard"><h3>Miejsca w domu</h3><p>Każdy pokój to kraina. Wpisz, gdzie u Was jest każde miejsce. Zapamiętam to na następne przygody.</p>
       <div class="places">${a.places.map(k=>`<b>${P(k).icon} ${esc(placeName(k))}</b><input type="text" data-place="${k}" placeholder="${esc(P(k).def)}" value="${esc(rpg.places[k]||'')}">`).join('')}</div></div>
     <div class="rcard prep"><h3>Przygotowanie (${pr.prep.length}/${a.prep.length})</h3>
-      ${a.prep.map((x,i)=>`<label><input type="checkbox" data-prep="${i}" ${pr.prep.includes(i)?'checked':''}> <span>${esc(x)}</span></label>`).join('')}</div>`;
+      ${a.prep.map((x,i)=>`<label><input type="checkbox" data-prep="${i}" ${pr.prep.includes(i)?'checked':''}> <span>${esc(x)}</span></label>`).join('')}</div>`);
   }
   const i=pr.scene, s=a.scenes[i], last=i===a.scenes.length-1;
   const ways=(s.ways||[]).map(w=>`<div class="way"><div class="wi" style="background:${R_COL[w.s]}">${R_ICON[w.s]}</div><p><b>${R_NAME[w.s]}, ${w.d}+.</b> ${esc(w.t)}</p><button class="rollq" data-rroll="${w.d}">Rzuć ${w.d}+</button></div>`).join('');
@@ -3194,7 +3341,7 @@ function rAdv(){
   const team=rpg.heroes.filter(h=>h.active&&h.name).map(h=>h.name).join(', ');
   return `<div class="rcard"><div class="dots">${a.scenes.map((_,k)=>`<button data-rgo="${k}" class="${k===i?'on':k<i?'done':''}">${k+1}</button>`).join('')}</div></div>
   <div class="rcard">
-    <span class="chip">${P(s.place).icon} ${esc(placeName(s.place))}: ${esc(placeReal(s.place))}</span>${team?`<span class="chip">Drużyna: ${esc(team)}</span>`:''}
+    <span class="chip">${P(s.place).icon} ${esc(placeName(s.place))}: ${esc(s.where||placeReal(s.place))}</span>${team?`<span class="chip">Drużyna: ${esc(team)}</span>`:''}
     <h3>${i+1}. ${esc(s.title)}</h3>
     <h4>Przeczytaj na głos</h4>
     <div class="readal">${esc(s.read)}</div>
@@ -3203,7 +3350,7 @@ function rAdv(){
     <div class="gmn"><ul>${s.gm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${s.ask?`<h4>Zapytaj</h4><p>„${esc(s.ask)}”</p>`:''}
     ${s.animal?animalCard(s.animal):''}
-    ${s.foe?foeCard(s.foe):''}
+    ${s.foe?foeCard(s.foe,a.quick):''}
     ${ways?`<h4>Trzy drogi</h4><div class="ways">${ways}</div>`:''}
     ${s.choices?`<h4>Wybory</h4><ol>${s.choices.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
     ${s.fail?`<h4>Gdy się nie uda</h4><p>${esc(s.fail)}</p>`:''}
@@ -3211,9 +3358,9 @@ function rAdv(){
     ${s.tip?`<h4>Wskazówka</h4><p>${esc(s.tip)}</p>`:''}
     ${s.next?`<p><b>Dalej:</b> ${esc(s.next)}</p>`:''}
     <h4>Zdjęcia</h4><div class="rrow"><button class="rbtn" data-addphoto="draw" data-place="${s.place}">🖍️ Rysunek</button><button class="rbtn" data-addphoto="build" data-place="${s.place}">🧱 Budowla</button><button class="rbtn" data-addphoto="team" data-place="${s.place}">🧸 Drużyna</button></div>
-    ${last?`<h4>Koniec przygody</h4><p>Każdy bohater, który dziś gra, dostaje 2 ⭐ i tytuł „${esc(a.reward)}”.</p>
+    ${last?`<h4>Koniec przygody</h4><p>Każdy bohater, który dziś gra, dostaje ${a.stars||2} ⭐ i tytuł „${esc(a.reward)}”.</p>
       <div class="rrow">${rpg.done[a.id]?`<span class="chip">✓ Ukończona ${esc(rpg.done[a.id])}</span>`:`<button class="rbtn dark" data-rfinish>🏆 Zakończ przygodę</button>`}</div>`:''}
-    <div class="rnav"><button class="rbtn" data-rgo="${i-1}">‹ ${i?'Poprzednia':'Przygotowanie'}</button>${last?`<button class="rbtn dark" data-rtabgo="log">Zapisz w Dzienniku</button>`:`<button class="rbtn dark" data-rgo="${i+1}">Następna ›</button>`}</div>
+    <div class="rnav"><button class="rbtn" data-rgo="${i-1}">‹ ${i?'Poprzednia':a.quick?'Wybór przygody':'Przygotowanie'}</button>${last?`<button class="rbtn dark" data-rtabgo="log">Zapisz w Dzienniku</button>`:`<button class="rbtn dark" data-rgo="${i+1}">Następna ›</button>`}</div>
   </div>`;
 }
 
@@ -3260,7 +3407,7 @@ function rTeam(){
   const tags=(arr,k)=>arr.map((x,i)=>`<span class="tag">${esc(x)}<button data-tdel="${k}" data-i="${i}" aria-label="usuń">×</button></span>`).join('')||'<p>Na razie pusto.</p>';
   return `<div class="rcard"><h3>Bohaterowie</h3><p>Każda ulubiona zabawka może być bohaterem. Zaznacz, kto gra dziś. Reszta odpoczywa w zamku i zachowuje swoje gwiazdki.</p>${hs||'<p>Dodaj pierwszego bohatera. Najlepsza cecha daje +1 do rzutu.</p>'}
       <button class="rbtn dark" data-hadd>+ Dodaj bohatera</button></div>
-    <div class="rcard"><h3>Gwiazdki i poziomy</h3><p>2 ⭐ za ukończoną przygodę, 1 ⭐ za świetny pomysł, dobry uczynek albo odwagę.</p>
+    <div class="rcard"><h3>Gwiazdki i poziomy</h3><p>2 ⭐ za ukończoną przygodę (1 ⭐ za szybką), 1 ⭐ za świetny pomysł, dobry uczynek albo odwagę.</p>
       <ul>${LV.map((x,k)=>`<li><b>Poziom ${k+1}, ${x} ⭐: ${LV_NAME[k]}.</b> ${LV_PERK[k]}</li>`).join('')}</ul></div>
     <div class="rcard"><h3>Przyjaciele</h3><p>Każdy przyjaciel, który pomaga w danej chwili, daje +1. Zostają z drużyną na kolejne przygody.</p>${tags(rpg.friends,'friends')}
       <div class="rrow"><input type="text" id="addFriend" placeholder="Nowy przyjaciel" style="flex:1"><button class="rbtn" data-tadd="friends">Dodaj</button></div></div>
@@ -3378,7 +3525,7 @@ function storyText(){
   const hs=rpg.heroes.filter(h=>h.name), out=[];
   if(hs.length) out.push('Drużyna: '+hs.map(h=>`${h.name}${h.toy?` (${h.toy})`:''}, poziom ${lvl(h)}${h.titles.length?`, ${h.titles.join(', ')}`:''}`).join('; ')+'.');
   ADVENTURES.forEach((a,i)=>{ const p=rpg.prog[a.id];
-    if(rpg.done[a.id]) out.push(`Przygoda ${i+1}, „${a.title}”. ${a.recap}`);
+    if(rpg.done[a.id]) out.push(`${a.quick?'Szybka przygoda':'Przygoda '+(i+1)}, „${a.title}”. ${a.recap}`);
     else if(p&&(p.sceneMax>0||p.scene>=0)){ const s=a.scenes[p.sceneMax||0]; out.push(`Teraz trwa przygoda „${a.title}”. Drużyna doszła do sceny „${s.title}” (${placeName(s.place)}).`); } });
   const places=rpg.trail.map(placeName).filter(Boolean);
   if(places.length) out.push(`Odkryte miejsca: ${places.join(', ')}.`);
@@ -3480,7 +3627,7 @@ $('#rpg').addEventListener('click',e=>{
   let b, keepArm=false;
   if(b=g('data-rtab')){ rpg.tab=q(b,'data-rtab'); viewId=''; mapAdd=false; pendingPlace=null; $('#rpg').scrollTop=0; }
   else if(b=g('data-rtabgo')){ rpg.tab=q(b,'data-rtabgo'); $('#rpg').scrollTop=0; }
-  else if(b=g('data-radv')){ rpg.advId=q(b,'data-radv'); }
+  else if(b=g('data-radv')){ rpg.advId=q(b,'data-radv'); saveRpg(); renderRpg(); $('#advsel').scrollIntoView({block:'nearest'}); return; }
   else if(b=g('data-rgo')){ const a=adv(), pr=prog(); pr.scene=Math.max(-1,Math.min(a.scenes.length-1,+q(b,'data-rgo'))); pr.sceneMax=Math.max(pr.sceneMax||0,pr.scene);
     if(pr.scene>=0&&markSeen(a.scenes[pr.scene].place,a.id)){ const p=P(a.scenes[pr.scene].place); flash=`🗺️ Nowe miejsce na mapie: ${p.icon} ${p.name}!`; tone(880,.18,'triangle'); }
     $('#rpg').scrollTop=0; }
@@ -3491,8 +3638,8 @@ $('#rpg').addEventListener('click',e=>{
   else if(b=g('data-prep')){ const i=+q(b,'data-prep'), pr=prog(); pr.prep=b.checked?[...new Set([...pr.prep,i])]:pr.prep.filter(x=>x!==i); saveRpg(); const h=$('#rpg .prep h3'); if(h) h.textContent=`Przygotowanie (${pr.prep.length}/${adv().prep.length})`; return; }
   else if(g('data-rfinish')){ const a=adv(), act=rpg.heroes.filter(h=>h.active), ups=[];
     rpg.done[a.id]=today();
-    act.forEach(h=>{ if(a.reward&&!h.titles.includes(a.reward)) h.titles.push(a.reward); const u=addStars(h,2); if(u) ups.push(u); });
-    flash=`🏆 Przygoda „${a.title}” ukończona!`+(act.length?` Każdy bohater dostaje 2 ⭐ i tytuł „${a.reward}”.`:'')+(ups.length?' '+ups.join(' '):'');
+    act.forEach(h=>{ if(a.reward&&!h.titles.includes(a.reward)) h.titles.push(a.reward); const u=addStars(h,a.stars||2); if(u) ups.push(u); });
+    flash=`🏆 Przygoda „${a.title}” ukończona!`+(act.length?` Każdy bohater dostaje ${a.stars||2} ⭐ i tytuł „${a.reward}”.`:'')+(ups.length?' '+ups.join(' '):'');
     fanfare(); sayPl(flash.replace(/[^\p{L}\p{N}\s.,!:„”-]/gu,'').replace(/[„”]/g,'')); $('#rpg').scrollTop=0; }
   else if(b=g('data-rtarget')){ rpg.dTarget=+q(b,'data-rtarget'); }
   else if(b=g('data-rbonus')){ rpg.dBonus=+q(b,'data-rbonus'); }
