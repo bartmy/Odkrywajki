@@ -14,8 +14,21 @@ const VB=`${W.x} ${W.y} ${W.w} ${W.h}`;
 const title=(t,sub)=>`<header><b>${t}</b><span>${sub}</span></header>`;
 const page=(inner,cls='')=>`<section class="${cls}">${inner}</section>`;
 
-const worldPages=()=>page(svg(VB,worldArt(),'map'))+
-  page(svg(VB,worldArt(),'map bw'));
+/* every page of the world has exactly the same size on paper, so pages can be joined edge to edge */
+const sheet=(body,cls,tip)=>page(svg(VB,body,'sheet '+cls)+`<p class="side">${tip}</p>`);
+const JOIN='Mapa rośnie: odetnij biały brzeg i doklej następną kartkę z dowolnej strony. Drukuj w rozmiarze 100%.';
+/* an empty page that fits on any side of any other page: only the coast, the ends of the roads and room to draw */
+const emptyLand=()=>{
+  const {side:[a,b,m],top:[l,r,t]}=M.GATE, x0=W.x,x1=W.x+W.w,y0=W.y,y1=W.y+W.h,o=80;
+  const d=`M${x0-o} ${a} H${x0} C${x0+150} ${a} ${x0+110} ${y0+210} ${x0+260} ${y0+170} C${x0+400} ${y0+130} ${l} ${y0+130} ${l} ${y0} V${y0-o} H${r} V${y0} C${r} ${y0+130} ${r+60} ${y0+90} ${r+210} ${y0+150} C${r+360} ${y0+190} ${x1-140} ${a} ${x1} ${a} H${x1+o} V${b} H${x1} C${x1-150} ${b} ${x1-110} ${y1-190} ${x1-270} ${y1-150} C${x1-400} ${y1-120} ${r} ${y1-150} ${r} ${y1} V${y1+o} H${l} V${y1} C${l} ${y1-140} ${l-90} ${y1-90} ${l-230} ${y1-140} C${l-380} ${y1-180} ${x0+150} ${b} ${x0} ${b} H${x0-o}Z`;
+  const halo=(w,f)=>`<path d="${d}" fill="${f}" stroke="${f}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const roads=[`M${x0-20} ${m} h150`,`M${x1+20} ${m} h-150`,`M${t} ${y0-20} v130`,`M${t} ${y1+20} v-130`];
+  return `<rect x="${x0}" y="${y0}" width="${W.w}" height="${W.h}" fill="#93cce8"/>`+halo(62,'#a3d5ec')+halo(34,'#b8e0f1')+halo(14,'#d6eff8')+`<path d="${d}" fill="#fffdf6" stroke="${INK}" stroke-width="4"/>`+
+    `<g fill="none" stroke="#a9794a" stroke-width="4" stroke-dasharray="9 10" stroke-linecap="round">${roads.map(q=>`<path d="${q}"/>`).join('')}</g>`+
+    [[x0+80,y0+70],[x0+210,y0+50],[x1-90,y0+80],[x1-230,y0+50],[x0+90,y1-70],[x0+230,y1-50],[x1-80,y1-90],[x1-220,y1-50]].map(([x,y])=>M.deco('wave',x,y,.8)).join('');
+};
+const worldPages=()=>sheet(worldArt(),'',JOIN)+sheet(worldArt(),'bw',JOIN)+
+  sheet(emptyLand(),'','Nowa kraina: narysuj, co tu jest. Odetnij białe brzegi i doklej kartkę do mapy z dowolnej strony. Drukuj w rozmiarze 100%.');
 
 /* poster: 2 × 2 sheets; sheets on the left and on top carry an extra strip for glue */
 const OV=8, PW=277, PH=190, S=(2*PH-OV)/W.h, FULLW=W.w*S;                 // mm per map unit so that two sheets fill the height
@@ -92,6 +105,8 @@ const CSS=`@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:
 section{width:297mm;height:209.8mm;padding:8mm 10mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;align-items:center;gap:2mm}section:last-child{break-after:auto}
 header{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:8mm;line-height:1}header b{font-size:9mm;font-weight:800;white-space:nowrap}header span{font-size:4.2mm;font-weight:600}
 .map{flex:1;min-height:0;max-width:100%;border:1mm solid ${INK};border-radius:4mm}
+.sheet{flex:none;width:268.7mm;height:190mm;display:block}
+.sheet.bw{outline:.25mm dashed #b9b2aa}
 .adv .map{width:277mm;flex:none}
 footer{width:100%;flex:1;display:flex;gap:4mm;align-items:center;font-size:4mm;font-weight:600}footer span{flex:1;border-bottom:.4mm dashed ${INK};white-space:nowrap}footer b{display:inline-grid;place-items:center;width:5.5mm;height:5.5mm;border-radius:50%;background:#d9574a;color:#fff;font-weight:800}
 .poster{padding:8mm 10mm 0;gap:1mm}.tile{position:relative;flex:none}.tile svg{display:block;width:100%;height:100%}.tile i{position:absolute;background:#ffffffb8;border:0 dashed ${INK}}.side{margin:0;font-size:3.2mm;font-weight:600}
@@ -99,7 +114,8 @@ footer{width:100%;flex:1;display:flex;gap:4mm;align-items:center;font-size:4mm;f
 .bw [fill]:not([fill="none"]):not([fill="${INK}"]):not(text){fill:#fff}.bw [stroke]:not([stroke="none"]):not(text):not([stroke="${INK}"]){stroke:#b9b2aa}.bw [stroke-width="62"],.bw [stroke-width="34"],.bw [stroke-width="14"],.bw [stroke-width="12"]:not(text),.bw [stroke-width="10"],.bw [stroke-width="7.5"],.bw [stroke-width="6"]:not([stroke="${INK}"]),.bw [stroke-width="5.5"],.bw [stroke="#c5bbae"]{stroke:#fff!important}.bw text[font-size="76"]{fill:#fff}.bw [opacity]{opacity:0}`;
 const doc=b=>`<!doctype html><html lang="pl"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=block"><style>${CSS}</style><body>${b}</body></html>`;
 
-(async()=>{
+module.exports={emptyLand,worldArt};
+if(require.main===module) (async()=>{
   const b=await chromium.launch(process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{}), pg=await b.newPage();
   for(const [f,body] of [['mapa-krainy',worldPages()],['mapa-krainy-plakat',posterPages()],['mapy-przygod',long.filter(a=>LAY[a.id]).map(adventureMap).join('')]]){
     await pg.setContent(doc(body),{waitUntil:'load'}); await pg.evaluate(()=>document.fonts.ready);
