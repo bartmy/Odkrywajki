@@ -14,36 +14,20 @@ const VB=`${W.x} ${W.y} ${W.w} ${W.h}`;
 const title=(t,sub)=>`<header><b>${t}</b><span>${sub}</span></header>`;
 const page=(inner,cls='')=>`<section class="${cls}">${inner}</section>`;
 
-/* every page of the world has exactly the same size on paper, so pages can be joined edge to edge */
-const sheet=(body,cls,tip)=>page(svg(VB,body,'sheet '+cls)+`<p class="side">${tip}</p>`);
-const JOIN='Mapa rośnie: odetnij biały brzeg i doklej następną kartkę z dowolnej strony. Drukuj w rozmiarze 100%.';
-/* an empty page that fits on any side of any other page: only the coast, the ends of the roads and room to draw */
-const emptyLand=()=>{
-  const {side:[a,b,m],top:[l,r,t]}=M.GATE, x0=W.x,x1=W.x+W.w,y0=W.y,y1=W.y+W.h,o=80;
-  const d=`M${x0-o} ${a} H${x0} C${x0+150} ${a} ${x0+110} ${y0+210} ${x0+260} ${y0+170} C${x0+400} ${y0+130} ${l} ${y0+130} ${l} ${y0} V${y0-o} H${r} V${y0} C${r} ${y0+130} ${r+60} ${y0+90} ${r+210} ${y0+150} C${r+360} ${y0+190} ${x1-140} ${a} ${x1} ${a} H${x1+o} V${b} H${x1} C${x1-150} ${b} ${x1-110} ${y1-190} ${x1-270} ${y1-150} C${x1-400} ${y1-120} ${r} ${y1-150} ${r} ${y1} V${y1+o} H${l} V${y1} C${l} ${y1-140} ${l-90} ${y1-90} ${l-230} ${y1-140} C${l-380} ${y1-180} ${x0+150} ${b} ${x0} ${b} H${x0-o}Z`;
-  const halo=(w,f)=>`<path d="${d}" fill="${f}" stroke="${f}" stroke-width="${w}" stroke-linejoin="round"/>`;
-  const roads=[`M${x0-20} ${m} h150`,`M${x1+20} ${m} h-150`,`M${t} ${y0-20} v130`,`M${t} ${y1+20} v-130`];
-  return `<rect x="${x0}" y="${y0}" width="${W.w}" height="${W.h}" fill="#93cce8"/>`+halo(62,'#a3d5ec')+halo(34,'#b8e0f1')+halo(14,'#d6eff8')+`<path d="${d}" fill="#fffdf6" stroke="${INK}" stroke-width="4"/>`+
-    `<g fill="none" stroke="#a9794a" stroke-width="4" stroke-dasharray="9 10" stroke-linecap="round">${roads.map(q=>`<path d="${q}"/>`).join('')}</g>`+
-    [[x0+80,y0+70],[x0+210,y0+50],[x1-90,y0+80],[x1-230,y0+50],[x0+90,y1-70],[x0+230,y1-50],[x1-80,y1-90],[x1-220,y1-50]].map(([x,y])=>M.deco('wave',x,y,.8)).join('');
-};
-const worldPages=()=>sheet(worldArt(),'',JOIN)+sheet(worldArt(),'bw',JOIN)+
-  sheet(emptyLand(),'','Nowa kraina: narysuj, co tu jest. Odetnij białe brzegi i doklej kartkę do mapy z dowolnej strony. Drukuj w rozmiarze 100%.');
+const worldPages=()=>page(svg(VB,worldArt(),'sheet'))+page(svg(VB,worldArt(),'sheet bw'));
 
-/* poster: 2 × 2 sheets; sheets on the left and on top carry an extra strip for glue */
-const OV=8, PW=277, PH=190, S=(2*PH-OV)/W.h, FULLW=W.w*S;                 // mm per map unit so that two sheets fill the height
-const posterPages=()=>{
-  let out=''; const half=FULLW/2, x0=[0,half-OV/2], w=half+OV/2, y0=[0,PH-OV];
-  for(let j=0;j<2;j++) for(let i=0;i<2;i++){
-    const vb=[W.x+x0[i]/S,W.y+y0[j]/S,w/S,PH/S].join(' ');
-    const right=i===0, down=j===0;
-    out+=page(`<div class="tile" style="width:${w}mm;height:${PH}mm">${svg(vb,worldArt())}
-      ${right?`<i style="right:0;top:0;bottom:0;width:${OV}mm"></i>`:''}${down?`<i style="left:0;right:0;bottom:0;height:${OV}mm"></i>`:''}</div>
-      <p class="side">Kartka ${j*2+i+1} z 4 (${['góra','dół'][j]}, ${['lewa','prawa'][i]}). Drukuj w rozmiarze 100%. ${['Jasne paski posmaruj klejem i naklej na nie sąsiednie kartki.','Odetnij biały brzeg z lewej i naklej na kartkę 1. Dolny pasek posmaruj klejem.','Odetnij biały brzeg u góry i naklej na kartkę 1. Prawy pasek posmaruj klejem.','Odetnij białe brzegi z lewej i u góry i naklej na końcu.'][j*2+i]}</p>`,'poster');
-  }
+/* ---------- the big map: one A4 page per land (see kartki.js), an empty page and the clouds ---------- */
+const {KARTKI,kartka,pagesOf,PW,PH}=require('./kartki.js');
+const sheet=(body,tip)=>page(svg(`0 0 ${PW} ${PH}`,body,'sheet')+`<p class="side">${tip}</p>`);
+const CUT='Odetnij białe brzegi i doklej z dowolnej strony. Drukuj w rozmiarze 100%.';
+const bigMapPages=()=>{
+  const missing=Object.keys(PLACES).filter(k=>!KARTKI.some(K=>K.at.some(q=>q[0]===k))); if(missing.length) throw new Error('Places without a page: '+missing);
   const cloud=`<div>${svg('-82 -76 164 138',M.cloudShape(0,0)+'<text x="0" y="26" text-anchor="middle" font-size="58" font-weight="800" fill="#c8bfae">?</text>')}</div>`;
-  for(let n=0;n<2;n++) out+=page(title('Chmury odkrywców','Wytnij i połóż na nieodkrytych miejscach plakatu. Gdy drużyna dotrze do miejsca, zdejmij chmurę.')+`<div class="clouds">${cloud.repeat(12)}</div>`);
-  return out;
+  return KARTKI.map((K,i)=>{
+    const adv=long.filter(a=>{ const n=pagesOf(a); return i?n.includes(i):n.length===1; }).map(a=>{ const more=pagesOf(a).filter(n=>n&&n!==i); return `„${a.title}”`+(more.length?` (potrzebna też kartka ${more.map(n=>n+1).join(' i ')})`:''); });
+    return sheet(kartka(K,PLACES),`<b>Kartka ${i+1}: ${K.name}.</b> ${i?'Dodatek do kartki 1.':'Od niej zaczynacie.'} Przygody: ${adv.join(', ')}. ${CUT}`);
+  }).join('')+sheet(kartka({corners:[[260,170],[1130,160],[1130,840],[260,840]]},PLACES),`<b>Nowa kraina:</b> narysuj, co tu jest. ${CUT}`)+
+  [0,1].map(()=>page(title('Chmury odkrywców','Wytnij i połóż na nieodkrytych miejscach dużej mapy. Gdy drużyna dotrze do miejsca, zdejmij chmurę.')+`<div class="clouds">${cloud.repeat(12)}</div>`)).join('');
 };
 
 /* ---------- one map per long adventure ----------
@@ -109,17 +93,18 @@ header{width:100%;display:flex;align-items:baseline;justify-content:space-betwee
 .sheet.bw{outline:.25mm dashed #b9b2aa}
 .adv .map{width:277mm;flex:none}
 footer{width:100%;flex:1;display:flex;gap:4mm;align-items:center;font-size:4mm;font-weight:600}footer span{flex:1;border-bottom:.4mm dashed ${INK};white-space:nowrap}footer b{display:inline-grid;place-items:center;width:5.5mm;height:5.5mm;border-radius:50%;background:#d9574a;color:#fff;font-weight:800}
-.poster{padding:8mm 10mm 0;gap:1mm}.tile{position:relative;flex:none}.tile svg{display:block;width:100%;height:100%}.tile i{position:absolute;background:#ffffffb8;border:0 dashed ${INK}}.side{margin:0;font-size:3.2mm;font-weight:600}
-.clouds{width:100%;flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);place-items:center}.clouds svg{width:${164*S}mm;display:block}
+.side{margin:0;font-size:3.2mm;font-weight:600}
+.clouds{width:100%;flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);place-items:center}.clouds svg{width:62mm;display:block}
 .bw [fill]:not([fill="none"]):not([fill="${INK}"]):not(text){fill:#fff}.bw [stroke]:not([stroke="none"]):not(text):not([stroke="${INK}"]){stroke:#b9b2aa}.bw [stroke-width="62"],.bw [stroke-width="34"],.bw [stroke-width="14"],.bw [stroke-width="12"]:not(text),.bw [stroke-width="10"],.bw [stroke-width="7.5"],.bw [stroke-width="6"]:not([stroke="${INK}"]),.bw [stroke-width="5.5"],.bw [stroke="#c5bbae"]{stroke:#fff!important}.bw text[font-size="76"]{fill:#fff}.bw [opacity]{opacity:0}`;
 const doc=b=>`<!doctype html><html lang="pl"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=block"><style>${CSS}</style><body>${b}</body></html>`;
 
-module.exports={emptyLand,worldArt};
-if(require.main===module) (async()=>{
+(async()=>{
   const b=await chromium.launch(process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{}), pg=await b.newPage();
-  for(const [f,body] of [['mapa-krainy',worldPages()],['mapa-krainy-plakat',posterPages()],['mapy-przygod',long.filter(a=>LAY[a.id]).map(adventureMap).join('')]]){
+  for(const [f,body] of [['mapa-krainy',worldPages()],['mapa-z-kartek',bigMapPages()],['mapy-przygod',long.filter(a=>LAY[a.id]).map(adventureMap).join('')]]){
     await pg.setContent(doc(body),{waitUntil:'load'}); await pg.evaluate(()=>document.fonts.ready);
     if(!await pg.evaluate(()=>[...document.fonts].some(x=>x.family.includes('Baloo')&&x.status==='loaded'))) throw new Error('The Baloo 2 font did not load');
+    const cut=await pg.evaluate(()=>[...document.querySelectorAll('.place')].filter(g=>{ const a=g.getBoundingClientRect(), b=g.closest('svg').getBoundingClientRect(), m=b.width*.02; return a.left<b.left+m||a.right>b.right-m||a.top<b.top+m||a.bottom>b.bottom-m; }).map(g=>g.dataset.name));
+    if(cut.length) throw new Error('Too close to a page edge: '+cut);
     const file=path.join(__dirname,f+'.pdf'); await pg.pdf({path:file,preferCSSPageSize:true,printBackground:true}); console.log(f,Math.round(fs.statSync(file).size/1024)+' KB');
   }
   await b.close();

@@ -3437,7 +3437,7 @@ function mapSvg(gm){
   </svg>`;
 }
 /* PDFs built by mapy/build.js; rebuild them after changing PLACES, mapa.js or the places of an adventure */
-const PRINT_MAPS=[['mapa-krainy','Mapa Krainy'],['mapa-krainy-plakat','Plakat z 4 kartek i chmury'],['mapy-przygod','Mapy 6 przygód']];
+const PRINT_MAPS=[['mapa-krainy','Mapa Krainy'],['mapa-z-kartek','Duża mapa z kartek'],['mapy-przygod','Mapy 6 przygód']];
 function rMap(){
   const n=Object.keys(rpg.seen).length, total=Object.keys(PLACES).length+rpg.custom.length;
   let detail='';
@@ -3461,7 +3461,7 @@ function rMap(){
     ${mapSvg(true)}
     <div class="rrow" style="margin-top:10px"><button class="rbtn ${mapAdd?'dark':''}" data-maddmode>${mapAdd?'Dotknij mapy, gdzie ma być nowe miejsce':'➕ Dodaj miejsce'}</button>
     <button class="rbtn ${rpg.mapAll?'dark':''}" data-mall>👁 ${rpg.mapAll?'Ukryj nieodkryte':'Podgląd MG: cała mapa'}</button></div></div>${detail}
-    <div class="rcard"><h3>🖨️ Mapy do druku</h3><p>Gotowe pliki PDF na zwykłe kartki A4. Mapę świata i mapy przygód można też wydrukować na A3.</p>
+    <div class="rcard"><h3>🖨️ Mapy do druku</h3><p>Gotowe pliki PDF na zwykłe kartki A4. Duża mapa rośnie jak gra z dodatkami: zacznij od kartki z Zamkiem i doklejaj następne krainy z dowolnej strony.</p>
       <div class="rrow">${PRINT_MAPS.map(([f,n])=>`<a class="rbtn rlink" href="mapy/${f}.pdf" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`;
 }
 
