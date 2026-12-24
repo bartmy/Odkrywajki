@@ -2,21 +2,22 @@
    Everything is placed in world units, and trees, mountains and colours depend only on their position. So terrain runs across the
    page edges and two neighbouring pages always match, also when a page is added later.
    A page is 1400 × 990 units; KARTKI gives its column and row. No place or name may touch a page edge (build.js stops if one does).
-   To add a page: add it to KARTKI with its places, and add ranges, forests, rivers and roads for that part of the world below. */
-const zlib=require('zlib'), M=require('../mapa.js');
-const PW=1400, PH=990, INK='#3d2a17';
+   Places come from PLACES in index.html. To add a page: add it to KARTKI, put its places there, and add ranges, forests, rivers and roads for that part of the world below. */
+const zlib=require('zlib'), M=require('../mapa.js'), {PLACES}=require('./dane.js');
+const PW=1400, PH=990, INK=M.INK;
 
-/* at = [place, x, y] on its own page. The first page is the one the game starts from. */
+/* The first page is the one the game starts from. */
 const KARTKI=[
-  {name:'Zamek',            col:1,row:1, at:[['zamek',700,490],['las',340,300],['wioska',340,730],['gora',1070,270],['jaskinia',1060,760]]},
-  {name:'Smocza Góra',      col:1,row:0, at:[['labirynt',330,330],['smocza',1020,300],['laka',420,710],['bagno',1000,720]]},
-  {name:'Wielkie Morze',    col:0,row:1, at:[['port',1180,490],['morze',760,430],['malpy',400,420],['mgly',330,730],['skarb',820,770]]},
-  {name:'Lodowe Szczyty',   col:0,row:0, at:[['lodowe',760,310],['zatoka',340,580],['grota',1080,640]]},
-  {name:'Pustynia Klepsydr',col:2,row:1, at:[['pustynia',380,340],['oaza',900,430],['wieza',560,760]]},
-  {name:'Chmurna Wyspa',    col:2,row:0, at:[['chmurna',470,370],['burza',980,330],['gniazdo',700,740]]}
+  {name:'Zamek',            col:1,row:1},
+  {name:'Smocza Góra',      col:1,row:0},
+  {name:'Wielkie Morze',    col:0,row:1},
+  {name:'Lodowe Szczyty',   col:0,row:0},
+  {name:'Pustynia Klepsydr',col:2,row:1},
+  {name:'Chmurna Wyspa',    col:2,row:0}
 ];
 const S=1.4, LABEL=36;                                              // size of the place drawings and of their names
-const PLACED=KARTKI.flatMap(K=>K.at.map(([k,x,y])=>({k,x:x+K.col*PW,y:y+K.row*PH})));
+const PLACED=Object.entries(PLACES).map(([k,p])=>({k,x:p.x,y:p.y,name:p.name}));
+KARTKI.forEach(K=>{ K.at=PLACED.filter(p=>Math.floor(p.x/PW)===K.col&&Math.floor(p.y/PH)===K.row).map(p=>p.k); });
 
 /* ---------- the land: ranges = [half width, snow, points], forests = [x, y, rx, ry], P = pine, L = leafy ---------- */
 const RANGES=[
@@ -32,25 +33,25 @@ const RANGES=[
   [80,0,[[2330,2010],[2600,1960],[2850,2030]]],
   [75,0,[[4030,1190],[4120,1330],[4130,1560],[4250,1760],[4200,2100]]],
   [70,0,[[3520,2010],[3700,1930],[3900,1990]]],
-  [60,0,[[-120,1090],[80,1060],[210,1080]]]
+  [55,1,[[-120,330],[60,300],[180,330]]]
 ];
 const FORESTS=[
   ['P',1700,1240,270,190],['P',1410,1230,190,150],['L',1420,930,210,150],['P',1960,1010,170,110],['L',2020,1850,200,150],['P',1450,1930,190,110],['L',2560,1530,130,90],
   ['L',2120,560,170,130],['P',1960,250,160,110],['L',2620,760,210,170],['L',2760,930,170,110],['L',1610,540,90,70],['P',2210,960,100,60],
-  ['P',160,760,200,130],['P',930,930,240,110],['P',620,560,120,80],['P',1240,860,150,90],['P',60,470,130,60],['P',1180,390,90,70],['L',780,1090,210,60],
+  ['P',470,880,170,90],['P',930,930,240,110],['P',620,560,120,80],['P',1240,860,150,90],['P',1180,390,90,70],['L',780,1090,210,60],
   ['P',3620,950,210,100],['P',3950,900,200,110],['L',2950,1050,130,80],['P',3260,640,110,80],['P',4180,480,130,120],['L',1330,1740,70,70]
 ];
-const COAST=[[-300,1230],[-60,1205],[140,1195],[330,1160],[520,1185],[700,1205],[880,1200],[1010,1270],[1085,1380],[1095,1500],[1150,1600],[1235,1690],[1215,1800],[1240,1890],[1330,1990],[1360,2200]];
+const COAST=[[-300,395],[-60,425],[120,420],[260,440],[400,450],[510,510],[545,610],[500,705],[390,760],[290,810],[225,890],[205,990],[240,1085],[340,1160],[520,1190],[700,1205],[880,1200],[1010,1270],[1085,1380],[1095,1500],[1150,1600],[1235,1690],[1215,1800],[1240,1890],[1330,1990],[1360,2200]];
 const RIVERS=['M1470 560 C1560 640 1480 760 1540 850 C1610 960 1470 1060 1500 1200 C1520 1390 1600 1480 1690 1590 C1760 1690 1700 1790 1560 1790 C1420 1790 1350 1730 1220 1745',
   'M2540 300 C2600 420 2500 520 2440 640 C2400 730 2300 850 2330 950 C2370 1080 2250 1160 2270 1280 C2290 1420 2330 1500 2290 1620 C2240 1740 2200 1800 2230 1900 C2250 1970 2240 2020 2250 2120',
-  'M600 210 C560 330 420 420 350 520 C300 620 230 720 270 840 C310 950 280 1050 330 1170'];
+  'M560 190 C520 260 470 300 460 350 C450 400 400 410 395 465'];
 const ROADS=['M2020 1475 C1940 1430 1880 1370 1820 1330','M2030 1540 C1960 1620 1900 1690 1825 1715','M2180 1460 C2260 1420 2330 1330 2390 1300','M2170 1555 C2250 1620 2310 1700 2380 1740',
   'M2100 1385 C2090 1240 2070 1120 1990 1000 C1930 910 1900 860 1860 800','M1800 620 C1770 560 1750 510 1740 445','M1905 725 C2050 780 2180 770 2310 735','M2400 625 C2370 540 2400 470 2410 410',
-  'M1650 345 C1540 370 1480 440 1390 500 C1300 560 1240 590 1165 620','M1040 560 C1000 480 920 440 850 370','M680 370 C600 440 520 480 430 540','M1650 1330 C1540 1400 1420 1420 1270 1470',
+  'M1650 345 C1540 370 1480 440 1390 500 C1300 560 1240 590 1165 620','M1040 560 C1000 480 920 440 850 370','M690 380 C660 440 640 500 565 570','M1650 1330 C1540 1400 1420 1420 1270 1470',
   'M2560 1310 C2700 1400 2860 1290 3090 1330','M2550 1770 C2700 1850 2950 1700 3280 1750','M3270 1360 C3390 1420 3490 1370 3610 1405','M3650 1530 C3640 1640 3530 1660 3440 1720',
-  'M2510 330 C2700 440 2860 640 3080 660 C3220 670 3300 740 3410 740','M3590 790 C3720 900 3620 1100 3690 1310','M1720 1830 C1700 1900 1770 1960 1740 2110','M3790 1430 C3950 1390 4080 1470 4320 1420','M790 200 C720 120 830 40 780 -120','M250 580 C160 530 60 590 -120 550'];
-const SKYWAYS=['M3440 640 C3420 580 3380 540 3340 500','M3360 375 C3460 320 3580 320 3690 335','M1090 1500 C1010 1520 930 1480 860 1450','M670 1430 C600 1450 560 1440 500 1430','M340 1510 C270 1560 260 1600 300 1640','M430 1730 C540 1800 640 1800 730 1780'];
-const ICE=[[340,600,190,95]], ISLES=[[400,1425,130,62],[330,1735,130,62],[820,1775,135,64]], CLOUDS=[[3270,400,330,150],[3780,360,300,140]];
+  'M2510 330 C2700 440 2860 640 3080 660 C3220 670 3300 740 3410 740','M3590 790 C3720 900 3620 1100 3690 1310','M1720 1830 C1700 1900 1770 1960 1740 2110','M3790 1430 C3950 1390 4080 1470 4320 1420','M790 200 C720 120 830 40 780 -120'];
+const SKYWAYS=['M540 590 C510 610 480 610 440 600','M240 600 C160 580 60 620 -120 590','M250 700 C130 800 90 960 130 1150','M3440 640 C3420 580 3380 540 3340 500','M3360 375 C3460 320 3580 320 3690 335','M1090 1500 C1010 1520 930 1480 860 1450','M670 1430 C600 1450 560 1440 500 1430','M340 1510 C270 1560 260 1600 300 1640','M430 1730 C540 1800 640 1800 730 1780'];
+const FLOES=[[190,520,40,15],[120,640,30,12],[215,690,34,13],[470,520,28,11],[430,700,34,12],[60,500,30,11],[150,790,26,10],[70,730,36,13]], ISLES=[[400,1425,130,62],[330,1735,130,62],[820,1775,135,64]], CLOUDS=[[3270,400,330,150],[3780,360,300,140]];
 
 /* ---------- repeatable randomness and geometry ---------- */
 const hash=(i,j,s)=>{ let h=(i*374761393+j*668265263+s*1442695041)|0; h=Math.imul(h^(h>>>13),1274126177); h^=h>>>16; h=Math.imul(h,2246822519); return ((h^(h>>>13))>>>0)/4294967296; };
@@ -73,7 +74,7 @@ const RV=RIVERS.map(sample), RD=ROADS.map(sample);
 
 /* what may stand at a point */
 const clear=(x,y,w)=>!PLACED.some(p=>((p.x-x)/(100+w))**2+((p.y-20-y)/(88+w))**2<1||Math.abs(p.x-x)<118+w*.6&&y>p.y+42&&y<p.y+w*1.6+92)&&!RD.some(L=>lineDist(L,x,y)<13+w*.8)&&!RV.some(L=>lineDist(L,x,y)<12+w*.8)
-  &&!inPoly(SEA,x,y)&&lineDist(coastLine,x,y)>14+w&&!inOval(ICE,x,y,1.12)&&!inOval(CLOUDS,x,y,1.02);
+  &&!inPoly(SEA,x,y)&&lineDist(coastLine,x,y)>14+w&&!inOval(CLOUDS,x,y,1.02);
 const cold=(x,y)=>clamp((1330+(fbm(x/260,y/260,21)-.5)*420-x)/260)*clamp((960+(fbm(x/260,y/260,22)-.5)*260-y)/240);
 const sand=(x,y)=>clamp((x-2880-(fbm(x/260,y/260,23)-.5)*420)/260)*clamp((y-1120-(fbm(x/260,y/260,24)-.5)*260)/200);
 
@@ -84,21 +85,21 @@ function png(w,h,rgb){ const crc=b=>{ let c=~0; for(const x of b){ c^=x; for(let
   const hd=Buffer.alloc(13); hd.writeUInt32BE(w,0); hd.writeUInt32BE(h,4); hd[8]=8; hd[9]=2;
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',hd),ch('IDAT',zlib.deflateSync(raw)),ch('IEND',Buffer.alloc(0))]); }
 const BW={x:0,y:0,w:(Math.max(...KARTKI.map(K=>K.col))+1)*PW,h:(Math.max(...KARTKI.map(K=>K.row))+1)*PH};
+/* a soft coloured picture: fn(x,y) gives the colour in each point */
+function wash(w0,h0,q,fn){ const w=Math.ceil(w0/q),h=Math.ceil(h0/q),buf=Buffer.alloc(w*h*3); for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const c=fn((i+.5)*q,(j+.5)*q); for(let n=0;n<3;n++) buf[(j*w+i)*3+n]=Math.round(c[n]); } return 'data:image/png;base64,'+png(w,h,buf).toString('base64'); }
 let back='';
 function background(){
   if(back) return back;
-  const q=7, w=BW.w/q, h=Math.ceil(BW.h/q), buf=Buffer.alloc(w*h*3), hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+  const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
   const C={paper:hex('#ecdcb4'),grass:hex('#cfcf95'),wood:hex('#b3bd82'),rock:hex('#cdb892'),snow:hex('#edf0ee'),sand:hex('#efcf8d'),stain:hex('#c9a66b')};
-  for(let j=0;j<h;j++) for(let i=0;i<w;i++){
-    const x=BW.x+(i+.5)*q,y=BW.y+(j+.5)*q; let c=C.paper.slice(); const to=(k,t)=>{ for(let n=0;n<3;n++) c[n]=mix(c[n],C[k][n],t); };
+  return back=wash(BW.w,BW.h,7,(x,y)=>{
+    let c=C.paper.slice(); const to=(k,t)=>{ for(let n=0;n<3;n++) c[n]=mix(c[n],C[k][n],t); };
     to('grass',.35+.6*fbm(x/300,y/300,31));
     for(const f of FORESTS){ const d=Math.hypot((x-f[1])/f[3],(y-f[2])/f[4]); if(d<1.35) to('wood',.55*ease(clamp((1.35-d)/.6))); }
     to('sand',.95*ease(sand(x,y))); to('snow',.95*ease(cold(x,y)));
     for(const R of RANGES){ const d=lineDist(R[2],x,y)/R[0]; if(d<1.7) to(R[1]&&cold(x,y)>.4?'snow':'rock',.6*ease(clamp((1.7-d)/1.1))); }
     to('stain',.32*ease(clamp((fbm(x/190,y/190,41)-.55)*4)));
-    for(let n=0;n<3;n++) buf[(j*w+i)*3+n]=Math.round(c[n]);
-  }
-  back='data:image/png;base64,'+png(w,h,buf).toString('base64'); return back;
+    return c; });
 }
 
 /* ---------- hand-drawn terrain ---------- */
@@ -141,11 +142,10 @@ function terrainList(){
     if(d>.4) k=u<.42?'dune':u<.6?'cactus':u<.7?'rock':u<.74?'bones':''; else if(c>.4) k=u<.3?'spine':u<.45?'rock':u<.6?'hill':''; else if(bog) k=u<.75?'reed':'grass';
     else k=u<.26?'hill':u<.46?'grass':u<.64?'tree':u<.71?'rock':'';
     if(!k) return; const v=Math.floor(u*97)%3; T.push([x,y,g(x,y,1.05+hash(i,j,124)*.25,k==='spine'?pine(v,1):k==='tree'?leaf(v):c>.4&&k==='hill'?SMALL.hill.replace('#c9c58c','#f4f5f1'):SMALL[k])]); });
-  cells(120,80,131,(x,y,i,j)=>{ if(!inPoly(SEA,x,y)||lineDist(coastLine,x,y)<70||inOval(ISLES,x,y,1.6)||hash(i,j,133)>.6||PLACED.some(p=>Math.abs(p.x-x)<130&&Math.abs(p.y-y)<115)) return; T.push([x,y,g(x,y,1,SMALL.wave)]); });
+  cells(120,80,131,(x,y,i,j)=>{ if(!inPoly(SEA,x,y)||lineDist(coastLine,x,y)<70||inOval(ISLES,x,y,1.6)||inOval(FLOES,x,y,2.2)||hash(i,j,133)>.6||PLACED.some(p=>Math.abs(p.x-x)<130&&Math.abs(p.y-y)<115)) return; T.push([x,y,g(x,y,1,SMALL.wave)]); });
   return terrain=T.sort((a,b)=>a[1]-b[1]);
 }
-/* muted colours, so the drawings of the places sit on parchment */
-const old=s=>s.replace(/#[0-9a-f]{6}/gi,c=>{ if(c===M.INK) return INK; const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), l=v[0]*.3+v[1]*.59+v[2]*.11, t=[1.06,.97,.76]; return '#'+v.map((q,i)=>Math.min(255,Math.round(mix(q,l*t[i]+6,.38))).toString(16).padStart(2,'0')).join(''); });
+const old=M.mute;
 const puff=(o,s)=>{ const [x,y,rx,ry]=o, n=11, P=Array.from({length:n},(_,i)=>{ const a=i/n*Math.PI*2+.2, w=.9+hash(i,s,71)*.2; return [x+Math.cos(a)*rx*w,y+Math.sin(a)*ry*w]; }); let d=`M${P[0].map(v=>v.toFixed(1)).join(' ')}`;
   for(let i=1;i<=n;i++){ const a=P[i-1],b=P[i%n],q=Math.hypot(b[0]-a[0],b[1]-a[1])*.56; d+=` A${q.toFixed(1)} ${q.toFixed(1)} 0 0 1 ${b.map(v=>v.toFixed(1)).join(' ')}`; } return `<path d="${d}Z" fill="#fbf8ee" stroke-width="3"/>`; };
 let shared='';
@@ -154,24 +154,24 @@ function water(){
   /* lines along the shore, drawn only on the water side */
   const shore=`<clipPath id="sea"><path d="${poly}"/></clipPath><g clip-path="url(#sea)"><path d="${poly}" fill="#a5c3c0"/><path d="${sea}" fill="none" stroke="#8fb3b3" stroke-width="150" opacity=".25"/><path d="${sea}" fill="none" stroke="#c3d6cc" stroke-width="64"/><path d="${sea}" ${st} stroke-width="38"/><path d="${sea}" fill="none" stroke="#c3d6cc" stroke-width="35"/><path d="${sea}" ${st} stroke-width="20"/><path d="${sea}" fill="none" stroke="#d2e0d4" stroke-width="17"/></g><path d="${sea}" fill="none" stroke-width="4"/>`;
   const isles=ISLES.map((o,i)=>`<path d="${ring(oval(o,80+i,1.22))}" fill="#c3d6cc" ${'stroke="#5f8390" stroke-width="1.5"'}/><path d="${ring(oval(o,80+i))}" fill="${i===1?'#cfc6ad':'#ead29a'}" stroke-width="3.5"/>`).join('');
-  const ice=ICE.map((o,i)=>`<path d="${ring(oval(o,90+i))}" fill="#c5dbe0" stroke-width="3"/><path d="${ring(oval(o,90+i,.86))}" fill="none" stroke="#8fb0ba" stroke-width="1.6"/>`).join('');
+  const ice=FLOES.map((o,i)=>`<g stroke-width="2.2"><path d="${ring(oval([o[0],o[1]+7,o[2],o[3]],90+i))}" fill="#a9c4cc"/><path d="${ring(oval(o,90+i))}" fill="#f3f6f4"/></g>`).join('');
   const rv=RIVERS.map(d=>`<path d="${d}" fill="none" stroke-width="15"/>`).join('')+RIVERS.map(d=>`<path d="${d}" fill="none" stroke="#a5c3c0" stroke-width="10"/><path d="${d}" fill="none" stroke="#5f8390" stroke-width="1.2" stroke-dasharray="26 34"/>`).join('');
   return shared=rv+shore+isles+ice;
 }
 const label=(t,x,y,s=LABEL)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${INK}" stroke="#f3e6c4" stroke-width="8" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
 function compass(x,y){ const pt=(a,l,w)=>`<g transform="rotate(${a})"><path d="M0 ${-l} L${w} ${-w} L0 0Z" fill="${INK}"/><path d="M0 ${-l} L${-w} ${-w} L0 0Z" fill="#f3e6c4"/></g>`;
   return `<g transform="translate(${x} ${y})"><circle r="58" fill="none" stroke-width="2"/><circle r="52" fill="none" stroke-width="1"/>${[45,135,225,315].map(a=>pt(a,62,9)).join('')}${[0,90,180,270].map(a=>pt(a,92,13)).join('')}<text y="-100" text-anchor="middle" font-size="34" font-weight="700" fill="${INK}" stroke="none">N</text></g>`; }
-/* the world as seen in the frame x, y, w, h; k enlarges the places and names for the small overview */
-function view(x,y,w,h,PLACES,k=1){
+/* the world as seen in the frame x, y, w, h; k enlarges the places and names for a small overview, 0 leaves them out */
+function view(x,y,w,h,k=1){
   const near=(a,b,m)=>a>x-m&&a<x+w+m&&b>y-20&&b<y+h+m+30;
   return `<image href="${background()}" x="${BW.x}" y="${BW.y}" width="${BW.w}" height="${Math.ceil(BW.h/7)*7}" preserveAspectRatio="none"/><g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">${water()}
     <g fill="none">${ROADS.map(d=>`<path d="${d}" stroke="#f3e6c4" stroke-width="11" opacity=".75"/><path d="${d}" stroke="#8c3b22" stroke-width="4.5" stroke-dasharray="15 12"/>`).join('')}</g>
     ${terrainList().filter(t=>near(t[0],t[1],80)).map(t=>t[2]).join('')}${CLOUDS.map((o,i)=>puff(o,i)).join('')}${[[3560,560,90,34],[4060,340,80,30],[2990,250,85,32],[3560,190,90,34]].map((o,i)=>puff(o,i+5)).join('')}
     <g fill="none" stroke="#8c3b22" stroke-width="5" stroke-dasharray="1 15">${SKYWAYS.map(d=>`<path d="${d}"/>`).join('')}</g>
     ${near(620,1130,200)||near(600,1600,300)?g(610,1625,1.15,old(M.DECO.serpent()))+g(1010,1880,1.1,old(M.DECO.whale()))+g(130,1560,1.1,old(M.DECO.boat())):''}${compass(130,1330)}</g>
-    ${PLACED.map(p=>`<g class="place" data-name="${PLACES[p.k].name}" data-x="${p.x}" data-y="${p.y}">${old(M.art(p.k,p.x,p.y,S*k))}${label(PLACES[p.k].name,p.x,p.y+(S*36+36)*k,LABEL*k)}</g>`).filter((_,i)=>{ const p=PLACED[i]; return p.x>x-250&&p.x<x+w+250&&p.y>y-200&&p.y<y+h+200; }).join('')}`;
+    ${!k?'':PLACED.map(p=>`<g class="place" data-name="${p.name}" data-x="${p.x}" data-y="${p.y}">${old(M.art(p.k,p.x,p.y,S*k))}${label(p.name,p.x,p.y+(S*36+36)*k,LABEL*k)}</g>`).filter((_,i)=>{ const p=PLACED[i]; return p.x>x-250&&p.x<x+w+250&&p.y>y-200&&p.y<y+h+200; }).join('')}`;
 }
 /* one page; ids must differ between pages of one document */
-const kartka=(K,PLACES)=>({box:[K.col*PW,K.row*PH,PW,PH],body:view(K.col*PW,K.row*PH,PW,PH,PLACES).replace(/id="sea"|#sea\)/g,m=>m.replace('sea',`sea${K.col}${K.row}`))});
-const pagesOf=a=>[...new Set(a.places.map(p=>KARTKI.findIndex(K=>K.at.some(q=>q[0]===p))))].sort((x,y)=>x-y);
-module.exports={KARTKI,kartka,view,pagesOf,PW,PH,BW};
+const kartka=K=>({box:[K.col*PW,K.row*PH,PW,PH],body:view(K.col*PW,K.row*PH,PW,PH).replace(/id="sea"|#sea\)/g,m=>m.replace('sea',`sea${K.col}${K.row}`))});
+const pagesOf=a=>[...new Set(a.places.map(p=>KARTKI.findIndex(K=>K.at.includes(p))))].sort((x,y)=>x-y);
+module.exports={KARTKI,kartka,view,pagesOf,PW,PH,BW,wash,terrainKit:{mountain,pine,leaf,SMALL,g,fbm,hash,sample,inPoly,lineDist,old,label,puff}};
