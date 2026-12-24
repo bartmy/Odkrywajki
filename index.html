@@ -252,7 +252,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .foe .way{background:#fff}
 .foe.animal{background:#eaf6ec;border-left-color:#3f9a57}
 .fhead{display:flex;gap:12px;align-items:center}
-.fhead .fi{font-size:46px;line-height:1.1}
+.fhead .fi{flex:none;font-size:46px;line-height:1.1}
 .fhead b{font-size:21px}
 .fhead small{display:block;font-size:16px;color:#55607a}
 .tower{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
@@ -271,6 +271,30 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .places{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
 .places b{font-size:17px}
 .die{width:min(220px,50vw);height:min(220px,50vw);margin:8px auto;display:block}
+.dset{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.dset button{background:#f6f7fa;border-radius:14px;padding:6px 2px;font-weight:800;font-size:17px;min-height:78px}
+.dset button.on{background:#fff3c4;box-shadow:inset 0 0 0 3px #ffc83d}
+.dset svg{width:min(48px,11vw);height:min(48px,11vw);display:block;margin:0 auto 2px}
+.dmini{width:30px;height:30px;vertical-align:middle;flex:none}
+.trow{display:flex;gap:8px;flex-wrap:wrap}
+.trow>*{flex:1 1 92px;min-height:52px;padding:4px 8px;border-radius:14px;background:#eef1f6;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:4px}
+.trow>.on{background:#fff3c4;box-shadow:inset 0 0 0 3px #ffc83d}
+.trow>.grow{background:#dff3e3;box-shadow:inset 0 0 0 3px #3f9a57}
+.cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.cls button{background:#f6f7fa;border-radius:14px;padding:8px 10px;font-weight:800;font-size:17px;text-align:left;min-height:52px}
+.cls button.on{background:#fff3c4;box-shadow:inset 0 0 0 3px #ffc83d}
+.abil{background:#eef4ff;border-radius:12px;padding:8px 12px}
+.fight{background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0;display:grid;gap:10px}
+.fight .tower i{width:34px;height:24px;border-radius:6px}
+.fight .tower i.gone{background:#f1ddd6}
+.fmsg{background:#fff7dc;border-radius:12px;padding:10px 12px;font-size:20px;font-weight:800;min-height:48px}
+.fhero{border-top:2px dashed #e2e7ef;padding-top:10px;display:grid;gap:8px}
+.gold{font-size:26px;font-weight:800}
+.rshop{display:grid;gap:8px}
+.rshop>div{display:flex;gap:10px;align-items:center;background:#f6f7fa;border-radius:14px;padding:8px 12px}
+.rshop p{margin:0;flex:1}
+.rshop .rbtn{flex:none;white-space:nowrap}
+.rtab li.on{background:#fff3c4;border-radius:8px;font-weight:800}
 .die.roll{animation:dieroll .55s ease-out}
 @keyframes dieroll{0%{transform:rotate(-25deg) scale(.85)}60%{transform:rotate(8deg) scale(1.04)}100%{transform:none}}
 .dres{text-align:center;font-size:26px;font-weight:800;min-height:72px}
@@ -2424,6 +2448,7 @@ applyText();
    which are also the points on the world map.
    A scene can have ways (three rolls), choices, a foe (a fight where every move is a small learning task) or an animal (tamed by answering questions).
    quick:true = a 10-15 minute adventure with no preparation and no learning tasks; its scenes say where to play (where) and its fights are three hits of 3+. Add an adventure = add one object (and its new places to PLACES).
+   Dice: every trait is a die (k4..k12, see CLASSES and dieOf), friends and items add +1, k20 is the die of fate. A fight in progress lives in rpg.fight.
    Photos (drawings, built scenes, heroes) live in IndexedDB; everything else in localStorage (mo_rpg). */
 const R_ICON={sila:'💪',spryt:'💡',serce:'❤️'};
 const R_NAME={sila:'Siła',spryt:'Spryt',serce:'Serce'};
@@ -2469,7 +2494,7 @@ const ADVENTURES=[{
     'Błyszczący klocek lub koralik jako Kamień Światła',
     'Zabawka, która zagra trolla, i zabawka, która zagra sowę',
     'Zwierzątko jako borsuk, strażnik lasu',
-    'Kostka do gry (albo kostka w zakładce Kość)',
+    'Zestaw kości: k4, k6, k8, k10, k12 i k20 (albo kości w zakładce Kości)',
     'Kartka i kredki: niech dziecko narysuje swojego bohatera (zdjęcie rysunku dodacie w Drużynie)',
     'Schowaj Kamień Światła w Jaskini Trolla',
     'Schowaj klucz (jeden wyróżniający się klocek) na środku labiryntu'],
@@ -2477,7 +2502,7 @@ const ADVENTURES=[{
     {place:'zamek', title:'Sowa przynosi złą wiadomość',
      read:'Dawno, dawno temu na wzgórzu stał piękny zamek. Na jego najwyższej wieży świecił Kamień Światła. Dzięki niemu żaden nocny potwór nie mógł podejść do zamku. Ale dziś rano… kamienia nie ma! Nagle do zamku wpada zdyszana sowa: „Kamień Światła zniknął! Widziałam ślady, które prowadzą do Krętego Lasu. Musimy go odzyskać, zanim zapadnie noc!”',
      gm:['Najpierw zbudujcie razem zamek z klocków. To dom drużyny i miejsce finału.',
-         'Wybierzcie drużynę: 1–3 figurki. Każdy bohater dostaje imię, najlepszą cechę (Siła, Spryt albo Serce) i 3 serduszka. Zapiszcie to w zakładce Drużyna albo narysujcie na kartce.',
+         'Wybierzcie drużynę: 1–3 figurki. Każdy bohater dostaje imię, klasę (np. Rycerz albo Czarodziej) i 3 serduszka. Zapiszcie to w zakładce Drużyna albo narysujcie na kartce.',
          'Zapytaj: „Co zabieracie na wyprawę?” Każdy bohater bierze jeden przedmiot, np. latarkę, linę albo kanapkę. Przedmiot daje +1, gdy pasuje do sytuacji.'],
      ask:'Co robisz? Dokąd idziecie najpierw?',
      next:'Drużyna rusza do Krętego Lasu.'},
@@ -2552,7 +2577,7 @@ const ADVENTURES=[{
     'Poduszki i koc na Smoczą Górę',
     'Zabawka, która zagra mamę smoczycę (największy smok, dinozaur albo pluszak)',
     'Mała zabawka jako ptaszek Ćwirek',
-    'Kostka do gry',
+    'Zestaw kości do gry',
     'Schowaj jajo na Bagnie Żab, np. w wannie albo za koszem na pranie'],
   scenes:[
     {place:'zamek', title:'Ślady po burzy',
@@ -2636,7 +2661,7 @@ const ADVENTURES=[{
     'Skrzynia skarbu: pudełko z monetami albo naklejkami (po jednej dla każdego) i złożoną kartką „Stara Mapa Krainy”',
     'Jedna prawdziwa skarpetka schowana w kuchni',
     'Schowaj kawałki mapy: jeden u małp, jeden we mgle, jeden zostaje u kapitana',
-    'Kostka do gry'],
+    'Zestaw kości do gry'],
   scenes:[
     {place:'zamek', title:'List w butelce',
      read:'Rano strażnik zamku wyławia z fosy butelkę. W środku jest list pisany krzywymi literami: „Pomocy! Szukam skarbu, ale moja mapa się podarła. Kto mi pomoże, dostanie część skarbu. Czekam w Porcie. Kapitan Skarpeta.”',
@@ -2722,7 +2747,7 @@ const ADVENTURES=[{
     'Dzień wcześniej: zamroź klocek w kubeczku wody. To Ciepły Kryształ uwięziony w lodzie. Zapas: owiń klocek w kilka warstw papieru',
     'Sznurek i biały klocek jako sopel w zębie Olbrzyma',
     'Papierowe kształty: koło, kwadrat, trójkąt i prostokąt',
-    'Kostka do gry'],
+    'Zestaw kości do gry'],
   scenes:[
     {place:'zamek', title:'Śnieg w środku zamku',
      read:'Drużyna budzi się i… brr! W zamku leży śnieg. Na stole śnieg, na schodach śnieg, nawet w butach śnieg! Nagle z daleka słychać: „UAAAAAA!” Mury drżą, a z nieba sypie się jeszcze więcej śniegu. Do bramy przybiega zmarznięty renifer: „To Lodowy Olbrzym z północy! Ryczy i ryczy, a od tego ryku robi się coraz zimniej!”',
@@ -2781,7 +2806,7 @@ const ADVENTURES=[{
          'Każdy przyjaciel może raz pomóc: zdejmuje z wieży 1 dodatkowy klocek. Niech dziecko powie, jak pomaga.',
          'W połowie walki Olbrzym łapie się za policzek i jęczy: „Auuu…”. Nie tłumacz tego. Zobacz, czy dziecko zapyta, co mu jest. Jeśli zapyta, od razu przejdźcie do następnej sceny.'],
      foe:{name:'Lodowy Olbrzym', icon:'🥶', hp:8, boss:true,
-       moves:[{s:'sila',t:'Rzuć kostką i zrób tyle przysiadów, ile wypadło. Od tupania pęka lód!',easy:'Podskoki zamiast przysiadów.',hard:'Rzuć dwa razy i dodaj oczka.'},
+       moves:[{s:'sila',t:'Rzuć k6 i zrób tyle przysiadów, ile wypadło. Od tupania pęka lód!',easy:'Podskoki zamiast przysiadów.',hard:'Rzuć dwa razy i dodaj oczka.'},
               {s:'spryt',t:'MG chowa pod kubkiem kilka z 5 klocków, a resztę zostawia na wierzchu. Ile jest pod kubkiem?',easy:'Z 3 klocków.',hard:'Z 8 klocków.'},
               {s:'serce',t:'Zrób Olbrzymowi szalik: ułóż z klocków wzór w dwóch kolorach, 6 klocków na zmianę.',easy:'MG zaczyna, dziecko dokłada 2 ostatnie.',hard:'Wzór w trzech kolorach.'}],
        turn:'Olbrzym tupie i wszystko się trzęsie. Dziecko stoi na jednej nodze, aż policzycie do 5. Gdy się przewróci, traci serduszko.',
@@ -2823,7 +2848,7 @@ const ADVENTURES=[{
     'Tunel z koca, długa poducha albo śpiwór jako robak Czkawek',
     'Coś złotego jako Złota Klepsydra, schowane w środku robaka',
     'Minutnik albo zegarek w telefonie',
-    'Kostka do gry'],
+    'Zestaw kości do gry'],
   scenes:[
     {place:'zamek', title:'Dzień na opak',
      read:'Kukuryku! Kogut pieje, ale za oknem świeci księżyc. Kucharz podaje na śniadanie kolację, a strażnik idzie spać w butach na głowie. Zegar na wieży robi: „Tik… tak… HIK!” i wskazówki skaczą do tyłu. Kto popsuł czas?',
@@ -2927,7 +2952,7 @@ const ADVENTURES=[{
     'Skarpetka na rękę: to Literożerca, który naprawdę połyka kartki z literami',
     'Schowaj litery imienia dziecka w Zamku Burzy',
     'Kartka, kredki i koperta na list',
-    'Kostka do gry'],
+    'Zestaw kości do gry'],
   scenes:[
     {place:'zamek', title:'Kto zjadł litery?',
      read:'Rano na bramie zamku wisi dziwny napis: „AMEK”. Ktoś zjadł pierwszą literę! Do drużyny podbiega troll i płacze: „Od rana wszyscy mówią na mnie Roll!” Na ziemi leżą okruszki liter, a z góry, z chmur, dobiega głośne: „Mniam, mniam, BEEEK!”',
@@ -3016,6 +3041,97 @@ const ADVENTURES=[{
          'Zaczarowane pióro: raz na przygodę to, co dziecko narysuje, pojawia się naprawdę, np. most, lina albo kanapka.',
          'Powieście imię dziecka z odzyskanych liter na drzwiach pokoju i zróbcie zdjęcie.',
          'Niech dziecko wymyśli i narysuje własnego potwora. Ile ma siły? Jakie ma zadania? W następnej walce Ty będziesz bohaterem, a dziecko poprowadzi potwora!']}
+  ]},{
+  id:'turniej',
+  title:'Turniej Sześciu Kości',
+  reward:'Pan Sześciu Kości',
+  intro:'Najlepsza przygoda na początek gry ze wszystkimi kośćmi: każda scena poznaje jedną. Zaczarowane kości uciekły ze skrzyni i trzeba je znaleźć, zanim schrupie je Kościogryz. Ok. 45–60 minut. Można przerwać po scenie 4.',
+  learn:'liczby do 20, porównywanie liczb, kształty brył, liczenie monet',
+  recap:'Do zamku przyjechał mistrz Kostkowiusz z sześcioma zaczarowanymi kośćmi, ale kości uciekły. Drużyna odnalazła je po kolei w całej Krainie. Okazało się, że gonił je Kościogryz, który pomylił kości do gry z kośćmi do gryzienia. Dostał prawdziwą kość i teraz pilnuje skrzyni.',
+  places:['zamek','laka','labirynt','port','las'],
+  prep:[
+    'Zestaw kości: k4, k6, k8, k10, k12 i k20. Nie macie? Narysujcie sześć kształtów na kartkach, a rzucajcie w zakładce Kości',
+    'Ładne pudełko jako skrzynia mistrza Kostkowiusza',
+    'Schowaj k4 na Słonecznej Łące, k8 w labiryncie, k10 w Porcie i k12 w Krętym Lesie. k6 zostaje w skrzyni, a k20 trzyma Kościogryz',
+    '10 klocków na wieżę siły potwora',
+    '10 „monet”: guziki, żetony albo klocki',
+    'Pluszak albo największa zabawka jako Kościogryz',
+    'Coś, co zagra prawdziwą kość: patyk, klocek albo rulonik papieru',
+    'Karta bohatera do druku (zakładka Drużyna) i kredki'],
+  scenes:[
+    {place:'zamek', title:'Skrzynia mistrza Kostkowiusza (k6)',
+     read:'Tra-ta-ta! Do zamku wjeżdża kolorowy wóz. Wysiada z niego staruszek w kapeluszu pełnym kropek. „Jestem mistrz Kostkowiusz! Wiozę sześć zaczarowanych kości na Wielki Turniej!” Otwiera skrzynię i… ojej! W środku została tylko jedna. „Uciekły! Pomożecie mi je znaleźć?”',
+     gm:['Daj dziecku k6. Zapytaj: „Ile ma ścianek? Jaki to kształt?” To sześcian.',
+         'Teraz wybierzcie klasę bohatera w zakładce Drużyna. Można wybrać samemu albo rzucić k6: 1 Rycerz, 2 Siłacz, 3 Czarodziej, 4 Tropiciel, 5 Uzdrowiciel, 6 Opiekun zwierząt.',
+         'Wydrukowaną kartę bohatera dziecko koloruje samo. Pokaż na niej trzy kości jego cech.'],
+     ask:'Kim jest Twój bohater i co potrafi najlepiej?',
+     next:'Ślady małych trójkątów prowadzą na Słoneczną Łąkę.'},
+    {place:'laka', title:'Mała piramidka (k4)',
+     read:'Na łące coś cichutko popiskuje. W trawie leży zielona piramidka, najmniejsza ze wszystkich kości. Boi się, bo skaleczyła się w czubek. „Jestem k4. Jestem taka mała. Do niczego się nie nadaję…”',
+     gm:['Dziecko szuka k4 ukrytej w pokoju. Podpowiadaj „ciepło, zimno”.',
+         'k4 jest mała, ale leczy! Po pocieszeniu rzućcie nią: tyle serduszek dostaje ktoś zmęczony, np. pluszak.',
+         'Tutaj pierwszy raz dziecko rzuca kością swojej cechy. Najwyższa liczba na kości to WOW i zawsze się udaje.'],
+     ways:[{s:'serce',d:3,t:'Pocieszyć piramidkę i powiedzieć jej, do czego przydają się małe rzeczy.'},
+           {s:'spryt',d:3,t:'Zrobić jej opatrunek z listka albo chusteczki.'},
+           {s:'sila', d:3,t:'Wziąć ją na barana i pokazać świat z wysoka.'}],
+     fail:'Piramidka turla się pod mebel i chichocze. Chyba już jej lepiej! Wyciągnijcie ją i spróbujcie jeszcze raz.',
+     gain:{items:['Zaczarowana k4','Mikstura serduszek']},
+     next:'k4 szepcze: „Mój brat diament zgubił się w labiryncie.”'},
+    {place:'labirynt', title:'Dumny diament (k8)',
+     read:'W samym środku Kamiennego Labiryntu coś błyszczy na fioletowo. To k8, diament o ośmiu ściankach! „Ha! Jestem najsilniejszy! Pójdę z wami, jeśli przejdziecie moją próbę!”',
+     gm:['Zbudujcie mały labirynt z klocków albo ułóżcie go z książek. k8 leży w środku.',
+         'k8 to najlepsza kość Twojego bohatera. Zapytaj: „Do której cechy pasuje ta kość?” Dziecko sprawdza na swojej karcie.',
+         'Porównajcie: rzućcie razem k4 i k8. Która częściej wygrywa?'],
+     ways:[{s:'sila', d:4,t:'Przesunąć kamienny blok, który zamyka drogę.'},
+           {s:'spryt',d:4,t:'Zapamiętać drogę: lewo, prawo, prosto, lewo. I powtórzyć bez pomyłki.'},
+           {s:'serce',d:4,t:'Powiedzieć diamentowi coś miłego, ale prawdziwego.'}],
+     fail:'Ściany labiryntu robią „bzyt!” i zamieniają się miejscami. Od początku, ale inną drogą.',
+     gain:{items:['Zaczarowana k8']},
+     next:'Z Portu słychać brzęk monet.'},
+    {place:'port', title:'Kość w sklepie (k10)',
+     read:'Na targu w Porcie stoi kram Pod Smoczym Ogonem. Na wystawie, między miksturami a kapeluszami, leży pomarańczowa k10. „Piękny latawczyk, prawda?” mówi sprzedawca. „Kosztuje 5 monet! A kto nią rzuci, ten znajdzie skarb.”',
+     gm:['Daj dziecku 8 monet od mistrza Kostkowiusza i dopisz je w zakładce Sklep. Dziecko samo odlicza 5. Zapytaj: „Ile zostało?”',
+         'Zmieńcie się rolami: niech dziecko chwilę pobędzie sprzedawcą.',
+         'Potem rzućcie k10 w tabeli skarbów (zakładka Pomysły). 0 na kości oznacza 10.'],
+     choices:['Zapłacić 5 monet i zachować 3 na zakupy.',
+              'Potargować się: Serce 4+ i cena spada do 4 monet.',
+              'Zaproponować wymianę: dziecko wymyśla, co da sprzedawcy.'],
+     gain:{items:['Zaczarowana k10']},
+     tip:'Dobry moment na przerwę. Mistrz Kostkowiusz zaprasza wszystkich na nocleg w swoim wozie. Zapiszcie sesję w Dzienniku.',
+     next:'Sprzedawca widział, jak czerwona kość toczyła się do lasu.'},
+    {place:'las', title:'Kto idzie przez las? (k12)',
+     read:'W Krętym Lesie jest cicho. Czerwona k12 toczy się po ścieżce: tur, tur, tur. Kto nią rzuci, ten kogoś spotka. A z daleka słychać dziwny dźwięk: „Chrup… chrup… chrup…”',
+     gm:['Dziecko goni k12: turlaj ją po podłodze, a ono łapie.',
+         'Rzućcie k12 w tabeli spotkań (zakładka Pomysły) i zagrajcie krótko to, co wypadnie. Można rzucić dwa razy.',
+         'Pokaż k12: każda ścianka to pięciokąt. Policzcie jego boki.',
+         'Na ziemi leży coś z wielkimi śladami zębów. Ktoś tu gryzie kości!'],
+     ask:'Kto tak chrupie?',
+     gain:{items:['Zaczarowana k12']},
+     next:'Chrupanie dochodzi z zamku!'},
+    {place:'zamek', title:'Kościogryz (k20)',
+     read:'Przed bramą siedzi ogromny, kudłaty Kościogryz. W zębach trzyma ostatnią kość, złotą k20! „Mniam, mniam! Kości! Kocham kości! Oddajcie wszystkie, zaraz je schrupię!”',
+     gm:['Zanim zaczniecie, Kościogryz upuszcza k20. Rzucacie nią oboje: kto ma więcej, ten zaczyna walkę.',
+         'To pierwsza duża walka, więc graj powoli: zadanie, kość, klocki, potem ruch potwora. Po naciśnięciu „Zacznij walkę” aplikacja liczy klocki i serduszka za Ciebie.',
+         'Pokaż dziecku umiejętność jego klasy. Działa raz w walce.',
+         'Jeśli dziecko zauważy, że Kościogryz pomylił kości do gry z kośćmi do gryzienia, od razu przejdźcie do następnej sceny. To najlepsza wygrana!'],
+     foe:{name:'Kościogryz', icon:'🦴', hp:6,
+       moves:[{s:'sila',t:'Przeciąganie: złap koniec koca albo szalika i ciągnij, aż policzycie do 5.',easy:'Do 3.',hard:'Do 10, licząc od końca.'},
+              {s:'spryt',t:'MG rzuca k6 dwa razy. Dziecko mówi, która liczba jest większa.',easy:'Policzcie razem na palcach.',hard:'Ile to razem?'},
+              {s:'serce',t:'Podrap Kościogryza za uchem tyle razy, ile wypadnie na k4, i licz na głos.',easy:'Liczycie razem.',hard:'Rzut k10.'}],
+       turn:'Kościogryz skacze z radości i macha ogonem. Dziecko przeskakuje przez „ogon” (szalik), zanim zamiecie podłogę.',
+       win:'Kościogryz siada i smutno popiskuje: „One są takie twarde… Bolą mnie zęby. Czy to na pewno są kości?”'},
+     gain:{items:['Zaczarowana k20']},
+     next:'Trzeba mu coś wyjaśnić.'},
+    {place:'zamek', title:'Dwa rodzaje kości',
+     read:'Mistrz Kostkowiusz drapie się po głowie, a potem wybucha śmiechem. „Przyjacielu! To są kości do GRY, a nie do GRYZIENIA!” Kościogryz robi wielkie oczy. „Ojej… To ja jestem po prostu głodny.”',
+     gm:['Dziecko decyduje, co zrobić z Kościogryzem. Poczekaj na jego pomysł.',
+         'Na koniec wszystkie sześć kości wraca do skrzyni. Dziecko układa je od najmniejszej do największej: 4, 6, 8, 10, 12, 20.',
+         'Rzućcie całą szóstką naraz! To otwarcie Wielkiego Turnieju. Znajdźcie największą liczbę.',
+         'Skrzynia z kośćmi zostaje u drużyny. Otwieracie ją na początku każdej następnej przygody.'],
+     choices:['Dać mu prawdziwą kość. Kościogryz zostaje strażnikiem skrzyni.',
+              'Nauczyć go grać. Kościogryz rzuca łapą i zawsze się cieszy, nieważne, co wypadnie.',
+              'Pomysł dziecka: jeśli ma sens, działa.'],
+     gain:{friends:['Kościogryz','Mistrz Kostkowiusz']}}
   ]},{
   id:'q-smok', quick:true, stars:1,
   title:'Smok pod kołdrą',
@@ -3155,21 +3271,30 @@ const ADVENTURES=[{
      gain:{friends:['Rekin']}}
   ]}];
 const RULES=[
-  ['Najważniejsza zasada','Dziecko mówi, co robi jego bohater. Jeśli to ma sens, po prostu się udaje. Kostką rzucamy tylko wtedy, gdy wynik jest niepewny i ciekawy.'],
-  ['Cechy','Każdy bohater ma trzy cechy: Siłę 💪, Spryt 💡 i Serce ❤️. Jedna z nich jest jego najlepszą i daje +1 do rzutu.'],
-  ['Kostka','Jedna zwykła kostka. Łatwe: 3 lub więcej. Zwykłe: 4 lub więcej. Trudne: 5 lub więcej. Pasujący przyjaciel albo przedmiot daje +1. Dziecko samo liczy oczka i premie.'],
-  ['Serduszka','Każdy bohater ma 3 serduszka. Nieudany rzut może zabrać jedno. Gdy serduszek zabraknie, przyjaciel pomaga wstać i bohater gra dalej z jednym serduszkiem. Nikt nie ginie.'],
+  ['Najważniejsza zasada','Dziecko mówi, co robi jego bohater. Jeśli to ma sens, po prostu się udaje. Kośćmi rzucamy tylko wtedy, gdy wynik jest niepewny i ciekawy.'],
+  ['Cecha to kość','Każdy bohater ma trzy cechy: Siłę 💪, Spryt 💡 i Serce ❤️. Każda cecha to jedna kość: im większa, tym lepsza. Nowy bohater ma k8, k6 i k4, a klasa mówi, która kość należy do której cechy.'],
+  ['Rzut','Rzuć kością swojej cechy i przeczytaj liczbę. Łatwe: 3 lub więcej. Zwykłe: 4 lub więcej. Trudne: 5 lub więcej. Dla doświadczonych bohaterów: 7+ i 10+. Pasujący przyjaciel albo przedmiot daje +1. Dziecko samo dodaje.'],
+  ['WOW i psikus','Najwyższa liczba na kości to WOW: zawsze się udaje, nawet małą k4. Jedynka to psikus: nie udaje się i dzieje się coś śmiesznego.'],
+  ['Kość losu k20','Raz na przygodę każdy bohater może po nieudanym rzucie sięgnąć po k20. 10 lub więcej: jednak się udaje. 20: prawdziwy cud.'],
+  ['Droga na mapie','Macie wydrukowaną mapę przygody? Między scenami dziecko rzuca k6 i przesuwa pionek o tyle pól. Na następnym przystanku zawsze się zatrzymuje, nawet gdy zostały mu kroki. Tam zaczyna się scena. Wypadła 1? Ktoś idzie z naprzeciwka: rzućcie k12 w tabeli spotkań.'],
+  ['Klasy','Rycerz, Siłacz, Czarodziej, Tropiciel, Uzdrowiciel i Opiekun zwierząt. Każda klasa ma swoją umiejętność, której używa raz w każdej walce.'],
+  ['Serduszka','Każdy bohater ma na początku 3 serduszka. Nieudany rzut albo ruch potwora może zabrać jedno. Gdy serduszek zabraknie, przyjaciel pomaga wstać i bohater gra dalej z jednym serduszkiem. Nikt nie ginie.'],
   ['Porażka popycha historię','Nieudany rzut nigdy nie kończy przygody. Dzieje się coś zabawnego albo nowy kłopot: bohater wpada do kałuży, strażnik się budzi, mapę porywa wiatr. Historia toczy się dalej, tylko inaczej.'],
-  ['Trzy drogi','Każdy problem i każdego przeciwnika można pokonać siłą, sprytem albo dobrym sercem. Dziecko wybiera. Przeciwnicy uciekają, zasypiają, gubią się albo zostają przyjaciółmi.'],
-  ['Walka','Walka to pojedynek rzutów. Przegrany ucieka, poddaje się albo zostaje związany sznurkiem. Nikt nie zostaje zabity.'],
-  ['Walka z potworem: wieża siły','Zbudujcie przy potworze wieżę z klocków: tyle klocków, ile ma siły. W każdej rundzie dziecko wybiera ruch (Siła, Spryt albo Serce) i robi zadanie. Potem rzuca kostką: 1–3 zdejmuje 1 klocek, 4 lub więcej zdejmuje 2. Mocna cecha bohatera i pasujący przedmiot dają +1 do rzutu. Każdy przyjaciel może raz w walce zdjąć 1 dodatkowy klocek. Potem ruch potwora: dziecko robi unik, a jeśli się nie uda, traci serduszko. Gdy wieża zniknie, potwór jest pokonany.'],
+  ['Trzy drogi','Każdy problem i każdego przeciwnika można pokonać siłą, sprytem albo dobrym sercem. Dziecko wybiera. Przeciwnicy uciekają, zasypiają, gubią się albo zostają przyjaciółmi. Nikt nie zostaje zabity.'],
+  ['Walka 1: kto zaczyna','Zbudujcie przy potworze wieżę z klocków: tyle klocków, ile ma siły. Silniejsza drużyna to silniejszy potwór: dołóżcie 1 klocek za każdego kolejnego bohatera i 1 za każdy poziom powyżej pierwszego u najlepszego z nich, ale najwyżej 3. Dziecko i Mistrz Gry rzucają k20. Kto ma więcej, ten zaczyna.'],
+  ['Walka 2: ruch bohatera','Dziecko wybiera Siłę, Spryt albo Serce, robi zadanie i rzuca kością tej cechy. 1–3 zdejmuje 1 klocek, 4–7 zdejmuje 2, 8 lub więcej zdejmuje 3. WOW zdejmuje jeszcze 1. Każdy przyjaciel może raz w walce zdjąć 1 dodatkowy klocek.'],
+  ['Walka 3: ruch potwora','Dziecko robi unik. Jeśli się nie uda, Mistrz Gry rzuca kością potwora, a dziecko najlepszą kością bohatera. Tyle samo lub więcej: bohater się obronił. Mniej: traci serduszko. Potem znów ruch bohatera, aż wieża zniknie.'],
   ['Zadanie się nie udało?','Nic nie szkodzi. Podpowiedz, daj łatwiejszą wersję i niech dziecko spróbuje jeszcze raz. Za samo zadanie nigdy nie traci się serduszek.'],
   ['Oswajanie zwierząt','Ze zwierzętami nie walczymy, tylko je poznajemy. Zadaj pytania z karty i pozwól zgadywać. Potem zróbcie razem ruch zwierzęcia i zwierzę dołącza do drużyny.'],
   ['Wybory mają znaczenie','Dobre uczynki wracają później w historii: przyjaciel z lasu przychodzi z pomocą w finale. Dziecko widzi, że życzliwość się opłaca.'],
-  ['Gwiazdki i poziomy','Za ukończoną przygodę każdy bohater, który w niej grał, dostaje 2 gwiazdki, a za szybką przygodę 1. Mistrz Gry może dać 1 gwiazdkę za świetny pomysł, dobry uczynek albo odwagę. Z gwiazdek rosną poziomy: 3 gwiazdki to dodatkowe serduszko, 6 to druga mocna cecha, 10 to supermoc, 15 to Legenda Krainy.'],
+  ['Gwiazdki i poziomy','Za ukończoną przygodę każdy bohater, który w niej grał, dostaje 2 gwiazdki, a za szybką przygodę 1. Mistrz Gry może dać 1 gwiazdkę za świetny pomysł, dobry uczynek albo odwagę. Z gwiazdek rosną poziomy, a z poziomami rosną kości: 3 gwiazdki to dodatkowe serduszko i jedna większa kość, 6 to dwie większe kości, 10 to supermoc, 15 to Legenda Krainy.'],
+  ['Skarby i sklep','Po wygranej walce rzućcie k10 w tabeli skarbów. Monety to prawdziwe klocki albo żetony, które dziecko samo liczy. W zakładce Sklep można je wydać na mikstury i wyposażenie.'],
+  ['Macie tylko zwykłą kostkę?','Też się da. Rzucajcie k6 za każdą kość, a przy k10, k12 i k20 użyjcie zakładki Kości.'],
   ['Jedna wielka historia','Wszystkie przygody dzieją się w tej samej Krainie. Bohaterowie, przyjaciele i przedmioty przechodzą do następnej przygody, a mapa rośnie z każdym odkrytym miejscem.']];
 
 const TIPS=[
+  ['Wprowadzaj kości po kolei','Sześć kości naraz to dużo. Zacznij od przygody Turniej Sześciu Kości: każda scena poznaje jedną kość. Potem dziecko używa głównie trzech kości swojego bohatera, a k20 zostaje na wielkie chwile.'],
+  ['Niech dziecko samo znajdzie kość','Zamiast „rzuć k8” powiedz: „Rzuć swoją kością Siły”. Dziecko szuka właściwego kształtu, czyta liczbę i sprawdza, czy jest dość duża. To cała matematyka tej gry.'],
   ['Pytaj, a potem daj dwie opcje','Zaczynaj od „Co robisz?”. Gdy dziecko utknie, zaproponuj dwie możliwości: „Przekradasz się przez las czy prosisz sowę o pomoc?”'],
   ['Mów „tak” jego pomysłom','Jeśli chce oswoić trolla ciasteczkiem, niech rzuci kostką. Jego własne pomysły to najlepsza część gry.'],
   ['Każda postać ma swój głos','Piskliwy mieszkaniec wioski, gruby głos trolla. To ożywia zabawki. Niech dziecko też zagra jakąś postać poboczną.'],
@@ -3178,7 +3303,7 @@ const TIPS=[
   ['Kończ, póki jest fajnie','Gdy dziecko jest zmęczone, złoczyńca ucieka „na razie”, a przygoda będzie miała ciąg dalszy następnym razem.'],
   ['Młodszy brat też gra','Może trzymać zwierzątko towarzysza, rzucać kostką za przyjaciół albo zagrać małego stworka, który tylko piszczy.'],
   ['Nagradzaj dobre pomysły','Gdy dziecko wpadnie na coś sprytnego albo życzliwego, daj mu +1 albo gwiazdkę. Pochwal pomysł, nie tylko wynik.'],
-  ['Niech dziecko prowadzi walkę','Po pierwszej walce dziecko zna już kolejność: ruch, zadanie, kostka, klocki. Pozwól mu samemu budować wieżę, wybierać ruchy i zdejmować klocki, a Ty graj tylko potwora. Potem zamieńcie się rolami: dziecko wymyśla potwora i zadania dla Ciebie.'],
+  ['Niech dziecko prowadzi walkę','Po pierwszej walce dziecko zna już kolejność: ruch, zadanie, kość, klocki. Pozwól mu samemu budować wieżę, wybierać ruchy i zdejmować klocki, a Ty graj tylko potwora. Potem zamieńcie się rolami: dziecko wymyśla potwora i zadania dla Ciebie.'],
   ['Dobierz trudność','Przy każdym zadaniu jest wersja łatwiejsza i trudniejsza. Dwa razy z rzędu poszło bez trudu? Weź trudniejszą. Dziecko się złości? Weź łatwiejszą i idźcie dalej. Zadanie ma trwać najwyżej minutę.'],
   ['Nie bój się zmieniać przygody','Scenariusz to tylko pomoc. Jeśli dziecko pójdzie w inną stronę, idź za nim. Zakładka Pomysły podpowie postać albo zwrot akcji.'],
   ['Najpierw rysunek, potem budowla','Zanim zbudujecie zamek albo labirynt, niech dziecko go narysuje. Zróbcie zdjęcie rysunku i gotowej budowli i dodajcie oba do miejsca na Mapie. Po kilku sesjach widać, jak rośnie cała Kraina.'],
@@ -3226,7 +3351,7 @@ async function shrinkPhoto(file){
 }
 
 /* ---------- state ---------- */
-const RPG0={tab:'adv',advId:'kamien',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,
+const RPG0={tab:'adv',advId:'kamien',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,dDie:6,dHero:'',dTrait:'',gold:0,fight:null,
   seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],done:{},albumKind:'all',mapAll:false,mapSel:''};
 let rpg;
 const RPG0_KEYS=Object.keys(RPG0);
@@ -3248,7 +3373,7 @@ function loadRpg(saved){
     rpg.photos.forEach(p=>{ if(p.place===c.k) p.place=k; }); if(rpg.mapSel===c.k) rpg.mapSel=k;
     return false; });
   rpg.heroes.forEach(h=>{ if(!h.id) h.id=uid('h'); h.stars=h.stars||0; h.titles=h.titles||[]; if(h.active==null) h.active=true;
-    ['toy','photo','best2','power'].forEach(k=>{ if(h[k]==null) h[k]=''; }); if(h.hearts==null) h.hearts=3; });
+    if(!Array.isArray(h.ups)) h.ups=[]; ['toy','photo','best2','power','cls'].forEach(k=>{ if(h[k]==null) h[k]=''; }); if(h.hearts==null) h.hearts=3; });
   rpg.log.forEach(e=>{ if(!e.id) e.id=uid('s'); if(!e.advId){ const a=ADVENTURES.find(x=>x.title===e.adv); if(a) e.advId=a.id; } });
 }
 const saveRpg=()=>store.set('rpg',rpg);
@@ -3265,17 +3390,47 @@ loadRpg(store.get('rpg',{}));
 
 /* levels: stars needed for level 1..5 */
 const LV=[0,3,6,10,15], LV_NAME=['Nowicjusz','Odkrywca','Bohater','Mistrz','Legenda Krainy'];
-const LV_PERK=['3 serduszka i jedna mocna cecha','+1 serduszko (razem 4)','druga mocna cecha (też +1)','supermoc: raz na przygodę coś po prostu się udaje','+1 serduszko (razem 5) i tytuł Legenda Krainy'];
+const LV_PERK=['3 serduszka i trzy kości swojej klasy','+1 serduszko (razem 4) i jedna kość rośnie','dwa razy rośnie wybrana kość','supermoc: raz na przygodę coś po prostu się udaje, i jedna kość rośnie','+1 serduszko (razem 5), jedna kość rośnie i tytuł Legenda Krainy'];
+const UPS=[0,1,3,4,5];            // how many times a die may have grown at level 1..5
+/* The six classes are the six ways to deal k8, k6 and k4 to the three traits. ab = ability, once per fight (see useAbility). */
+const TRAITS=['sila','spryt','serce'], STEPS=[4,6,8,10,12];
+const CLASSES=[
+  {k:'rycerz',   name:'Rycerz',          icon:'🛡️',dice:{sila:8,spryt:4,serce:6},ab:'Tarcza',       abT:'Najbardziej zmęczony bohater odzyskuje 1 serduszko.'},
+  {k:'silacz',   name:'Siłacz',          icon:'🔨',dice:{sila:8,spryt:6,serce:4},ab:'Wielki cios',  abT:'Zdejmuje od razu 2 klocki z wieży potwora.'},
+  {k:'czarodziej',name:'Czarodziej',     icon:'🪄',dice:{sila:4,spryt:8,serce:6},ab:'Zaklęcie',     abT:'Zamiast swojej kości rzuca wielką k12.'},
+  {k:'tropiciel',name:'Tropiciel',       icon:'🏹',dice:{sila:6,spryt:8,serce:4},ab:'Celne oko',    abT:'Rzuca dwa razy kością Sprytu i wybiera lepszy wynik.'},
+  {k:'uzdrowiciel',name:'Uzdrowiciel',   icon:'🌿',dice:{sila:4,spryt:6,serce:8},ab:'Leczenie',     abT:'Rzuca k4. Tyle serduszek wraca do drużyny.'},
+  {k:'opiekun',  name:'Opiekun zwierząt',icon:'🐾',dice:{sila:6,spryt:4,serce:8},ab:'Zwierzak',     abT:'Jego zwierzak też atakuje: rzut k6.'}];
+const cls=h=>CLASSES.find(c=>c.k===h.cls);
+function baseDie(h,tr){           // a hero without a class (from before the dice rules) keeps the traits chosen as best
+  const c=cls(h); if(c) return c.dice[tr];
+  const b=h.best||'sila', b2=h.best2&&h.best2!==b?h.best2:TRAITS.find(x=>x!==b);
+  return tr===b?8:tr===b2?6:4;
+}
+const dieOf=(h,tr)=>STEPS[Math.min(4,STEPS.indexOf(baseDie(h,tr))+h.ups.filter(x=>x===tr).length)];
+const bestTrait=h=>TRAITS.slice().sort((a,b)=>dieOf(h,b)-dieOf(h,a))[0];
+const upsLeft=h=>UPS[lvl(h)-1]-h.ups.length;
+function setClass(h,k){ const c=CLASSES.find(x=>x.k===k); if(!c) return; h.cls=k; h.best=TRAITS.find(x=>c.dice[x]===8); h.best2=''; h.abUsed=false;
+  // a different class can start higher: growth above k12 is given back to choose again
+  TRAITS.forEach(tr=>{ const room=4-STEPS.indexOf(c.dice[tr]); let n=0; h.ups=h.ups.filter(x=>x!==tr||++n<=room); }); }
+const party=()=>rpg.heroes.filter(h=>h.active);
+const hName=h=>h.name||'Bohater';
+const rollN=n=>1+Math.floor(Math.random()*n);
+const coinsPl=n=>`${n} ${PLURAL.pl(n,['monetę','monety','monet'])}`;
+const bricks=n=>`${n} ${PLURAL.pl(n,['klocek','klocki','klocków'])}`;
+const wound=h=>{ h.hearts=Math.max(0,h.hearts-1); };
+function heal(n){ let got=0; for(;n>0;n--){ const h=party().filter(x=>x.hearts<maxH(x)).sort((a,b)=>a.hearts-b.hearts)[0]; if(!h) break; h.hearts++; got++; } return got; }
 const lvl=h=>LV.filter(x=>(h.stars||0)>=x).length;
 const maxH=h=>3+(lvl(h)>=2)+(lvl(h)>=5);
 function addStars(h,n){
   const a=lvl(h); h.stars=Math.max(0,(h.stars||0)+n); const b=lvl(h);
+  if(h.ups.length>UPS[b-1]) h.ups.length=UPS[b-1];          // a star taken back also takes back the die it paid for
   if(b>a){ h.hearts=maxH(h); if(b===5&&!h.titles.includes('Legenda Krainy')) h.titles.push('Legenda Krainy');
     return `🎉 ${h.name||'Bohater'} ma teraz poziom ${b}: ${LV_NAME[b-1]}! Nowa umiejętność: ${LV_PERK[b-1]}.`; }
   h.hearts=Math.min(h.hearts,maxH(h)); return '';
 }
 
-const R_TABS=[['adv','Przygoda'],['dice','Kość'],['team','Drużyna'],['map','Mapa'],['log','Dziennik'],['album','Album'],['story','Historia'],['rules','Zasady'],['ideas','Pomysły'],['tips','Porady']];
+const R_TABS=[['adv','Przygoda'],['dice','Kości'],['team','Drużyna'],['shop','Sklep'],['map','Mapa'],['log','Dziennik'],['album','Album'],['story','Historia'],['rules','Zasady'],['ideas','Pomysły'],['tips','Porady']];
 const KINDS={draw:'🖍️ Rysunek',build:'🧱 Budowla',team:'🧸 Drużyna',hero:'🦸 Bohater',other:'📷 Inne'};
 const NEW_ICONS=['📍','🏔️','❄️','🏜️','☁️','🍄','🌋','🏝️','🌳','🗼','🏯','💎','🤖','🍭','🧜','🦄'];
 let genOut={}, dieVal=0, dieMsg='', armed='', flash='', viewId='', photoCtx=null, pendingPlace=null, newIcon='📍', mapAdd=false, pendingImport=null;
@@ -3285,7 +3440,7 @@ function openRpg(){ show('rpg'); renderRpg(); $('#rpg').scrollTop=0;
   PDB.thumbs().then(m=>{ THUMBS=m; renderRpg(); }).catch(()=>{}); }
 function renderRpg(){
   $('#rtabs').innerHTML=R_TABS.map(([k,l])=>`<button data-rtab="${k}" class="${rpg.tab===k?'on':''}">${l}</button>`).join('');
-  const f={adv:rAdv,dice:rDice,team:rTeam,map:rMap,log:rLog,album:rAlbum,story:rStory,rules:rRules,ideas:rIdeas,tips:rTips}[rpg.tab]||rAdv;
+  const f={adv:rAdv,dice:rDice,team:rTeam,shop:rShop,map:rMap,log:rLog,album:rAlbum,story:rStory,rules:rRules,ideas:rIdeas,tips:rTips}[rpg.tab]||rAdv;
   $('#rbody').innerHTML=(flash?`<div class="rcard flash">${esc(flash)}</div>`:'')+f()+(viewId?rView():'');
   flash='';
   if(viewId) PDB.get('full',viewId).then(src=>{ const im=$('#rfull'); if(im&&src) im.src=src; }).catch(()=>{});
@@ -3297,18 +3452,18 @@ const thumbsOf=list=>list.length?`<div class="thumbs">${list.map(p=>thumb(p.id,p
 function foeCard(f,quick){
   if(quick) return `<h4>Walka</h4><div class="foe">
     <div class="fhead"><span class="fi">${f.icon}</span><div><b>${esc(f.name)}</b><small>${f.hp} trafienia i po walce</small></div></div>
-    <p>Dziecko mówi, co robi bohater, i rzuca kostką. 3 lub więcej: trafienie! 1 lub 2: ruch potwora. Bez kostki? Niech potwór broni się dwa razy, a potem przegrywa.</p>
-    <div class="ways">${f.moves.map(m=>`<div class="way"><div class="wi" style="background:${R_COL[m.s]}">${R_ICON[m.s]}</div><p><b>${R_NAME[m.s]}.</b> ${esc(m.t)}</p></div>`).join('')}</div>
-    <div class="rrow"><button class="rbtn dark" data-rroll="3">🎲 Rzuć kostką w aplikacji</button></div>
+    <p>Dziecko mówi, co robi bohater, i rzuca kością tej cechy. 3 lub więcej: trafienie! 1 lub 2: ruch potwora. Bez kości? Niech potwór broni się dwa razy, a potem przegrywa.</p>
+    <div class="ways">${f.moves.map(m=>`<div class="way"><div class="wi" style="background:${R_COL[m.s]}">${R_ICON[m.s]}</div><p><b>${R_NAME[m.s]}.</b> ${esc(m.t)}</p><button class="rollq" data-rroll="3" data-s="${m.s}">Rzuć 3+</button></div>`).join('')}</div>
     <p><b>Ruch potwora:</b> ${esc(f.turn)}</p>
     <p><b>Po ${f.hp} trafieniach:</b> ${esc(f.win)}</p></div>`;
   const moves=f.moves.map(m=>`<div class="way"><div class="wi" style="background:${R_COL[m.s]}">${R_ICON[m.s]}</div><div><p><b>${R_NAME[m.s]}.</b> ${esc(m.t)}</p>
     <p class="alt"><b>Łatwiej:</b> ${esc(m.easy)}</p><p class="alt"><b>Trudniej:</b> ${esc(m.hard)}</p></div></div>`).join('');
   return `<h4>${f.boss?'Wielka walka':'Walka'}</h4><div class="foe">
-    <div class="fhead"><span class="fi">${f.icon}</span><div><b>${esc(f.name)}</b><div class="tower" aria-hidden="true">${'<i></i>'.repeat(f.hp)}</div><small>Wieża siły: ${f.hp} ${f.hp<5?'klocki':'klocków'}</small></div></div>
-    <p><b>Runda:</b> dziecko wybiera ruch i robi zadanie, potem rzuca kostką. 1–3 zdejmuje 1 klocek, 4 lub więcej zdejmuje 2.</p>
+    <div class="fhead"><span class="fi">${f.icon}</span><div><b>${esc(f.name)}</b><div class="tower" aria-hidden="true">${'<i></i>'.repeat(foeHp(f))}</div><small>Wieża siły: ${bricks(foeHp(f))}${foeHp(f)>f.hp?` (${f.hp} + ${foeHp(f)-f.hp} za Waszą drużynę)`:''}. Kość potwora: k${foeDie(f)}</small></div></div>
+    <p><b>Runda:</b> dziecko wybiera ruch i robi zadanie, potem rzuca kością tej cechy. 1–3 zdejmuje 1 klocek, 4–7 zdejmuje 2, 8 lub więcej zdejmuje 3. Najwyższa liczba na kości to WOW: jeszcze 1 klocek.</p>
+    ${fightPanel(f)}
     <div class="ways">${moves}</div>
-    <p><b>Ruch potwora:</b> ${esc(f.turn)}</p>
+    <p><b>Ruch potwora:</b> ${esc(f.turn)} Unik się nie udał? Potwór rzuca k${foeDie(f)}, a bohater swoją najlepszą kością. Tyle samo lub więcej: bohater się obronił. Mniej: traci serduszko.</p>
     <p><b>Gdy wieża zniknie:</b> ${esc(f.win)}</p></div>`;
 }
 function animalCard(n){
@@ -3336,7 +3491,7 @@ function rAdv(){
       ${a.prep.map((x,i)=>`<label><input type="checkbox" data-prep="${i}" ${pr.prep.includes(i)?'checked':''}> <span>${esc(x)}</span></label>`).join('')}</div>`);
   }
   const i=pr.scene, s=a.scenes[i], last=i===a.scenes.length-1;
-  const ways=(s.ways||[]).map(w=>`<div class="way"><div class="wi" style="background:${R_COL[w.s]}">${R_ICON[w.s]}</div><p><b>${R_NAME[w.s]}, ${w.d}+.</b> ${esc(w.t)}</p><button class="rollq" data-rroll="${w.d}">Rzuć ${w.d}+</button></div>`).join('');
+  const ways=(s.ways||[]).map(w=>`<div class="way"><div class="wi" style="background:${R_COL[w.s]}">${R_ICON[w.s]}</div><p><b>${R_NAME[w.s]}, ${w.d}+.</b> ${esc(w.t)}</p><button class="rollq" data-rroll="${w.d}" data-s="${w.s}">Rzuć ${w.d}+</button></div>`).join('');
   const gain=s.gain?[...(s.gain.items||[]).map(x=>['item',x]),...(s.gain.friends||[]).map(x=>['friend',x])]:[];
   const team=rpg.heroes.filter(h=>h.active&&h.name).map(h=>h.name).join(', ');
   return `<div class="rcard"><div class="dots">${a.scenes.map((_,k)=>`<button data-rgo="${k}" class="${k===i?'on':k<i?'done':''}">${k+1}</button>`).join('')}</div></div>
@@ -3358,37 +3513,143 @@ function rAdv(){
     ${s.tip?`<h4>Wskazówka</h4><p>${esc(s.tip)}</p>`:''}
     ${s.next?`<p><b>Dalej:</b> ${esc(s.next)}</p>`:''}
     <h4>Zdjęcia</h4><div class="rrow"><button class="rbtn" data-addphoto="draw" data-place="${s.place}">🖍️ Rysunek</button><button class="rbtn" data-addphoto="build" data-place="${s.place}">🧱 Budowla</button><button class="rbtn" data-addphoto="team" data-place="${s.place}">🧸 Drużyna</button></div>
-    ${last?`<h4>Koniec przygody</h4><p>Każdy bohater, który dziś gra, dostaje ${a.stars||2} ⭐ i tytuł „${esc(a.reward)}”.</p>
+    ${last?`<h4>Koniec przygody</h4><p>Każdy bohater, który dziś gra, dostaje ${a.stars||2} ⭐ i tytuł „${esc(a.reward)}”, a drużyna ${coinsPl(a.quick?2:5)}.</p>
       <div class="rrow">${rpg.done[a.id]?`<span class="chip">✓ Ukończona ${esc(rpg.done[a.id])}</span>`:`<button class="rbtn dark" data-rfinish>🏆 Zakończ przygodę</button>`}</div>`:''}
     <div class="rnav"><button class="rbtn" data-rgo="${i-1}">‹ ${i?'Poprzednia':a.quick?'Wybór przygody':'Przygotowanie'}</button>${last?`<button class="rbtn dark" data-rtabgo="log">Zapisz w Dzienniku</button>`:`<button class="rbtn dark" data-rgo="${i+1}">Następna ›</button>`}</div>
   </div>`;
 }
 
-/* ---------- Kość ---------- */
-const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]};
-const dieSvg=v=>`<svg class="die" id="rdie" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#14213d" stroke-width="4"/>${v?PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.5" fill="#14213d"/>`).join(''):'<text x="50" y="62" text-anchor="middle" font-size="34" font-weight="800" fill="#9aa3b2">?</text>'}</svg>`;
+/* ---------- Kości ---------- */
+const DICE={
+  4: {c:'#3f9a57',n:'piramidka',      s:'50,8 94,88 6,88',ln:'M50 8 L50 88',ty:72},
+  6: {c:'#2f7fe0',n:'sześcian',       s:'12,12 88,12 88,88 12,88',ln:'',ty:62},
+  8: {c:'#7d55d9',n:'diament',        s:'50,4 92,50 50,96 8,50',ln:'M8 50 L50 70 L92 50',ty:52},
+  10:{c:'#d96a1f',n:'latawiec',       s:'50,5 94,44 94,58 50,95 6,58 6,44',ln:'M6 58 L24 62 L50 95 L76 62 L94 58 M24 62 L50 5 L76 62',ty:58},
+  12:{c:'#c9354f',n:'piłka z pięciokątów',s:'50,4 79,13 97,38 97,66 79,88 50,97 21,88 3,66 3,38 21,13',ln:'M50 22 L78 42 L67 75 L33 75 L22 42 Z M50 22 L50 4 M78 42 L97 38 M67 75 L79 88 M33 75 L21 88 M22 42 L3 38',ty:63},
+  20:{c:'#a87400',n:'prawie kula',    s:'50,3 92,27 92,73 50,97 8,73 8,27',ln:'M50 22 L78 70 L22 70 Z M50 22 L50 3 M50 22 L92 27 M50 22 L8 27 M78 70 L92 27 M78 70 L92 73 M78 70 L50 97 M22 70 L8 27 M22 70 L8 73 M22 70 L50 97',ty:63}};
+const TWO_DIGIT={4:30,6:44,8:34,10:32,12:30,20:24};
+const dieSvg=(n,v,c='die',id='')=>{ const d=DICE[n], tx=v==null?n:v; return `<svg class="${c}" ${id?`id="${id}"`:''} viewBox="0 0 100 100" aria-hidden="true"><polygon points="${d.s}" fill="${d.c}" stroke="#14213d" stroke-width="4" stroke-linejoin="round"/><path d="${d.ln}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linejoin="round"/><text x="50" y="${d.ty}" text-anchor="middle" font-size="${TWO_DIGIT[n]}" font-weight="800" fill="#fff">${tx}</text></svg>`; };
+const traitBtn=(h,tr,attr,on)=>`<button ${attr} data-s="${tr}" class="${on?'on':''}" aria-label="${R_NAME[tr]} k${dieOf(h,tr)}">${R_ICON[tr]} ${dieSvg(dieOf(h,tr),null,'dmini')} k${dieOf(h,tr)}</button>`;
+let fateFor='', clsOpen='', tabHit={};
+function pickTrait(id,tr){ const h=heroById(id); rpg.dHero=h?id:''; rpg.dTrait=h&&tr?tr:''; if(rpg.dTrait) rpg.dDie=dieOf(h,tr); }
 function rDice(){
-  const T=[[3,'Łatwe 3+'],[4,'Zwykłe 4+'],[5,'Trudne 5+']];
-  return `<div class="rcard"><h3>Kość</h3>
-    <p>Wybierz trudność i premię, potem podaj tablet dziecku.</p>
+  const T=[[0,'Sam rzut'],[3,'Łatwe 3+'],[4,'Zwykłe 4+'],[5,'Trudne 5+'],[7,'Bardzo trudne 7+'],[10,'Legendarne 10+']];
+  const hs=party(), h=hs.find(x=>x.id===rpg.dHero);
+  return `<div class="rcard"><h3>Kości</h3>
+    ${hs.length?`<h4>Kto rzuca?</h4><div class="seg">${hs.map(x=>`<button data-dhero="${x.id}" class="${h===x?'on':''}">${cls(x)?cls(x).icon+' ':''}${esc(hName(x))}</button>`).join('')}<button data-dhero="" class="${h?'':'on'}">Mistrz Gry</button></div>`:''}
+    ${h?`<h4>Czym?</h4><div class="trow">${TRAITS.map(tr=>traitBtn(h,tr,'data-dtrait',rpg.dTrait===tr)).join('')}</div>`:''}
+    <h4>Kość</h4><div class="dset">${STEPS.concat(20).map(n=>`<button data-ddie="${n}" class="${rpg.dDie===n?'on':''}" aria-label="k${n}, ${DICE[n].n}">${dieSvg(n)}k${n}</button>`).join('')}</div>
     <h4>Trudność</h4><div class="seg">${T.map(([v,l])=>`<button data-rtarget="${v}" class="${rpg.dTarget===v?'on':''}">${l}</button>`).join('')}</div>
-    <h4>Premia (mocna cecha, przyjaciel, przedmiot)</h4><div class="seg">${[0,1,2,3].map(v=>`<button data-rbonus="${v}" class="${rpg.dBonus===v?'on':''}">+${v}</button>`).join('')}</div>
-    <button data-rdie style="background:none;display:block;margin:0 auto">${dieSvg(dieVal)}</button>
-    <div class="dres" id="rres">${dieMsg||'Dotknij kostki, żeby rzucić!'}</div></div>`;
+    ${rpg.dTarget?`<h4>Premia (przyjaciel, przedmiot)</h4><div class="seg">${[0,1,2,3].map(v=>`<button data-rbonus="${v}" class="${rpg.dBonus===v?'on':''}">+${v}</button>`).join('')}</div>`:''}
+    <button data-rdie aria-label="Rzuć k${rpg.dDie}" style="background:none;display:block;margin:0 auto">${dieSvg(rpg.dDie,dieVal||'?','die','rdie')}</button>
+    <div class="dres" id="rres">${dieMsg||'Dotknij kości, żeby rzucić!'}</div>
+    ${fateFor&&heroById(fateFor)?`<div class="rrow" style="justify-content:center"><button class="rbtn dark" data-fate>🌟 Kość losu k20: ostatnia szansa</button></div>`:''}</div>
+  <div class="rcard"><h3>Poznaj kości</h3><ul>
+    <li><b>k4, piramidka.</b> Najmniejsza. Słaba cecha i leczenie.</li><li><b>k6, sześcian.</b> Zwykła kostka, dobra cecha.</li><li><b>k8, diament.</b> Najlepsza cecha na początku gry.</li>
+    <li><b>k10, latawiec.</b> Skarby i cecha doświadczonego bohatera. 0 na kości to 10.</li><li><b>k12, piłka z pięciokątów.</b> Spotkania w drodze i cecha mistrza.</li><li><b>k20, prawie kula.</b> Kość losu: kto zaczyna walkę i ostatnia szansa.</li></ul></div>`;
 }
+const okTones=()=>[523,659,784].forEach((q,k)=>tone(q,.2,'sine',.15,k*.1));
+const spin=()=>{ const d=$('#rdie'); if(d) d.classList.add('roll'); };
 function rollDie(){
-  const v=1+Math.floor(Math.random()*6), b=rpg.dBonus, sum=v+b, ok=sum>=rpg.dTarget;
-  dieVal=v; const N=n=>NUMWORDS.pl(n,'nom');
+  const n=rpg.dDie, v=rollN(n), T=rpg.dTarget, b=T?rpg.dBonus:0, sum=v+b, wow=v===n, ok=!T||v!==1&&(sum>=T||wow), h=heroById(rpg.dHero), N=x=>NUMWORDS.pl(x,'nom');
+  dieVal=v; fateFor=!ok&&h&&h.active&&!h.fateUsed?h.id:'';
   const f=GEN.fail.list[Math.floor(Math.random()*GEN.fail.list.length)];
-  dieMsg=(b?`${v} + ${b} = ${sum}`:`Wypadło ${v}`)+'<br>'+(ok?'Udało się! 🎉':`Prawie! Coś poszło inaczej…<small>${esc(f)}</small>`);
-  renderRpg(); const d=$('#rdie'); d.classList.add('roll');
-  if(ok) [523,659,784].forEach((q,k)=>tone(q,.2,'sine',.15,k*.1)); else tone(300,.25,'triangle',.15);
-  sayPl(`Wypadło ${N(v)}.`+(b?` Plus ${N(b)}, razem ${N(sum)}.`:'')+(ok?' Udało się!':' Prawie! Coś poszło inaczej.'));
+  const head=b?`${v} + ${b} = ${sum}`:`Wypadło ${v}`;
+  dieMsg=head+(!T?(wow?'<br>WOW! Najwięcej, ile się da! 🌟':''):'<br>'+(ok?(wow?'WOW! Udaje się wspaniale! 🌟':'Udało się! 🎉'):`${v===1?'Psikus!':'Prawie!'} Coś poszło inaczej…<small>${esc(f)}</small>`));
+  renderRpg(); spin();
+  if(ok) okTones(); else tone(300,.25,'triangle',.15);
+  sayPl(`Wypadło ${N(v)}.`+(b?` Plus ${N(b)}, razem ${N(sum)}.`:'')+(!T?(wow?' Wow!':''):ok?(wow?' Wow! Udaje się wspaniale!':' Udało się!'):' Prawie! Coś poszło inaczej.'));
+}
+function rollFate(){
+  const h=heroById(fateFor); if(!h) return; const v=rollN(20), ok=v>=10; h.fateUsed=true; fateFor=''; rpg.dDie=20; rpg.dTrait=''; dieVal=v;
+  dieMsg=`Kość losu: ${v}<br>`+(v===20?'CUD! Udaje się lepiej, niż ktokolwiek marzył! 🌟':ok?'Los pomaga! Jednak się udało! 🎉':v===1?'Wielki psikus! Mistrz Gry wymyśla coś bardzo śmiesznego.':'Tym razem nie. Spróbujcie innego sposobu.');
+  saveRpg(); renderRpg(); spin(); if(ok) fanfare(); else tone(300,.25,'triangle',.15);
+  sayPl(`Kość losu. ${cap(NUMWORDS.pl(v,'nom'))}. ${ok?'Jednak się udało!':'Tym razem nie.'}`);
+}
+
+/* ---------- Walka: a fight in progress (rpg.fight) shown inside the scene ---------- */
+const foeHp=f=>{ const hs=party(), extra=hs.length?Math.min(3,hs.length-1+Math.max(...hs.map(lvl))-1):0; return f.hp+extra; };   // dice grow, so monsters do too
+const foeDie=f=>f.die||(f.hp<=4?4:f.hp<=5?6:f.hp<=6?8:f.hp<=8?10:12);
+const curFoe=()=>{ const s=adv().scenes[prog().scene]; return s&&s.foe; };
+const fightHere=()=>{ const F=rpg.fight; return F&&F.adv===rpg.advId&&F.scene===prog().scene?F:null; };
+const dmgOf=v=>v>=8?3:v>=4?2:1;
+function fightPanel(f){
+  const F=fightHere(), hs=party();
+  if(!F) return `<div class="rrow"><button class="rbtn dark" data-fstart>⚔️ Zacznij walkę</button></div>${hs.length?'':'<p>Aplikacja policzy klocki i serduszka. Żeby rzucać kośćmi bohaterów, dodaj ich najpierw w Drużynie.</p>'}`;
+  const tower=`<div><b>Wieża siły: ${F.hp} z ${F.max}</b><div class="tower">${Array.from({length:F.max},(_,k)=>`<i class="${k<F.hp?'':'gone'}"></i>`).join('')}</div></div>`;
+  if(F.hp<=0) return `<div class="fight">${tower}<div class="fmsg">${esc(F.msg)}</div>
+    ${F.loot?`<p><b>🎁 Skarb:</b> ${esc(F.loot)}</p>`:`<button class="rbtn dark" data-floot>🎁 Rzuć k10 po skarb</button>`}
+    <button class="rbtn" data-fstart>Zagraj walkę jeszcze raz</button></div>`;
+  return `<div class="fight">${tower}
+    <div class="fmsg" aria-live="polite">${esc(F.msg)}</div>
+    ${F.first?'':`<button class="rbtn" data-finit>🎲 Kto zaczyna? Rzut k20</button>`}
+    ${hs.length?`<div><b>Premia do następnego rzutu</b> (przyjaciel, przedmiot)<div class="seg" style="margin-top:4px">${[0,1,2,3].map(v=>`<button data-rbonus="${v}" class="${rpg.dBonus===v?'on':''}">+${v}</button>`).join('')}</div></div>`:''}
+    ${hs.map(h=>{ const i=rpg.heroes.indexOf(h), c=cls(h); return `<div class="fhero"><div class="rrow"><b>${c?c.icon+' ':''}${esc(hName(h))}</b><span class="hearts" style="margin-left:auto">${heartsHtml(h,i)}</span></div>
+      <div class="trow">${TRAITS.map(tr=>traitBtn(h,tr,`data-fatk="${i}"`)).join('')}</div>
+      <div class="rrow"><button class="rbtn" data-fdef="${i}">Obrona k${dieOf(h,bestTrait(h))} przeciw k${foeDie(f)}</button>${c?`<button class="rbtn ${h.abUsed?'':'dark'}" data-fab="${i}" ${h.abUsed?'disabled style="opacity:.5"':''}>${h.abUsed?'✓ ':''}${esc(c.ab)}</button>`:''}</div></div>`; }).join('')}
+    <div class="fhero"><b>Rzucacie prawdziwymi kośćmi? Zdejmij klocki tutaj:</b><div class="rrow"><button class="rbtn" data-fhit="1">1–3: −1</button><button class="rbtn" data-fhit="2">4–7: −2</button><button class="rbtn" data-fhit="3">8+: −3</button><button class="rbtn" data-fhit="-1">Cofnij: +1</button></div></div></div>`;
+}
+const heartsHtml=(h,i)=>Array.from({length:maxH(h)},(_,k)=>`<button data-hheart="${i}" data-k="${k}" class="${k<h.hearts?'':'off'}" aria-label="serduszko ${k+1}">❤️</button>`).join('');
+function startFight(){ const f=curFoe(); if(!f) return; const hp=foeHp(f); rpg.heroes.forEach(h=>{ h.abUsed=false; }); rpg.dBonus=0;
+  rpg.fight={adv:rpg.advId,scene:prog().scene,hp,max:hp,first:'',loot:'',msg:`Zbudujcie wieżę: ${bricks(hp)}. Potem sprawdźcie, kto zaczyna.`}; tone(392,.25,'triangle'); }
+function foeHit(n,msg){ const F=fightHere(), f=curFoe(); if(!F) return;
+  F.hp=Math.max(0,Math.min(F.max,F.hp-n)); F.msg=msg;
+  if(F.hp===0){ F.msg=`${msg} Wieża zniknęła. ${f.name}: koniec walki!`; fanfare(); } else tone(n>0?660:440,.15,'triangle'); }
+function attack(h,tr,opt={}){ const n=opt.die||dieOf(h,tr), r=[rollN(n)]; if(opt.twice) r.push(rollN(n)); const v=Math.max(...r), b=opt.noBonus?0:rpg.dBonus, sum=v+b, d=dmgOf(sum)+(v===n?1:0);
+  if(!opt.noBonus) rpg.dBonus=0;
+  foeHit(d,`${opt.label||hName(h)}: k${n} pokazuje ${r.join(' i ')}${b?`, z premią ${sum}`:''}.${v===n?' WOW!':''} Zdejmijcie ${bricks(d)}.`); }
+function defend(h){ const f=curFoe(), F=fightHere(); if(!F) return; const m=rollN(foeDie(f)), n=dieOf(h,bestTrait(h)), v=rollN(n), b=rpg.dBonus, ok=v+b>=m; rpg.dBonus=0;
+  F.msg=`Potwór ma ${m}, ${hName(h)} ma ${v+b}. `;
+  if(ok){ F.msg+='Bohater się obronił!'; tone(660,.15,'triangle'); }
+  else { wound(h); F.msg+='Bohater traci serduszko.'; tone(300,.25,'triangle',.15); if(h.hearts===0){ h.hearts=1; F.msg+=' To było ostatnie, ale przyjaciel pomaga wstać i jedno wraca.'; } } }
+function useAbility(h){ const c=cls(h), F=fightHere(); if(!c||!F||h.abUsed) return; h.abUsed=true; const who=`${hName(h)}, ${c.ab}`;
+  if(c.k==='rycerz'){ F.msg=heal(1)?`${who}: jedno serduszko wraca!`:`${who}: wszyscy mają komplet serduszek, więc tarcza czeka dalej.`; if(/czeka/.test(F.msg)) h.abUsed=false; }
+  else if(c.k==='uzdrowiciel'){ if(!party().some(x=>x.hearts<maxH(x))){ h.abUsed=false; F.msg=`${who}: wszyscy mają komplet serduszek, więc leczenie czeka.`; return; } const v=rollN(4); F.msg=`${who}: k4 pokazuje ${v}. Wraca serduszek: ${heal(v)}.`; tone(784,.2,'sine'); }
+  else if(c.k==='silacz') foeHit(2,`${who}: zdejmijcie ${bricks(2)}!`);
+  else if(c.k==='czarodziej') attack(h,'spryt',{die:12,label:who});
+  else if(c.k==='tropiciel') attack(h,'spryt',{twice:true,label:who});
+  else if(c.k==='opiekun') attack(h,'serce',{die:6,noBonus:true,label:who}); }
+
+/* ---------- Tabele: roll the die, find the number ---------- */
+const TABLES={
+  loot:{die:10,label:'Skarb po walce',list:[
+    {t:'Śmieszna skarpetka w paski. Kto ją założy, tego łaskocze.',item:'Skarpetka w paski'},{t:'2 monety',gold:2},{t:'3 monety',gold:3},{t:'Kanapka bohatera',item:'Kanapka bohatera'},{t:'4 monety',gold:4},
+    {t:'Lina',item:'Lina'},{t:'5 monet',gold:5},{t:'Mikstura serduszek',item:'Mikstura serduszek'},{t:'Szczęśliwy kamyk',item:'Szczęśliwy kamyk'},{t:'Skrzynia: 10 monet!',gold:10}]},
+  meet:{die:12,label:'Spotkanie w drodze',list:[
+    {t:'Nikogo. Słychać tylko świerszcze. Zagrajcie świerszcza.'},{t:'Zgubiony kotek. Kto go odprowadzi do domu?'},{t:'Wóz utknął w błocie. Trzeba pchać: Siła 4+.'},{t:'Wędrowny bajarz. Opowie historię za jedną kanapkę.'},
+    {t:'Dwie wiewiórki kłócą się o 6 orzechów. Podzielcie po równo.'},{t:'Most pilnowany przez gęś. Gęś chce usłyszeć piosenkę.'},{t:'Sprytny lis proponuje zagadkę o 2 monety.'},{t:'Zasłabł listonosz. Dokąd zanieść jego list?'},
+    {t:'Z krzaków wychodzi mały potwór i pyta: „Czy ja jestem straszny?”'},{t:'Drzewo z drzwiami. Dokąd prowadzą?'},{t:'Stary przyjaciel z poprzedniej przygody z ważną wiadomością.'},{t:'Smok na niebie! Zrzuca drużynie prezent: rzut k10 w tabeli skarbów.'}]},
+  sky:{die:8,label:'Pogoda w Krainie',list:[
+    {t:'Słońce. Wszyscy w dobrych humorach.'},{t:'Mgła. Mówcie szeptem i trzymajcie się za ręce.'},{t:'Deszcz. Trzeba skakać po kałużach.'},{t:'Wiatr. Wszystko, co lekkie, odlatuje.'},
+    {t:'Śnieg. Chodźcie wielkimi krokami.'},{t:'Upał. Szukajcie cienia.'},{t:'Tęcza. Następny rzut ma +1.'},{t:'Deszcz żelków! Każdy łapie na niby tyle, ile ma lat.'}]}};
+function tableHtml(k){ const T=TABLES[k], n=tabHit[k]; return `<div class="rtab"><h4>${esc(T.label)} (k${T.die})</h4><div class="rrow"><button class="rbtn dark" data-troll="${k}">🎲 Rzuć k${T.die}</button></div><ol>${T.list.map((x,i)=>`<li class="${n===i+1?'on':''}">${esc(x.t)}</li>`).join('')}</ol></div>`; }
+function takeLoot(x){ if(x.gold) rpg.gold+=x.gold; if(x.item) rpg.items.push(x.item); }
+
+/* ---------- Sklep ---------- */
+const RPG_SHOP=[
+  ['🥪','Kanapka bohatera',2,'Zjedz ją, a wróci 1 serduszko.'],
+  ['🪢','Lina',3,'+1, gdy się wspinacie albo coś ciągniecie.'],
+  ['🔦','Latarka',3,'+1 w ciemności i w jaskiniach.'],
+  ['🧪','Mikstura serduszek',5,'Rzuć k4. Tyle serduszek wraca do drużyny.'],
+  ['🍀','Szczęśliwy kamyk',6,'Wyrzuć go do rzeki i powtórz jeden rzut.'],
+  ['🍳','Tarcza z pokrywki',8,'+1 do obrony w każdej walce.'],
+  ['🧤','Rękawice siłacza',10,'+1 do rzutów na Siłę.'],
+  ['🎩','Kapelusz mędrca',10,'+1 do rzutów na Spryt.'],
+  ['📿','Naszyjnik przyjaźni',10,'+1 do rzutów na Serce.']];
+const itemInfo=n=>(RPG_SHOP.find(x=>x[1]===n)||[])[3];
+const USABLE={'Kanapka bohatera':()=>1,'Mikstura serduszek':()=>rollN(4)};
+function rShop(){
+  const use=[...new Set(rpg.items)].filter(x=>USABLE[x]);
+  return `<div class="rcard"><h3>Sakiewka</h3><p>Trzymajcie prawdziwe „monety” (klocki, żetony, guziki) w woreczku. Dziecko liczy je i samo płaci.</p>
+    <div class="rrow"><span class="gold">🪙 ${rpg.gold}</span><button class="rbtn" data-gold="-1" aria-label="odejmij monetę">−1</button><button class="rbtn" data-gold="1">+1</button><button class="rbtn" data-gold="5">+5</button></div>
+    <p>5 monet za ukończoną przygodę, 2 za szybką. Po walce rzut k10 w tabeli skarbów.</p></div>
+  ${use.length?`<div class="rcard"><h3>Użyj z plecaka</h3><div class="rrow">${use.map(x=>`<button class="rbtn dark" data-use="${esc(x)}">${RPG_SHOP.find(y=>y[1]===x)[0]} ${esc(x)} (${rpg.items.filter(y=>y===x).length})</button>`).join('')}</div></div>`:''}
+  <div class="rcard"><h3>Sklep pod Smoczym Ogonem</h3><p>Sprzedawcę grasz Ty, najlepiej śmiesznym głosem. Można się targować: Serce 4+ i cena spada o 1.</p>
+    <div class="rshop">${RPG_SHOP.map(([ic,n,c,d],i)=>`<div><span style="font-size:30px">${ic}</span><p><b>${n}</b><br>${d}</p><button class="rbtn ${rpg.gold>=c?'dark':''}" data-buy="${i}">${c} 🪙</button></div>`).join('')}</div></div>`;
 }
 
 /* ---------- Drużyna ---------- */
 function rTeam(){
-  const seg=(i,attr,cur,skip)=>['sila','spryt','serce'].filter(s=>s!==skip).map(s=>`<button data-${attr}="${i}" data-s="${s}" class="${cur===s?'on':''}">${R_ICON[s]} ${R_NAME[s]}</button>`).join('');
   const hs=rpg.heroes.map((h,i)=>{ const L=lvl(h), prev=LV[L-1], nx=LV[L], pct=nx==null?100:Math.round((h.stars-prev)/(nx-prev)*100);
     return `<div class="hero ${h.active?'':'off'}">
       <div class="hhead"><button class="hpic" data-hphoto="${i}" aria-label="zdjęcie bohatera">${h.photo&&THUMBS.get(h.photo)?`<img src="${THUMBS.get(h.photo)}" alt="">`:'📷'}</button>
@@ -3398,22 +3659,26 @@ function rTeam(){
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="rrow"><button class="rbtn" data-hstar="${i}" data-n="-1" aria-label="odejmij gwiazdkę">−⭐</button><button class="rbtn dark" data-hstar="${i}" data-n="1">+⭐ Gwiazdka</button></div></div>
       ${h.titles.length?`<div>${h.titles.map(t=>`<span class="chip">🏅 ${esc(t)}</span>`).join('')}</div>`:''}
-      <div><h4 style="margin-top:0">Najlepsza cecha</h4><div class="seg">${seg(i,'hbest',h.best)}</div></div>
-      ${L>=3?`<div><h4 style="margin-top:0">Druga mocna cecha</h4><div class="seg">${seg(i,'hbest2',h.best2,h.best)}</div></div>`:''}
+      <div><h4 style="margin-top:0">${cls(h)?`${cls(h).icon} ${cls(h).name}`:'Klasa'}</h4>
+        ${cls(h)&&clsOpen!==h.id?`<p class="abil"><b>${cls(h).ab}</b> (raz w każdej walce). ${cls(h).abT}</p><button class="rbtn" data-hclsopen="${h.id}">Zmień klasę</button>`
+        :`<p>Klasa decyduje, która cecha ma dużą kość. Wybierzcie albo rzućcie k6.</p><div class="cls">${CLASSES.map((c,n)=>`<button data-hcls="${i}" data-v="${c.k}" class="${h.cls===c.k?'on':''}">${n+1}. ${c.icon} ${c.name}</button>`).join('')}</div><div class="rrow" style="margin-top:8px"><button class="rbtn" data-hclsroll="${i}">🎲 Wylosuj k6</button></div>`}</div>
+      <div><h4 style="margin-top:0">Kości bohatera</h4>${upsLeft(h)>0?`<p><b>Kość rośnie!</b> Wybierz, która cecha dostanie większą kość${upsLeft(h)>1?` (zostało wyborów: ${upsLeft(h)})`:''}.</p>`:''}
+        <div class="trow">${TRAITS.map(tr=>upsLeft(h)>0&&dieOf(h,tr)<12?`<button class="grow" data-hup="${i}" data-s="${tr}">${R_ICON[tr]} k${dieOf(h,tr)} ➜ k${dieOf(h,tr)+2}</button>`:`<div>${R_ICON[tr]} ${R_NAME[tr]} ${dieSvg(dieOf(h,tr),null,'dmini')}</div>`).join('')}</div></div>
       ${L>=4?`<div><h4 style="margin-top:0">Supermoc</h4><div class="rrow"><input type="text" data-hpower="${i}" placeholder="np. lata, rozmawia ze zwierzętami" value="${esc(h.power)}" style="flex:1"><button class="rbtn ${h.powerUsed?'':'dark'}" data-hpused="${i}">${h.powerUsed?'Już użyta':'Gotowa'}</button></div></div>`:''}
       <div class="rrow"><span class="hearts">${Array.from({length:maxH(h)},(_,k)=>`<button data-hheart="${i}" data-k="${k}" class="${k<h.hearts?'':'off'}" aria-label="serduszko">❤️</button>`).join('')}</span>
         <button class="rbtn ${h.active?'dark':''}" data-hact="${i}" style="margin-left:auto">${h.active?'✓ Gra dziś':'Odpoczywa'}</button>
         <button class="rbtn warn" data-hdel="${i}">${armed==='h'+i?'Na pewno usunąć?':'Usuń'}</button></div></div>`; }).join('');
   const tags=(arr,k)=>arr.map((x,i)=>`<span class="tag">${esc(x)}<button data-tdel="${k}" data-i="${i}" aria-label="usuń">×</button></span>`).join('')||'<p>Na razie pusto.</p>';
-  return `<div class="rcard"><h3>Bohaterowie</h3><p>Każda ulubiona zabawka może być bohaterem. Zaznacz, kto gra dziś. Reszta odpoczywa w zamku i zachowuje swoje gwiazdki.</p>${hs||'<p>Dodaj pierwszego bohatera. Najlepsza cecha daje +1 do rzutu.</p>'}
-      <button class="rbtn dark" data-hadd>+ Dodaj bohatera</button></div>
+  return `<div class="rcard"><h3>Bohaterowie</h3><p>Każda ulubiona zabawka może być bohaterem. Zaznacz, kto gra dziś. Reszta odpoczywa w zamku i zachowuje swoje gwiazdki.</p>${hs||'<p>Dodaj pierwszego bohatera. Wybierz mu klasę, a dostanie swoje trzy kości.</p>'}
+      <div class="rrow"><button class="rbtn dark" data-hadd>+ Dodaj bohatera</button><button class="rbtn" data-sheet>🖨️ Karta bohatera do druku</button></div></div>
     <div class="rcard"><h3>Gwiazdki i poziomy</h3><p>2 ⭐ za ukończoną przygodę (1 ⭐ za szybką), 1 ⭐ za świetny pomysł, dobry uczynek albo odwagę.</p>
       <ul>${LV.map((x,k)=>`<li><b>Poziom ${k+1}, ${x} ⭐: ${LV_NAME[k]}.</b> ${LV_PERK[k]}</li>`).join('')}</ul></div>
     <div class="rcard"><h3>Przyjaciele</h3><p>Każdy przyjaciel, który pomaga w danej chwili, daje +1. Zostają z drużyną na kolejne przygody.</p>${tags(rpg.friends,'friends')}
       <div class="rrow"><input type="text" id="addFriend" placeholder="Nowy przyjaciel" style="flex:1"><button class="rbtn" data-tadd="friends">Dodaj</button></div></div>
-    <div class="rcard"><h3>Przedmioty</h3><p>Pasujący przedmiot daje +1.</p>${tags(rpg.items,'items')}
+    <div class="rcard"><h3>Plecak</h3><p>Pasujący przedmiot daje +1. Monety i zakupy są w zakładce Sklep.</p><p class="gold">🪙 ${coinsPl(rpg.gold)}</p>${tags(rpg.items,'items')}
+      ${[...new Set(rpg.items)].filter(x=>itemInfo(x)).map(x=>`<p><b>${esc(x)}:</b> ${esc(itemInfo(x))}</p>`).join('')}
       <div class="rrow"><input type="text" id="addItem" placeholder="Nowy przedmiot" style="flex:1"><button class="rbtn" data-tadd="items">Dodaj</button></div></div>
-    <div class="rcard"><h3>Odpoczynek</h3><p>Przed nową sesją: wszystkie serduszka wracają, a supermoce są znów gotowe. Gwiazdki, przyjaciele i przedmioty zostają.</p>
+    <div class="rcard"><h3>Odpoczynek</h3><p>Przed nową sesją: wszystkie serduszka wracają, a supermoce, umiejętności i kości losu są znów gotowe. Gwiazdki, przyjaciele i przedmioty zostają.</p>
       <button class="rbtn dark" data-rrest>😴 Odpocznijcie</button></div>`;
 }
 
@@ -3523,7 +3788,7 @@ function rView(){
 /* ---------- Historia (recap for the family or a new player) ---------- */
 function storyText(){
   const hs=rpg.heroes.filter(h=>h.name), out=[];
-  if(hs.length) out.push('Drużyna: '+hs.map(h=>`${h.name}${h.toy?` (${h.toy})`:''}, poziom ${lvl(h)}${h.titles.length?`, ${h.titles.join(', ')}`:''}`).join('; ')+'.');
+  if(hs.length) out.push('Drużyna: '+hs.map(h=>`${h.name}${h.toy?` (${h.toy})`:''}, ${cls(h)?cls(h).name.toLowerCase()+', ':''}poziom ${lvl(h)}${h.titles.length?`, ${h.titles.join(', ')}`:''}`).join('; ')+'.');
   ADVENTURES.forEach((a,i)=>{ const p=rpg.prog[a.id];
     if(rpg.done[a.id]) out.push(`${a.quick?'Szybka przygoda':'Przygoda '+(i+1)}, „${a.title}”. ${a.recap}`);
     else if(p&&(p.sceneMax>0||p.scene>=0)){ const s=a.scenes[p.sceneMax||0]; out.push(`Teraz trwa przygoda „${a.title}”. Drużyna doszła do sceny „${s.title}” (${placeName(s.place)}).`); } });
@@ -3547,7 +3812,7 @@ function rStory(){
     <div class="rcard"><h3>Dla nowego gracza</h3><ul>
       <li>Każdy gracz ma swojego bohatera: zabawkę, którą sam wybiera. Dodaj go w zakładce Drużyna i zrób mu zdjęcie albo narysuj.</li>
       <li>Nowy bohater dołącza w pierwszej scenie następnej przygody. Wymyślcie razem, skąd się wziął: zgubił się w lesie, przypłynął statkiem albo przyleciał na smoku.</li>
-      <li>Mówisz, co robi Twój bohater. Gdy wynik jest niepewny, rzucasz kostką: 3+, 4+ albo 5+. Mocna cecha, przyjaciel i pasujący przedmiot dają po +1.</li>
+      <li>Mówisz, co robi Twój bohater. Gdy wynik jest niepewny, rzucasz kością swojej cechy (Siła, Spryt albo Serce) i sprawdzasz, czy wypadło dość dużo: 3+, 4+ albo 5+. Przyjaciel i pasujący przedmiot dają po +1.</li>
       <li>Nikt nie ginie i nikt nie przegrywa. Porażka to tylko zabawny zwrot akcji.</li>
       <li>Nowy bohater zaczyna od poziomu 1, ale może korzystać z przyjaciół i przedmiotów całej drużyny.</li></ul></div>`;
 }
@@ -3556,7 +3821,8 @@ function rRules(){ return `<div class="rcard"><h3>Zasady na jednej karcie</h3>${
 function rTips(){ return `<div class="rcard"><h3>Porady dla Mistrza Gry</h3>${rList(TIPS)}</div>`; }
 function rIdeas(){
   return `<div class="rcard"><h3>Pomysły na szybko</h3><p>Gdy dziecko pójdzie w inną stronę niż scenariusz, wylosuj coś tutaj.</p><div class="gen">
-    ${Object.entries(GEN).map(([k,g])=>`<div><h4>${esc(g.label)}</h4><div class="rrow"><div class="out" style="flex:1">${esc(genOut[k]||'…')}</div><button class="rbtn dark" data-gen="${k}">Losuj</button></div></div>`).join('')}</div></div>`;
+    ${Object.entries(GEN).map(([k,g])=>`<div><h4>${esc(g.label)}</h4><div class="rrow"><div class="out" style="flex:1">${esc(genOut[k]||'…')}</div><button class="rbtn dark" data-gen="${k}">Losuj</button></div></div>`).join('')}</div></div>
+  <div class="rcard"><h3>Tabele do rzutów</h3><p>Rzućcie prawdziwą kością i znajdźcie numer na liście albo rzućcie tutaj.</p>${Object.keys(TABLES).map(tableHtml).join('')}</div>`;
 }
 
 /* ---------- photos: add, export, import ---------- */
@@ -3631,30 +3897,53 @@ $('#rpg').addEventListener('click',e=>{
   else if(b=g('data-rgo')){ const a=adv(), pr=prog(); pr.scene=Math.max(-1,Math.min(a.scenes.length-1,+q(b,'data-rgo'))); pr.sceneMax=Math.max(pr.sceneMax||0,pr.scene);
     if(pr.scene>=0&&markSeen(a.scenes[pr.scene].place,a.id)){ const p=P(a.scenes[pr.scene].place); flash=`🗺️ Nowe miejsce na mapie: ${p.icon} ${p.name}!`; tone(880,.18,'triangle'); }
     $('#rpg').scrollTop=0; }
-  else if(g('data-rrestart')){ if(armed==='restart'){ rpg.prog[adv().id]={scene:-1,sceneMax:0,prep:[]}; } else { armed='restart'; keepArm=true; } }
+  else if(g('data-rrestart')){ if(armed==='restart'){ if(rpg.fight&&rpg.fight.adv===adv().id) rpg.fight=null; rpg.prog[adv().id]={scene:-1,sceneMax:0,prep:[]}; } else { armed='restart'; keepArm=true; } }
   else if(g('data-rsay')){ sayPl(adv().scenes[prog().scene].read.replace(/[„”]/g,'')); return; }
-  else if(b=g('data-rroll')){ rpg.dTarget=+q(b,'data-rroll'); rpg.tab='dice'; dieVal=0; dieMsg=''; $('#rpg').scrollTop=0; }
+  else if(b=g('data-rroll')){ rpg.dTarget=+q(b,'data-rroll'); rpg.tab='dice'; dieVal=0; dieMsg=''; fateFor=''; pickTrait(heroById(rpg.dHero)&&heroById(rpg.dHero).active?rpg.dHero:(party()[0]||{}).id||'',q(b,'data-s')||''); $('#rpg').scrollTop=0; }
   else if(b=g('data-rgain')){ const k=q(b,'data-rgain')==='item'?'items':'friends', v=q(b,'data-v'); if(!rpg[k].includes(v)){ rpg[k].push(v); tone(784,.15,'triangle'); } }
   else if(b=g('data-prep')){ const i=+q(b,'data-prep'), pr=prog(); pr.prep=b.checked?[...new Set([...pr.prep,i])]:pr.prep.filter(x=>x!==i); saveRpg(); const h=$('#rpg .prep h3'); if(h) h.textContent=`Przygotowanie (${pr.prep.length}/${adv().prep.length})`; return; }
   else if(g('data-rfinish')){ const a=adv(), act=rpg.heroes.filter(h=>h.active), ups=[];
-    rpg.done[a.id]=today();
+    rpg.done[a.id]=today(); rpg.gold+=a.quick?2:5; rpg.fight=null; rpg.heroes.forEach(h=>{ h.fateUsed=false; });
     act.forEach(h=>{ if(a.reward&&!h.titles.includes(a.reward)) h.titles.push(a.reward); const u=addStars(h,a.stars||2); if(u) ups.push(u); });
-    flash=`🏆 Przygoda „${a.title}” ukończona!`+(act.length?` Każdy bohater dostaje ${a.stars||2} ⭐ i tytuł „${a.reward}”.`:'')+(ups.length?' '+ups.join(' '):'');
+    flash=`🏆 Przygoda „${a.title}” ukończona!`+(act.length?` Każdy bohater dostaje ${a.stars||2} ⭐ i tytuł „${a.reward}”.`:'')+` Drużyna dostaje ${coinsPl(a.quick?2:5)}.`+(ups.length?' '+ups.join(' '):'');
     fanfare(); sayPl(flash.replace(/[^\p{L}\p{N}\s.,!:„”-]/gu,'').replace(/[„”]/g,'')); $('#rpg').scrollTop=0; }
-  else if(b=g('data-rtarget')){ rpg.dTarget=+q(b,'data-rtarget'); }
+  else if(b=g('data-rtarget')){ rpg.dTarget=+q(b,'data-rtarget'); fateFor=''; }
+  else if(b=g('data-dhero')){ const id=q(b,'data-dhero'), h=heroById(id); pickTrait(id,h?(rpg.dTrait||bestTrait(h)):''); dieVal=0; dieMsg=''; fateFor=''; }
+  else if(b=g('data-dtrait')){ pickTrait(rpg.dHero,q(b,'data-s')); dieVal=0; dieMsg=''; fateFor=''; }
+  else if(b=g('data-ddie')){ rpg.dDie=+q(b,'data-ddie'); rpg.dTrait=''; dieVal=0; dieMsg=''; fateFor=''; }
+  else if(g('data-fate')){ rollFate(); return; }
+  /* fight */
+  else if(g('data-fstart')){ startFight(); }
+  else if(g('data-finit')){ const F=fightHere(); if(!F) return; let a,m; do{ a=rollN(20); m=rollN(20); }while(a===m);
+    F.first=a>m?'team':'foe'; F.msg=`Drużyna: ${a}. Potwór: ${m}. ${a>m?'Zaczyna drużyna!':'Zaczyna potwór! Najpierw jego ruch.'}`; tone(a>m?784:330,.2,'triangle'); }
+  else if(b=g('data-fatk')){ attack(rpg.heroes[+q(b,'data-fatk')],q(b,'data-s')); }
+  else if(b=g('data-fdef')){ defend(rpg.heroes[+q(b,'data-fdef')]); }
+  else if(b=g('data-fab')){ useAbility(rpg.heroes[+q(b,'data-fab')]); }
+  else if(b=g('data-fhit')){ const n=+q(b,'data-fhit'); foeHit(n,n>0?`Zdejmijcie ${bricks(n)}.`:'Jeden klocek wraca na wieżę.'); }
+  else if(g('data-floot')){ const F=fightHere(); if(!F||F.loot) return; const n=rollN(10), x=TABLES.loot.list[n-1]; takeLoot(x); F.loot=`wypadło ${n}: ${x.t}${/[.!]$/.test(x.t)?'':'.'}`; fanfare(); }
+  /* tables, shop */
+  else if(b=g('data-troll')){ const k=q(b,'data-troll'); tabHit[k]=rollN(TABLES[k].die); const x=TABLES[k].list[tabHit[k]-1]; tone(660,.1,'triangle'); sayPl(`${NUMWORDS.pl(tabHit[k],'nom')}. ${x.t}`); }
+  else if(b=g('data-gold')){ rpg.gold=Math.max(0,rpg.gold+ +q(b,'data-gold')); tone(988,.1,'triangle'); }
+  else if(b=g('data-buy')){ const [ic,n,c]=RPG_SHOP[+q(b,'data-buy')]; if(rpg.gold<c) flash=`Brakuje jeszcze: ${coinsPl(c-rpg.gold)}. ${n} poczeka.`; else { rpg.gold-=c; rpg.items.push(n); flash=`${ic} ${n} jest w plecaku. Zostało w sakiewce: ${rpg.gold}.`; tone(988,.15,'triangle'); } $('#rpg').scrollTop=0; }
+  else if(b=g('data-use')){ const n=q(b,'data-use'), i=rpg.items.indexOf(n); if(i<0) return;
+    if(!party().some(h=>h.hearts<maxH(h))) flash='Wszyscy mają komplet serduszek. Zachowajcie to na później.';
+    else { const v=USABLE[n](), got=heal(v); rpg.items.splice(i,1); flash=`${n}: ${n==='Mikstura serduszek'?`k4 pokazuje ${v}. `:''}Wraca serduszek: ${got}.`; tone(784,.2,'sine'); } $('#rpg').scrollTop=0; }
+  else if(g('data-sheet')){ window.open('druk/karta-bohatera.html','_blank'); return; }
   else if(b=g('data-rbonus')){ rpg.dBonus=+q(b,'data-rbonus'); }
   else if(g('data-rdie')){ saveRpg(); rollDie(); return; }
-  else if(g('data-hadd')){ rpg.heroes.push({id:uid('h'),name:'',toy:'',best:'sila',best2:'',hearts:3,stars:0,titles:[],active:true,photo:'',power:'',powerUsed:false}); }
+  else if(g('data-hadd')){ rpg.heroes.push({id:uid('h'),name:'',toy:'',best:'sila',best2:'',cls:'',ups:[],hearts:3,stars:0,titles:[],active:true,photo:'',power:'',powerUsed:false}); }
   else if(b=g('data-hphoto')){ const h=rpg.heroes[+q(b,'data-hphoto')]; pickPhoto({kind:'hero',hero:h.id}); return; }
-  else if(b=g('data-hbest')){ const h=rpg.heroes[+q(b,'data-hbest')]; h.best=q(b,'data-s'); if(h.best2===h.best) h.best2=''; }
-  else if(b=g('data-hbest2')){ rpg.heroes[+q(b,'data-hbest2')].best2=q(b,'data-s'); }
+  else if(b=g('data-hcls')){ setClass(rpg.heroes[+q(b,'data-hcls')],q(b,'data-v')); clsOpen=''; }
+  else if(b=g('data-hclsopen')){ clsOpen=q(b,'data-hclsopen'); }
+  else if(b=g('data-hclsroll')){ const n=rollN(6), c=CLASSES[n-1]; setClass(rpg.heroes[+q(b,'data-hclsroll')],c.k); clsOpen=''; flash=`🎲 Wypadło ${n}: ${c.icon} ${c.name}!`; tone(784,.15,'triangle'); }
+  else if(b=g('data-hup')){ const h=rpg.heroes[+q(b,'data-hup')], tr=q(b,'data-s'); if(upsLeft(h)>0&&dieOf(h,tr)<12){ h.ups.push(tr); flash=`${h.name||'Bohater'}: ${R_NAME[tr]} rośnie do k${dieOf(h,tr)}!`; fanfare(); } }
   else if(b=g('data-hstar')){ const h=rpg.heroes[+q(b,'data-hstar')], n=+q(b,'data-n'); const u=addStars(h,n);
     if(u){ flash=u; fanfare(); sayPl(u.replace(/[^\p{L}\p{N}\s.,!:()-]/gu,'')); } else if(n>0) tone(988,.15,'triangle'); }
   else if(b=g('data-hpused')){ const h=rpg.heroes[+q(b,'data-hpused')]; h.powerUsed=!h.powerUsed; }
   else if(b=g('data-hact')){ const h=rpg.heroes[+q(b,'data-hact')]; h.active=!h.active; }
   else if(b=g('data-hheart')){ const h=rpg.heroes[+q(b,'data-hheart')], k=+q(b,'data-k'); h.hearts=h.hearts===k+1?k:k+1; tone(h.hearts>k?660:330,.12,'triangle'); }
   else if(b=g('data-hdel')){ const i=+q(b,'data-hdel'); if(armed==='h'+i) rpg.heroes.splice(i,1); else { armed='h'+i; keepArm=true; } }
-  else if(g('data-rrest')){ rpg.heroes.forEach(h=>{ h.hearts=maxH(h); h.powerUsed=false; }); flash='Wszyscy odpoczęli. Serduszka i supermoce są gotowe.'; tone(660,.15,'triangle'); }
+  else if(g('data-rrest')){ rpg.heroes.forEach(h=>{ h.hearts=maxH(h); h.powerUsed=h.abUsed=h.fateUsed=false; }); flash='Wszyscy odpoczęli. Serduszka, supermoce i kości losu są gotowe.'; tone(660,.15,'triangle'); }
   else if(b=g('data-tdel')){ rpg[q(b,'data-tdel')].splice(+q(b,'data-i'),1); }
   else if(b=g('data-tadd')){ const k=q(b,'data-tadd'), inp=$(k==='friends'?'#addFriend':'#addItem'), v=inp.value.trim(); if(!v) return; rpg[k].push(v); }
   else if(b=g('data-gen')){ const k=q(b,'data-gen'), L=GEN[k].list; let v; do{ v=L[Math.floor(Math.random()*L.length)]; }while(L.length>1&&v===genOut[k]); genOut[k]=v; tone(660,.1,'triangle'); }
