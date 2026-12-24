@@ -16,17 +16,19 @@ const page=(inner,cls='')=>`<section class="${cls}">${inner}</section>`;
 
 const worldPages=()=>page(svg(VB,worldArt(),'sheet'))+page(svg(VB,worldArt(),'sheet bw'));
 
-/* ---------- the big map: one A4 page per land (see kartki.js), an empty page and the clouds ---------- */
-const {KARTKI,kartka,pagesOf,PW,PH}=require('./kartki.js');
-const sheet=(body,tip)=>page(svg(`0 0 ${PW} ${PH}`,body,'sheet')+`<p class="side">${tip}</p>`);
-const CUT='Odetnij białe brzegi i doklej z dowolnej strony. Drukuj w rozmiarze 100%.';
+/* ---------- the big map: an overview, one A4 page per part (see kartki.js) and the clouds ---------- */
+const {KARTKI,kartka,view,pagesOf,PW,PH,BW}=require('./kartki.js');
+const sheet=(body,box,tip)=>page(svg(box.join(' '),body,'sheet old')+`<p class="side">${tip}</p>`);
 const bigMapPages=()=>{
   const missing=Object.keys(PLACES).filter(k=>!KARTKI.some(K=>K.at.some(q=>q[0]===k))); if(missing.length) throw new Error('Places without a page: '+missing);
   const cloud=`<div>${svg('-82 -76 164 138',M.cloudShape(0,0)+'<text x="0" y="26" text-anchor="middle" font-size="58" font-weight="800" fill="#c8bfae">?</text>')}</div>`;
-  return KARTKI.map((K,i)=>{
+  const cols=Math.max(...KARTKI.map(K=>K.col))+1, rows=Math.max(...KARTKI.map(K=>K.row))+1;
+  const plan=`<div class="plan" style="grid-template-columns:repeat(${cols},1fr)">${Array.from({length:cols*rows},(_,n)=>{ const i=KARTKI.findIndex(K=>K.row*cols+K.col===n); return `<span>${i<0?'':`<b>${i+1}</b> ${KARTKI[i].name}`}</span>`; }).join('')}</div>`;
+  return page(title('Kraina','Tak układa się kartki. Zacznijcie od kartki 1 i doklejajcie następne, kiedy chcecie.')+svg([BW.x,BW.y,BW.w,BW.h].join(' '),view(BW.x,BW.y,BW.w,BW.h,PLACES,1.4).replace(/class="place"/g,''),'old over')+plan)+
+  KARTKI.map((K,i)=>{ const {box,body}=kartka(K,PLACES);
     const adv=long.filter(a=>{ const n=pagesOf(a); return i?n.includes(i):n.length===1; }).map(a=>{ const more=pagesOf(a).filter(n=>n&&n!==i); return `„${a.title}”`+(more.length?` (potrzebna też kartka ${more.map(n=>n+1).join(' i ')})`:''); });
-    return sheet(kartka(K,PLACES),`<b>Kartka ${i+1}: ${K.name}.</b> ${i?'Dodatek do kartki 1.':'Od niej zaczynacie.'} Przygody: ${adv.join(', ')}. ${CUT}`);
-  }).join('')+sheet(kartka({corners:[[260,170],[1130,160],[1130,840],[260,840]]},PLACES),`<b>Nowa kraina:</b> narysuj, co tu jest. ${CUT}`)+
+    return sheet(body,box,`<b>Kartka ${i+1}: ${K.name}.</b> Przygody: ${adv.join(', ')}. Odetnij białe brzegi. Drukuj w rozmiarze 100%.`);
+  }).join('')+
   [0,1].map(()=>page(title('Chmury odkrywców','Wytnij i połóż na nieodkrytych miejscach dużej mapy. Gdy drużyna dotrze do miejsca, zdejmij chmurę.')+`<div class="clouds">${cloud.repeat(12)}</div>`)).join('');
 };
 
@@ -90,20 +92,21 @@ section{width:297mm;height:209.8mm;padding:8mm 10mm;overflow:hidden;break-after:
 header{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:8mm;line-height:1}header b{font-size:9mm;font-weight:800;white-space:nowrap}header span{font-size:4.2mm;font-weight:600}
 .map{flex:1;min-height:0;max-width:100%;border:1mm solid ${INK};border-radius:4mm}
 .sheet{flex:none;width:268.7mm;height:190mm;display:block}
+.old{font-family:Almendra,'Baloo 2',serif}.over{width:277mm;flex:none;border:.7mm solid ${INK}}.plan{width:277mm;flex:1;display:grid;gap:1.5mm;align-items:stretch;font-size:4.2mm;font-weight:600}.plan span{border:.4mm solid ${INK};border-radius:2mm;display:flex;gap:2mm;align-items:center;justify-content:center}.plan b{color:#d9574a;font-size:6mm}
 .sheet.bw{outline:.25mm dashed #b9b2aa}
 .adv .map{width:277mm;flex:none}
 footer{width:100%;flex:1;display:flex;gap:4mm;align-items:center;font-size:4mm;font-weight:600}footer span{flex:1;border-bottom:.4mm dashed ${INK};white-space:nowrap}footer b{display:inline-grid;place-items:center;width:5.5mm;height:5.5mm;border-radius:50%;background:#d9574a;color:#fff;font-weight:800}
 .side{margin:0;font-size:3.2mm;font-weight:600}
-.clouds{width:100%;flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);place-items:center}.clouds svg{width:62mm;display:block}
+.clouds{width:100%;flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);place-items:center}.clouds svg{width:46mm;display:block}
 .bw [fill]:not([fill="none"]):not([fill="${INK}"]):not(text){fill:#fff}.bw [stroke]:not([stroke="none"]):not(text):not([stroke="${INK}"]){stroke:#b9b2aa}.bw [stroke-width="62"],.bw [stroke-width="34"],.bw [stroke-width="14"],.bw [stroke-width="12"]:not(text),.bw [stroke-width="10"],.bw [stroke-width="7.5"],.bw [stroke-width="6"]:not([stroke="${INK}"]),.bw [stroke-width="5.5"],.bw [stroke="#c5bbae"]{stroke:#fff!important}.bw text[font-size="76"]{fill:#fff}.bw [opacity]{opacity:0}`;
-const doc=b=>`<!doctype html><html lang="pl"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=block"><style>${CSS}</style><body>${b}</body></html>`;
+const doc=b=>`<!doctype html><html lang="pl"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Almendra:wght@700&display=block"><style>${CSS}</style><body>${b}</body></html>`;
 
 (async()=>{
   const b=await chromium.launch(process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{}), pg=await b.newPage();
   for(const [f,body] of [['mapa-krainy',worldPages()],['mapa-z-kartek',bigMapPages()],['mapy-przygod',long.filter(a=>LAY[a.id]).map(adventureMap).join('')]]){
     await pg.setContent(doc(body),{waitUntil:'load'}); await pg.evaluate(()=>document.fonts.ready);
     if(!await pg.evaluate(()=>[...document.fonts].some(x=>x.family.includes('Baloo')&&x.status==='loaded'))) throw new Error('The Baloo 2 font did not load');
-    const cut=await pg.evaluate(()=>[...document.querySelectorAll('.place')].filter(g=>{ const a=g.getBoundingClientRect(), b=g.closest('svg').getBoundingClientRect(), m=b.width*.02; return a.left<b.left+m||a.right>b.right-m||a.top<b.top+m||a.bottom>b.bottom-m; }).map(g=>g.dataset.name));
+    const cut=await pg.evaluate(()=>[...document.querySelectorAll('.place')].filter(g=>{ const a=g.getBoundingClientRect(), b=g.closest('svg').getBoundingClientRect(), m=b.width*.02; if(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom) return false; return a.left<b.left+m||a.right>b.right-m||a.top<b.top+m||a.bottom>b.bottom-m; }).map(g=>g.dataset.name));
     if(cut.length) throw new Error('Too close to a page edge: '+cut);
     const file=path.join(__dirname,f+'.pdf'); await pg.pdf({path:file,preferCSSPageSize:true,printBackground:true}); console.log(f,Math.round(fs.statSync(file).size/1024)+' KB');
   }
