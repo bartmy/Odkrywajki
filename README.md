@@ -26,6 +26,7 @@ Use Przygody → Album → "Zapisz kopię" now and then to save one backup file 
 
 ## Printable maps
 `mapa.js` holds the map drawings (the world and one picture per place). `mapy/*.pdf` are the printable maps, built from it and from PLACES in `index.html`.
+The big map is one A4 page per land, described in `mapy/kartki.js`: page 1 (the castle) is the start, the others are expansions, and any page fits on any side of any other. No place may touch a page edge; the build stops if one does.
 After changing any of these, rebuild with `node mapy/build.js` (needs Playwright with Chromium and internet for the font).
 
 ## Printable hero sheet
