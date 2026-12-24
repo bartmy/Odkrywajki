@@ -326,8 +326,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .lvl b{font-size:18px}
 .bar{height:12px;border-radius:6px;background:#e2e7ef;overflow:hidden}
 .bar i{display:block;height:100%;background:#ffc83d}
-.rmap{width:100%;aspect-ratio:1400/990;height:auto;display:block;border-radius:16px;margin-top:8px}
-.rmap.adding{outline:4px dashed #2f8cff;outline-offset:2px}
+.rmapbox{overflow-x:auto;border-radius:16px;margin-top:8px;-webkit-overflow-scrolling:touch}
+.rmap{width:max(100%,1500px);aspect-ratio:4200/1980;height:auto;display:block}
+.rmap.adding{outline:4px dashed #2f8cff;outline-offset:-4px}
 .rmap [data-mplace]{cursor:pointer}
 .icons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .icons button{width:48px;height:48px;border-radius:12px;background:#eef1f6;font-size:26px}
@@ -2455,32 +2456,32 @@ applyText();
 const R_ICON={sila:'💪',spryt:'💡',serce:'❤️'};
 const R_NAME={sila:'Siła',spryt:'Spryt',serce:'Serce'};
 const R_COL={sila:'#ffe1d6',spryt:'#fff3c4',serce:'#ffe0ea'};
-/* x,y = position on the world map (the lands themselves and the drawing of every place are in mapa.js); def = suggested place in the house */
-const MAP=MapArt.WORLD;
+/* x,y = position on the world map (the land is drawn in mapy/kartki.js, the picture of every place in mapa.js); def = suggested place in the house */
+const MAP={x:0,y:0,w:4200,h:1980};   // the picture under it is mapy/mapa-tlo.jpg, made by mapy/build.js
 const PLACES={
-  zamek:   {name:'Zamek',             icon:'🏰', x:520,y:330, def:'salon, zamek z klocków'},
-  las:     {name:'Kręty Las',         icon:'🌲', x:370,y:250, def:'przedpokój, labirynt z płytek magnetycznych'},
-  wioska:  {name:'Wioska nad Rzeką',  icon:'🏘️', x:290,y:390, def:'pokój dzieci, wioska Playmobil'},
-  gora:    {name:'Góra Bohaterów',    icon:'⛰️', x:470,y:150, def:'szuflada z zabawkami, superbohaterowie z Kinder'},
-  jaskinia:{name:'Jaskinia Trolla',   icon:'🪨', x:220,y:180, def:'pod stołem'},
-  laka:    {name:'Słoneczna Łąka',    icon:'🌼', x:650,y:420, def:'dywan w salonie, kwiaty z klocków'},
-  bagno:   {name:'Bagno Żab',         icon:'🐸', x:770,y:520, def:'łazienka, wanna bez wody'},
-  labirynt:{name:'Kamienny Labirynt', icon:'🧱', x:720,y:270, def:'przedpokój, labirynt z klocków albo książek'},
-  smocza:  {name:'Smocza Góra',       icon:'🐉', x:850,y:150, def:'łóżko, góra z poduszek'},
-  port:    {name:'Port',              icon:'⚓', x:480,y:555, def:'kuchnia, łódka z pudełka'},
-  morze:   {name:'Wielkie Morze',     icon:'🌊', x:370,y:640, def:'niebieski koc na podłodze'},
-  malpy:   {name:'Wyspa Małp',        icon:'🌴', x:228,y:592, def:'poduszka na kocu, zwierzątka jako małpy'},
-  mgly:    {name:'Wyspa Mgieł',       icon:'🌫️', x:56, y:512, def:'łazienka albo pokój z zasłoniętym oknem, latarka'},
-  skarb:   {name:'Wyspa Skarbu',      icon:'💰', x:38, y:640, def:'pod łóżkiem albo namiot z koca'},
-  zatoka:  {name:'Zatoka Pingwinów',  icon:'🐧', x:370,y:-105,def:'łazienka albo biały koc na podłodze'},
-  lodowe:  {name:'Lodowe Szczyty',    icon:'🏔️', x:570,y:-150,def:'kanapa, góry z poduszek i białego koca'},
-  grota:   {name:'Kryształowa Grota', icon:'❄️', x:765,y:-95, def:'pod stołem nakrytym prześcieradłem'},
-  pustynia:{name:'Pustynia Klepsydr', icon:'⏳', x:1115,y:230,def:'żółty koc w salonie'},
-  oaza:    {name:'Oaza Wielbłądów',   icon:'🐪', x:1165,y:375,def:'kuchnia, woda i dwa kubki'},
-  wieza:   {name:'Zegarowa Wieża',    icon:'🕰️', x:1085,y:510,def:'pokój dzieci, wieża z klocków'},
-  gniazdo: {name:'Orle Gniazdo',      icon:'🦅', x:1002,y:40,def:'fotel albo kosz na pranie'},
-  chmurna: {name:'Chmurna Wyspa',     icon:'☁️', x:1050,y:-160,def:'łóżko albo poduszki na podłodze'},
-  burza:   {name:'Zamek Burzy',       icon:'⛈️', x:1195,y:-75,def:'przedpokój przy zgaszonym świetle, latarka'}};
+  zamek:   {name:'Zamek',             icon:'🏰', x:2100,y:1480, def:'salon, zamek z klocków'},
+  las:     {name:'Kręty Las',         icon:'🌲', x:1740,y:1290, def:'przedpokój, labirynt z płytek magnetycznych'},
+  wioska:  {name:'Wioska nad Rzeką',  icon:'🏘️', x:1740,y:1720, def:'pokój dzieci, wioska Playmobil'},
+  gora:    {name:'Góra Bohaterów',    icon:'⛰️', x:2470,y:1260, def:'szuflada z zabawkami, superbohaterowie z Kinder'},
+  jaskinia:{name:'Jaskinia Trolla',   icon:'🪨', x:2460,y:1750, def:'pod stołem'},
+  laka:    {name:'Słoneczna Łąka',    icon:'🌼', x:1820,y:710, def:'dywan w salonie, kwiaty z klocków'},
+  bagno:   {name:'Bagno Żab',         icon:'🐸', x:2400,y:720, def:'łazienka, wanna bez wody'},
+  labirynt:{name:'Kamienny Labirynt', icon:'🧱', x:1730,y:330, def:'przedpokój, labirynt z klocków albo książek'},
+  smocza:  {name:'Smocza Góra',       icon:'🐉', x:2420,y:300, def:'łóżko, góra z poduszek'},
+  port:    {name:'Port',              icon:'⚓', x:1180,y:1480, def:'kuchnia, łódka z pudełka'},
+  morze:   {name:'Wielkie Morze',     icon:'🌊', x:760,y:1420, def:'niebieski koc na podłodze'},
+  malpy:   {name:'Wyspa Małp',        icon:'🌴', x:400,y:1410, def:'poduszka na kocu, zwierzątka jako małpy'},
+  mgly:    {name:'Wyspa Mgieł',       icon:'🌫️', x:330,y:1720, def:'łazienka albo pokój z zasłoniętym oknem, latarka'},
+  skarb:   {name:'Wyspa Skarbu',      icon:'💰', x:820,y:1760, def:'pod łóżkiem albo namiot z koca'},
+  zatoka:  {name:'Zatoka Pingwinów',  icon:'🐧', x:340,y:580, def:'łazienka albo biały koc na podłodze'},
+  lodowe:  {name:'Lodowe Szczyty',    icon:'🏔️', x:760,y:310, def:'kanapa, góry z poduszek i białego koca'},
+  grota:   {name:'Kryształowa Grota', icon:'❄️', x:1080,y:640, def:'pod stołem nakrytym prześcieradłem'},
+  pustynia:{name:'Pustynia Klepsydr', icon:'⏳', x:3180,y:1330, def:'żółty koc w salonie'},
+  oaza:    {name:'Oaza Wielbłądów',   icon:'🐪', x:3700,y:1420, def:'kuchnia, woda i dwa kubki'},
+  wieza:   {name:'Zegarowa Wieża',    icon:'🕰️', x:3360,y:1750, def:'pokój dzieci, wieża z klocków'},
+  gniazdo: {name:'Orle Gniazdo',      icon:'🦅', x:3500,y:740, def:'fotel albo kosz na pranie'},
+  chmurna: {name:'Chmurna Wyspa',     icon:'☁️', x:3270,y:370, def:'łóżko albo poduszki na podłodze'},
+  burza:   {name:'Zamek Burzy',       icon:'⛈️', x:3780,y:330, def:'przedpokój przy zgaszonym świetle, latarka'}};
 const ADVENTURES=[{
   id:'kamien',
   title:'Kamień Światła',
@@ -3354,11 +3355,20 @@ async function shrinkPhoto(file){
 
 /* ---------- state ---------- */
 const RPG0={tab:'adv',advId:'kamien',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,dDie:6,dHero:'',dTrait:'',gold:0,fight:null,
-  seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],done:{},albumKind:'all',mapAll:false,mapSel:''};
+  seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],done:{},albumKind:'all',mapAll:false,mapSel:'',mapV:2};
 let rpg;
 const RPG0_KEYS=Object.keys(RPG0);
 const today=()=>new Date().toLocaleDateString('pl-PL');
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* places the family added on the first map (before the big fantasy map): keep them near the same neighbours */
+const OLD_XY={zamek:[520,330],las:[370,250],wioska:[290,390],gora:[470,150],jaskinia:[220,180],laka:[650,420],bagno:[770,520],labirynt:[720,270],smocza:[850,150],port:[480,555],morze:[370,640],malpy:[225,600],mgly:[105,520],skarb:[90,645],zatoka:[370,-105],lodowe:[570,-150],grota:[765,-95],pustynia:[1115,230],oaza:[1165,375],wieza:[1085,510],gniazdo:[1010,-20],chmurna:[1050,-160],burza:[1195,-75]};
+function moveOldPlace(c){
+  const near=Object.entries(OLD_XY).map(([k,[x,y]])=>({k,x,y,d:Math.hypot(x-c.x,y-c.y)+1})).sort((a,b)=>a.d-b.d).slice(0,2), W=near.reduce((s,n)=>s+1/n.d,0);
+  const at=f=>near.reduce((s,n)=>s+f(n)/n.d,0)/W;
+  let x=at(n=>PLACES[n.k].x+(c.x-n.x)*1.6), y=at(n=>PLACES[n.k].y+(c.y-n.y)*1.6);
+  for(let i=0;i<12;i++) Object.values(PLACES).concat(rpg.custom.filter(o=>o!==c&&o.moved)).forEach(p=>{ const d=Math.hypot(x-p.x,y-p.y); if(d<290){ const a=d<1?i:Math.atan2(y-p.y,x-p.x); x=p.x+Math.cos(a)*295; y=p.y+Math.sin(a)*295; } });
+  c.x=Math.round(Math.max(120,Math.min(MAP.w-120,x))); c.y=Math.round(Math.max(120,Math.min(MAP.h-140,y))); c.moved=1;
+}
 function loadRpg(saved){
   rpg=Object.assign({},RPG0,saved||{});
   RPG0_KEYS.forEach(k=>{ if(rpg[k]==null) rpg[k]=JSON.parse(JSON.stringify(RPG0[k])); });
@@ -3367,6 +3377,7 @@ function loadRpg(saved){
     if(p.scene>=0||p.sceneMax>0) ADVENTURES[0].scenes.slice(0,Math.max(p.scene,p.sceneMax)+1).forEach(s=>markSeen(s.place,'kamien'));
     delete rpg.scene; delete rpg.sceneMax; delete rpg.prep; rpg.trailLogged=rpg.trail.length;
   }
+  if((saved||{}).mapV!==2){ rpg.custom.forEach(moveOldPlace); rpg.mapV=2; }
   rpg.custom=rpg.custom.filter(c=>{   // a place the family added by hand that is now built in: keep its notes, photos and date
     const k=Object.keys(PLACES).find(x=>PLACES[x].name.toLowerCase()===String(c.name||'').trim().toLowerCase()); if(!k) return true;
     ['seen','places','placeNotes'].forEach(f=>{ if(rpg[f][c.k]&&!rpg[f][k]) rpg[f][k]=rpg[f][c.k]; delete rpg[f][c.k]; });
@@ -3445,6 +3456,7 @@ function renderRpg(){
   const f={adv:rAdv,dice:rDice,team:rTeam,shop:rShop,map:rMap,log:rLog,album:rAlbum,story:rStory,rules:rRules,ideas:rIdeas,tips:rTips}[rpg.tab]||rAdv;
   $('#rbody').innerHTML=(flash?`<div class="rcard flash">${esc(flash)}</div>`:'')+f()+(viewId?rView():'');
   flash='';
+  placeMap();
   if(viewId) PDB.get('full',viewId).then(src=>{ const im=$('#rfull'); if(im&&src) im.src=src; }).catch(()=>{});
 }
 const thumb=(id,label)=>`<button data-pview="${id}">${THUMBS.get(id)?`<img src="${THUMBS.get(id)}" alt="">`:'📷'}${label?`<span>${esc(label)}</span>`:''}</button>`;
@@ -3690,19 +3702,23 @@ function mapSvg(gm){
   const showAll=gm&&rpg.mapAll, vis=p=>rpg.seen[p.k]||showAll;
   const trail=rpg.trail.map(P).filter(Boolean);
   const mark=p=>{ const on=rpg.mapSel===p.k, drawn=MapArt.ART[p.k];
-    return `<g data-mplace="${p.k}" ${rpg.seen[p.k]?'':'opacity=".6"'}><circle cx="${p.x}" cy="${p.y-6}" r="58" fill="#ffc83d" opacity="${on?.75:0}"/>
-    ${drawn?MapArt.art(p.k,p.x,p.y):`<circle cx="${p.x}" cy="${p.y}" r="31" fill="#fff" stroke="${MapArt.INK}" stroke-width="4"/><text x="${p.x}" y="${p.y+12}" text-anchor="middle" font-size="32">${p.icon}</text>`}
-    ${MapArt.label(p.name,p.x,p.y+(drawn?61:56),25)}</g>`; };
-  return `<svg class="rmap ${mapAdd&&gm?'adding':''}" id="${gm?'rmap':'rmap2'}" viewBox="${MAP.x} ${MAP.y} ${MAP.w} ${MAP.h}" ${gm?'data-rmap':''}>
-    ${MapArt.world()}
-    ${trail.length>1?`<polyline points="${trail.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#d9413a" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`:''}
+    return `<g data-mplace="${p.k}" ${rpg.seen[p.k]?'':'opacity=".6"'}><circle cx="${p.x}" cy="${p.y-10}" r="112" fill="#ffc83d" opacity="${on?.7:0}"/>
+    ${drawn?MapArt.mute(MapArt.art(p.k,p.x,p.y,1.96)):`<circle cx="${p.x}" cy="${p.y}" r="60" fill="#fff8e6" stroke="${MapArt.INK}" stroke-width="7"/><text x="${p.x}" y="${p.y+22}" text-anchor="middle" font-size="62">${p.icon}</text>`}
+    ${MapArt.label(p.name,p.x,p.y+118,48)}</g>`; };
+  return `<div class="rmapbox"><svg class="rmap ${mapAdd&&gm?'adding':''}" id="${gm?'rmap':'rmap2'}" viewBox="${MAP.x} ${MAP.y} ${MAP.w} ${MAP.h}" ${gm?'data-rmap':''}>
+    <rect width="${MAP.w}" height="${MAP.h}" fill="#dcd3a0"/><image href="mapy/mapa-tlo.jpg" width="${MAP.w}" height="${MAP.h}" preserveAspectRatio="none"/>
+    ${trail.length>1?`<polyline points="${trail.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#1f5fae" stroke-width="11" stroke-dasharray="1 26" stroke-linecap="round" stroke-linejoin="round"/>`:''}
     ${pts.filter(vis).sort((a,b)=>a.y-b.y).map(mark).join('')}
-    ${pts.filter(p=>!vis(p)).map(p=>MapArt.cloudShape(p.x,p.y-4,1.1)+`<text x="${p.x}" y="${p.y+16}" text-anchor="middle" font-size="42" font-weight="800" fill="#c8bfae">?</text>`).join('')}
-    ${pendingPlace?`<circle cx="${pendingPlace.x}" cy="${pendingPlace.y}" r="31" fill="#fff" stroke="#2f8cff" stroke-width="5"/><text x="${pendingPlace.x}" y="${pendingPlace.y+12}" text-anchor="middle" font-size="32">${newIcon}</text>`:''}
-  </svg>`;
+    ${pts.filter(p=>!vis(p)).map(p=>MapArt.cloudShape(p.x,p.y+6,1.8)+`<text x="${p.x}" y="${p.y+36}" text-anchor="middle" font-size="74" font-weight="800" fill="#c8bfae">?</text>`).join('')}
+    ${pendingPlace?`<circle cx="${pendingPlace.x}" cy="${pendingPlace.y}" r="60" fill="#fff" stroke="#2f8cff" stroke-width="9"/><text x="${pendingPlace.x}" y="${pendingPlace.y+22}" text-anchor="middle" font-size="62">${newIcon}</text>`:''}
+  </svg></div>`;
 }
+/* the map is wider than the screen: start at the team's last place and stay where the finger left it */
+let mapLeft=-1;
+function placeMap(){ const box=$('#rpg .rmapbox'); if(!box) return; const w=box.scrollWidth, p=P(rpg.trail[rpg.trail.length-1])||PLACES.zamek;
+  box.scrollLeft=mapLeft>=0?mapLeft:p.x/MAP.w*w-box.clientWidth/2; box.addEventListener('scroll',()=>{ mapLeft=box.scrollLeft; },{passive:true}); }
 /* PDFs built by mapy/build.js; rebuild them after changing PLACES, mapa.js or the places of an adventure */
-const PRINT_MAPS=[['mapa-krainy','Mapa Krainy'],['mapa-z-kartek','Duża mapa z kartek'],['mapy-przygod','Mapy 7 przygód']];
+const PRINT_MAPS=[['mapa-krainy','Cała Kraina i kolorowanki'],['mapa-z-kartek','Duża mapa z kartek'],['mapy-przygod','Mapy 7 przygód']];
 function rMap(){
   const n=Object.keys(rpg.seen).length, total=Object.keys(PLACES).length+rpg.custom.length;
   let detail='';
@@ -3722,11 +3738,11 @@ function rMap(){
       <div class="rrow"><button class="rbtn" data-addphoto="draw" data-place="${k}">🖍️ Dodaj rysunek</button><button class="rbtn" data-addphoto="build" data-place="${k}">🧱 Dodaj budowlę</button>
       ${custom?`<button class="rbtn warn" data-mdel="${k}" style="margin-left:auto">${armed==='m'+k?'Na pewno usunąć?':'Usuń miejsce'}</button>`:''}</div></div>`;
   }
-  return `<div class="rcard"><h3>Mapa Krainy</h3><p>Odkryte miejsca: ${n} z ${total}. Miejsce pojawia się na mapie, gdy drużyna pierwszy raz do niego dotrze. Czerwone kropki to droga drużyny. Dotknij miejsca, żeby zobaczyć rysunki i budowle.</p>
+  return `<div class="rcard"><h3>Mapa Krainy</h3><p>Odkryte miejsca: ${n} z ${total}. Miejsce pojawia się na mapie, gdy drużyna pierwszy raz do niego dotrze. Niebieskie kropki to droga drużyny. Przesuwaj mapę palcem w lewo i w prawo. Dotknij miejsca, żeby zobaczyć rysunki i budowle.</p>
     ${mapSvg(true)}
     <div class="rrow" style="margin-top:10px"><button class="rbtn ${mapAdd?'dark':''}" data-maddmode>${mapAdd?'Dotknij mapy, gdzie ma być nowe miejsce':'➕ Dodaj miejsce'}</button>
     <button class="rbtn ${rpg.mapAll?'dark':''}" data-mall>👁 ${rpg.mapAll?'Ukryj nieodkryte':'Podgląd MG: cała mapa'}</button></div></div>${detail}
-    <div class="rcard"><h3>🖨️ Mapy do druku</h3><p>Gotowe pliki PDF na zwykłe kartki A4. Duża mapa rośnie jak gra z dodatkami: zacznij od kartki z Zamkiem i doklejaj następne krainy z dowolnej strony.</p>
+    <div class="rcard"><h3>🖨️ Mapy do druku</h3><p>Gotowe pliki PDF na zwykłe kartki A4. Duża mapa rośnie jak gra z dodatkami: zacznij od kartki z Zamkiem i doklejaj następne krainy.</p>
       <div class="rrow">${PRINT_MAPS.map(([f,n])=>`<a class="rbtn rlink" href="mapy/${f}.pdf" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`;
 }
 

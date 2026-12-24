@@ -25,8 +25,8 @@ The Przygody GM guide keeps the campaign (heroes, map, diary) in localStorage an
 Use Przygody → Album → "Zapisz kopię" now and then to save one backup file with everything, and "Wczytaj kopię" to restore it or move it to another device.
 
 ## Printable maps
-`mapa.js` holds the map drawings (the world and one picture per place). `mapy/*.pdf` are the printable maps, built from it and from PLACES in `index.html`.
-The big map is one A4 page per land, described in `mapy/kartki.js`: page 1 (the castle) is the start, the others are expansions, and any page fits on any side of any other. No place may touch a page edge; the build stops if one does.
+`mapa.js` holds one picture per place, `mapy/kartki.js` draws the land. `node mapy/build.js` makes the printable `mapy/*.pdf` and `mapy/mapa-tlo.jpg` (the map picture in the game) from them and from PLACES in `index.html`.
+The big map is one continuous fantasy map cut into A4 pages, described in `mapy/kartki.js`. Terrain depends only on its position, so neighbouring pages always match, also ones added later. No place may touch a page edge; the build stops if one does.
 After changing any of these, rebuild with `node mapy/build.js` (needs Playwright with Chromium and internet for the font).
 
 ## Printable hero sheet
