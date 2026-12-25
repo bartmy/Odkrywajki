@@ -3718,7 +3718,7 @@ let mapLeft=-1;
 function placeMap(){ const box=$('#rpg .rmapbox'); if(!box) return; const w=box.scrollWidth, p=P(rpg.trail[rpg.trail.length-1])||PLACES.zamek;
   box.scrollLeft=mapLeft>=0?mapLeft:p.x/MAP.w*w-box.clientWidth/2; box.addEventListener('scroll',()=>{ mapLeft=box.scrollLeft; },{passive:true}); }
 /* PDFs built by mapy/build.js; rebuild them after changing PLACES, mapa.js or the places of an adventure */
-const PRINT_MAPS=[['mapa-krainy','Cała Kraina i kolorowanki'],['mapa-z-kartek','Duża mapa z kartek'],['mapy-przygod','Mapy 7 przygód']];
+const PRINT_MAPS=[['mapa-krainy','Cała Kraina i kolorowanki'],['mapa-z-kartek','Duża mapa z kartek'],['mapy-przygod','Mapy 7 przygód'],['lokacje','Zamek, lochy i jaskinia z bliska']];
 function rMap(){
   const n=Object.keys(rpg.seen).length, total=Object.keys(PLACES).length+rpg.custom.length;
   let detail='';

@@ -29,5 +29,7 @@ Use Przygody → Album → "Zapisz kopię" now and then to save one backup file 
 The big map is one continuous fantasy map cut into A4 pages, described in `mapy/kartki.js`. Terrain depends only on its position, so neighbouring pages always match, also ones added later. No place may touch a page edge; the build stops if one does.
 After changing any of these, rebuild with `node mapy/build.js` (needs Playwright with Chromium and internet for the font).
 
+`mapy/wnetrza.js` draws the close-up locations (castle grounds, throne room, library, wizard's tower, dungeon, troll's cave) and holds their Polish game master notes. They are printed as `mapy/lokacje.pdf`; `node mapy/build.js lokacje` rebuilds only that file. To add a location, add a drawing and an entry in LOK there. Its place in LOK is the number shown on the doors.
+
 ## Printable hero sheet
 `druk/karta-bohatera.html` is a two-page A4 print: a hero sheet for the child and a rules summary for the game master. If the dice rules in `index.html` change, change them here too.

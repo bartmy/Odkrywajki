@@ -1,8 +1,9 @@
 /* Builds the printable maps (PDF, A4 landscape) from mapa.js and PLACES / ADVENTURES in index.html.
-   Run: node mapy/build.js   (needs Playwright with Chromium, and internet for the Baloo 2 font) */
+   Run: node mapy/build.js   or, for one file, e.g. node mapy/build.js lokacje   (needs Playwright with Chromium, and internet for the Baloo 2 font) */
 const fs=require('fs'), path=require('path'), {chromium}=require('playwright');
 const M=require('../mapa.js'), {INK}=M, {PLACES,ADVENTURES}=require('./dane.js');
 const {KARTKI,kartka,view,pagesOf,PW,PH,BW,wash,terrainKit:T}=require('./kartki.js');
+const wnetrza=require('./wnetrza.js'), only=process.argv[2], wanted=f=>!only||only===f;
 const svg=(vb,body,cls='',st='')=>`<svg class="${cls}" style="${st}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 const title=(t,sub)=>`<header><b>${t}</b><span>${sub}</span></header>`;
 const page=(inner,cls='')=>`<section class="${cls}">${inner}</section>`;
@@ -109,20 +110,23 @@ header{width:100%;display:flex;align-items:baseline;justify-content:space-betwee
 footer{width:100%;flex:1;display:flex;gap:4mm;align-items:center;font-size:4mm;font-weight:600}footer span{flex:1;border-bottom:.4mm dashed ${INK};white-space:nowrap}footer b{display:inline-grid;place-items:center;width:5.5mm;height:5.5mm;border-radius:50%;background:#b5462f;color:#fff;font-weight:800}
 .side{margin:0;font-size:3.2mm;font-weight:600}
 .clouds{width:100%;flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);place-items:center}.clouds svg{width:46mm;display:block}
-.bw [fill]:not([fill="none"]):not([fill="${INK}"]):not(text){fill:#fff}.bw [stroke]:not([stroke="none"]):not(text):not([stroke="${INK}"]){stroke:#b9b2aa}.bw [stroke-width="62"],.bw [stroke-width="34"],.bw [stroke-width="14"],.bw [stroke-width="12"]:not(text),.bw [stroke-width="10"],.bw [stroke-width="7.5"],.bw [stroke-width="6"]:not([stroke="${INK}"]),.bw [stroke-width="5.5"],.bw [stroke="#c5bbae"],.bw [stroke="#f3e6c4"],.bw [stroke="#8fb3b3"],.bw [stroke="#c3d6cc"],.bw [stroke="#a5c3c0"],.bw [stroke="#8ba063"]{stroke:#fff!important}.bw text[font-size="76"]{fill:#fff}.bw [opacity]{opacity:0}`;
+.bw [fill]:not([fill="none"]):not([fill="${INK}"]):not(text){fill:#fff}.bw [stroke]:not([stroke="none"]):not(text):not([stroke="${INK}"]){stroke:#b9b2aa}.bw [stroke-width="62"],.bw [stroke-width="34"],.bw [stroke-width="14"],.bw [stroke-width="12"]:not(text),.bw [stroke-width="10"],.bw [stroke-width="7.5"],.bw [stroke-width="6"]:not([stroke="${INK}"]),.bw [stroke-width="5.5"],.bw [stroke="#c5bbae"],.bw [stroke="#f3e6c4"],.bw [stroke="#8fb3b3"],.bw [stroke="#c3d6cc"],.bw [stroke="#a5c3c0"],.bw [stroke="#8ba063"]{stroke:#fff!important}.bw text[font-size="76"]{fill:#fff}.bw [opacity]{opacity:0}`+wnetrza.CSS;
 const doc=b=>`<!doctype html><html lang="pl"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Almendra:wght@700&display=block"><style>${CSS}</style><body>${b}</body></html>`;
 
 (async()=>{
   const b=await chromium.launch(process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{}), pg=await b.newPage();
-  for(const [f,body] of [['mapa-krainy',worldPages()],['mapa-z-kartek',bigMapPages()],['mapy-przygod',long.filter(a=>LAY[a.id]).map(adventureMap).join('')]]){
-    await pg.setContent(doc(body),{waitUntil:'load'}); await pg.evaluate(()=>document.fonts.ready);
+  for(const [f,make] of [['mapa-krainy',worldPages],['mapa-z-kartek',bigMapPages],['mapy-przygod',()=>long.filter(a=>LAY[a.id]).map(adventureMap).join('')],['lokacje',()=>wnetrza.pages(page,title)]]){
+    if(!wanted(f)) continue;
+    await pg.setContent(doc(make()),{waitUntil:'load'}); await pg.evaluate(()=>document.fonts.ready);
     if(!await pg.evaluate(()=>[...document.fonts].some(x=>x.family.includes('Baloo')&&x.status==='loaded'))) throw new Error('The Baloo 2 font did not load');
     const cut=await pg.evaluate(()=>[...document.querySelectorAll('.place')].filter(g=>{ const a=g.getBoundingClientRect(), b=g.closest('svg').getBoundingClientRect(), m=b.width*.02; if(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom) return false; return a.left<b.left+m||a.right>b.right-m||a.top<b.top+m||a.bottom>b.bottom-m; }).map(g=>g.dataset.name));
     if(cut.length) throw new Error('Too close to a page edge: '+cut);
+    const over=await pg.evaluate(()=>[...document.querySelectorAll('section.lok')].map((s,i)=>s.scrollHeight>s.clientHeight+1||s.lastElementChild.getBoundingClientRect().bottom>s.getBoundingClientRect().bottom-20?i+1:0).filter(Boolean)); if(over.length) throw new Error('Does not fit on page '+over);
     const file=path.join(__dirname,f+'.pdf'); await pg.pdf({path:file,preferCSSPageSize:true,printBackground:true}); console.log(f,Math.round(fs.statSync(file).size/1024)+' KB');
   }
+  if(wanted('mapa-tlo')){
   /* the picture under the map in the game: the land without places, which the game draws itself */
   await pg.setViewportSize({width:2520,height:1188}); await pg.setContent(`<body style="margin:0"><svg width="2520" height="1188" viewBox="0 0 ${BW.w} ${BW.h}" style="display:block;font-family:Almendra,serif">${view(0,0,BW.w,BW.h,0)}</svg>`);
-  await pg.screenshot({path:path.join(__dirname,'mapa-tlo.jpg'),type:'jpeg',quality:78}); console.log('mapa-tlo.jpg');
+  await pg.screenshot({path:path.join(__dirname,'mapa-tlo.jpg'),type:'jpeg',quality:78}); console.log('mapa-tlo.jpg'); }
   await b.close();
 })();
