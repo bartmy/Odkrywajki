@@ -4,7 +4,7 @@ This folder is the game as an installable web app (works offline after the first
 
 ## Put it online (free, GitHub Pages)
 1. Create a new public repository on GitHub, e.g. `Odkrywajki`.
-2. Upload all files from this folder (index.html, manifest.json, sw.js, the icons) to the repository root.
+2. Upload all files from this folder (index.html, mapa.js, manifest.json, sw.js, the icons, the mapy folder) to the repository root.
 3. Repository → Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)` → Save.
 4. After a minute the game is at `https://<your-github-name>.github.io/Odkrywajki/`.
 
@@ -23,3 +23,8 @@ Progress (coins, colours, stickers) is stored on the tablet and survives updates
 ## Przygody (campaign data and photos)
 The Przygody GM guide keeps the campaign (heroes, map, diary) in localStorage and photos in IndexedDB, both on the tablet only.
 Use Przygody → Album → "Zapisz kopię" now and then to save one backup file with everything, and "Wczytaj kopię" to restore it or move it to another device.
+
+## Printable maps
+`mapa.js` holds one picture per place, `mapy/kartki.js` draws the land. `node mapy/build.js` makes the printable `mapy/*.pdf` and `mapy/mapa-tlo.jpg` (the map picture in the game) from them and from PLACES in `index.html`.
+The big map is one continuous fantasy map cut into A4 pages, described in `mapy/kartki.js`. Terrain depends only on its position, so neighbouring pages always match, also ones added later. No place may touch a page edge; the build stops if one does.
+After changing any of these, rebuild with `node mapy/build.js` (needs Playwright with Chromium and internet for the font).
