@@ -432,6 +432,39 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="kbar" id="kbar"></div>
 </div>
 <script src="mapa.js"></script>
+<style>
+/* Bajki: a dark, warm, still screen for bedtime. No movement, no bright colours. */
+#tales{background:#121a33;color:#f3e7c9;overflow-y:auto;padding:12px 14px 28px}
+#tales .back{background:#ffffff26}
+#tales .back svg path{stroke:#f3e7c9;fill:#f3e7c9}
+#talesBody{width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:12px;flex:1}
+#talesBody h2{margin:6px 0 0;font-size:clamp(28px,5vw,40px);color:#f3e7c9;line-height:1.1;text-align:center}
+.tl-sub{margin:0;font-size:18px;opacity:.8;text-align:center}
+.tl-list{display:grid;gap:10px;width:100%}
+.tl-card{display:flex;align-items:center;gap:14px;text-align:left;background:#1f2a4d;color:#f3e7c9;border-radius:20px;padding:12px 16px;min-height:72px}
+.tl-card b{display:block;font-size:21px}
+.tl-card small{font-size:16px;opacity:.75}
+.tl-ic{font-size:34px;flex:none}
+.tl-done{margin-left:auto;font-size:24px}
+.tl-read{width:100%;display:flex;flex-direction:column;gap:14px;align-items:center;flex:1;justify-content:center;min-height:calc(100vh - 60px)}
+.tl-title{font-size:20px;opacity:.75;text-align:center;padding:0 60px}
+.tl-page{background:#1a2445;border-radius:24px;padding:22px 24px;width:100%;min-height:42vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tl-page p{margin:0;font-size:clamp(22px,3.6vw,30px);line-height:1.55;user-select:text;-webkit-user-select:text}
+.tl-moon{font-size:64px}
+.tl-dots{display:flex;gap:6px}
+.tl-dots i{width:10px;height:10px;border-radius:50%;background:#ffffff26}
+.tl-dots i.on{background:#f3e7c9}
+.tl-dots i.d{background:#f3e7c980}
+.tl-ctl{display:flex;gap:12px;align-items:center}
+.tl-b{height:64px;min-width:64px;border-radius:20px;background:#2a3762;color:#f3e7c9;font-size:30px;font-weight:800}
+.tl-b.wide{font-size:22px;padding:0 22px}
+.tl-b:disabled{opacity:.3}
+</style>
+<div id="tales" class="screen">
+  <button class="back" data-tback aria-label="wstecz"></button>
+  <div id="talesBody"></div>
+</div>
+
 <script>
 {
 /* ============ 1. TEXT TABLE — add a language = add one column (code) to every row ============ */
@@ -448,6 +481,7 @@ const TEXT={
   game_castle: {pl:'Zamek',                                  en:'Castle'},
   game_space:  {pl:'Kosmos',                                 en:'Space'},
   game_kitchen:{pl:'Kuchnia',                                en:'Kitchen'},
+  game_tales:  {pl:'Bajki',                                  en:'Stories'},
   game_rpg:    {pl:'Przygody',                               en:'Adventures'},
   spaceBase:   {pl:'Baza kosmiczna',                         en:'Space base'},
   spaceHello:  {pl:'Witaj w bazie kosmicznej! Pomaluj rakietę, wybierz okienko i lecimy!', en:'Welcome to the space base! Paint your rocket, pick a window and let\'s fly!'},
@@ -751,6 +785,7 @@ const ICON={
   space:'<svg viewBox="0 0 100 100"><circle cx="20" cy="22" r="3" fill="#fff"/><circle cx="80" cy="30" r="2.5" fill="#fff"/><circle cx="76" cy="78" r="3" fill="#fff"/><path d="M50 8 C66 22 66 52 62 70 H38 C34 52 34 22 50 8Z" fill="#fff"/><path d="M50 8 C58 15 62 22 63 28 H37 C38 22 42 15 50 8Z" fill="#e63946"/><circle cx="50" cy="44" r="8" fill="#7fd3ff" stroke="#fff" stroke-width="3"/><path d="M38 56 L26 74 L38 70Z M62 56 L74 74 L62 70Z" fill="#e63946"/><path d="M42 72 Q50 94 58 72Z" fill="#ffc83d"/></svg>',
   kitchen:'<svg viewBox="0 0 100 100"><path d="M28 46 C14 46 14 24 30 26 C32 12 52 10 56 22 C66 12 86 20 78 36 C88 40 84 50 72 46Z" fill="#fff"/><rect x="30" y="46" width="42" height="12" rx="3" fill="#fff"/><rect x="22" y="62" width="58" height="26" rx="8" fill="#14213d"/><rect x="14" y="66" width="10" height="6" rx="3" fill="#14213d"/><rect x="78" y="66" width="10" height="6" rx="3" fill="#14213d"/></svg>',
   rpg:'<svg viewBox="0 0 100 100"><path d="M50 8 L84 20 V46 C84 68 68 84 50 92 C32 84 16 68 16 46 V20Z" fill="#fff"/><path d="M50 16 L76 25 V46 C76 63 64 76 50 83 C36 76 24 63 24 46 V25Z" fill="#c98b4a"/><path d="M50 30 L55 44 H70 L58 53 L62 67 L50 58 L38 67 L42 53 L30 44 H45Z" fill="#ffc83d"/></svg>',
+  tales:'<svg viewBox="0 0 100 100"><path d="M62 14 A34 34 0 1 0 86 66 A28 28 0 1 1 62 14Z" fill="#f3e7c9"/><circle cx="24" cy="22" r="3" fill="#fff"/><circle cx="80" cy="30" r="2.5" fill="#fff"/><circle cx="74" cy="84" r="3" fill="#fff"/><path d="M30 70 l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffc83d"/></svg>',
 };
 const GAMES=[
   {id:'racing', color:'#e63946', open:()=>openGarage()},
@@ -758,6 +793,7 @@ const GAMES=[
   {id:'rpg',    color:'#8d5a2b', open:()=>openRpg()},
   {id:'animals',color:'#f39c12', open:()=>openZoo()},
   {id:'kitchen',color:'#22b07d', open:()=>openKitchen()},
+  {id:'tales',  color:'#1f2a4d', open:()=>openTales()},
   {id:'castle', color:'#7b61ff', soon:true}
 ];
 const STICKERS=['⭐','🏆','🚗','🏎️','🚓','🚒','🚜','🚀','🦁','🐶','🐱','🦊','🐸','🐵','🦄','🐢','🍓','🌈','⚽','🎈'];
@@ -878,7 +914,7 @@ function tone(f,d=.15,type='sine',vol=.2,delay=0){
 /* ============ screens + hub ============ */
 const BACK_SVG='<svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#14213d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const HOME_SVG='<svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z" fill="#14213d"/></svg>';
-function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); if(id!=='garage') cancelAnimationFrame(gRaf); if(id!=='space') stopSpace(); if(id!=='spaceBase') cancelAnimationFrame(bRaf); }
+function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); if(id!=='garage') cancelAnimationFrame(gRaf); if(id!=='space') stopSpace(); if(id!=='spaceBase') cancelAnimationFrame(bRaf); if(id!=='tales'&&typeof stopTale==='function') stopTale(); }
 function applyText(){
   document.documentElement.lang=lang; document.title=t('appName');
   $$('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
@@ -2442,6 +2478,126 @@ const kUp=()=>{ if(K) K.down=false; };
 kst.addEventListener('pointerup',kUp); kst.addEventListener('pointercancel',kUp);
 function kTick(){ kLater(()=>{ K.count--; if(K.count>0){ tone(440,.1,'sine',.1); kRender(); say(numW(K.count)); kTick(); return; }
   K.baking=false; K.baked=true; kRender(); tone(1319,.5,'sine',.15); tone(1047,.5,'sine',.12,.15); kSay(t(kStep()==='bake'?'kBaked':'kFried')); kAdvance(); },1100); }
+
+
+/* ============ Bajki: calm bedtime stories set in Kraina (the Przygody world) ============
+   Stories are Polish only, like Przygody. {H} = the name of the first active hero from Przygody.
+   Hero actions are written in the present tense, so they fit any hero (no he/she verb forms),
+   and {H} only ever stands as the subject, so the name never needs another grammatical case. */
+const TALES=[
+ {id:'troll', icon:'🪨', title:'Troll i nocna lampka', place:'Jaskinia Trolla', p:[
+  'Daleko za Krętym Lasem, w Jaskini Trolla, robi się ciemno. Troll siada na swoim kamieniu i ściska w łapach małą latarkę. Kiedyś bardzo bał się nocy.',
+  'Dziś {H} przychodzi go odwiedzić. Siadają razem przy wejściu do jaskini i patrzą w niebo.',
+  '„Popatrz” – szepcze {H}. – „Noc wcale nie jest pusta. Tam jest księżyc, a tam pierwsza gwiazdka.”',
+  'Troll mruży oczy. Gwiazdka mruga do niego. Potem druga i trzecia. Niebo powoli zapala swoje maleńkie lampki, jedną po drugiej.',
+  'W lesie pohukuje sowa. „To sowa mówi dobranoc” – tłumaczy {H}. Troll uśmiecha się pierwszy raz o tej porze.',
+  'Troll gasi latarkę. Już jej nie potrzebuje. Księżyc świeci łagodnie na całą Krainę, na las, na rzekę i na zamek.',
+  'Troll ziewa szeroko, aż echo niesie się po jaskini. Kładzie się na miękkim mchu i zamyka oczy. Noc otula go jak ciepły koc.',
+  'A {H} wraca powoli do zamku, gdzie czeka ciepłe łóżko. Dobranoc, Kraino. Dobranoc, trollu.']},
+ {id:'sowa', icon:'🦉', title:'Sowa liczy gwiazdy', place:'Zamek', p:[
+  'Na najwyższej wieży zamku świeci Kamień Światła. Obok niego siedzi stara mądra sowa. Każdej nocy ma jedno ważne zadanie: liczy gwiazdy.',
+  'Dziś {H} siedzi obok niej na wieży pod ciepłym kocykiem. „Pomożesz mi?” – pyta sowa. – „Liczymy powoli, szeptem.”',
+  'Jedna gwiazdka nad Krętym Lasem. Dwie gwiazdki nad Wioską nad Rzeką. Trzy gwiazdki nad Górą Bohaterów.',
+  'Cztery gwiazdki nad Wielkim Morzem. Pięć gwiazdek nad Smoczą Górą. Sześć, siedem, osiem… gwiazdki świecą coraz ciszej.',
+  'Dziewięć gwiazdek nad Lodowymi Szczytami. I dziesiąta, najmniejsza, tuż nad zamkiem. Mruga tylko dla nas.',
+  '„Wszystkie są na miejscu” – mówi sowa i stroszy piórka. – „Kraina może spokojnie spać.”',
+  'Wiatr cicho szumi wokół wieży. Kamień Światła świeci ciepłym, złotym blaskiem. Na dole w zamku gasną okna, jedno po drugim.',
+  'Sowa zamyka jedno oko, potem drugie. Powieki robią się ciężkie od snu. Dobranoc, gwiazdki. Do zobaczenia jutro.']},
+ {id:'smok', icon:'🐉', title:'Smoczątko nie może zasnąć', place:'Smocza Góra', p:[
+  'Na szczycie Smoczej Góry, w gnieździe z miękkich gałązek, mieszka małe smoczątko. Wykluło się z jaja, które drużyna kiedyś ogrzała i obroniła.',
+  'Dziś smoczątko kręci się i wierci. Raz kładzie się na lewym boku, raz na prawym. Nie może zasnąć.',
+  '{H} wspina się na górę po cichutku. „Co się stało?” – pyta. „Nie wiem, jak się zasypia” – mówi smoczątko i kicha małą iskierką.',
+  '„To proste” – mówi {H}. – „Najpierw robisz duży, powolny wdech… i powolny wydech.” Smoczątko próbuje. Z nosa leci mu ciepła, różowa mgiełka.',
+  '„Teraz rozluźniasz łapki. Potem ogon. Potem skrzydła.” Skrzydła opadają miękko jak liście.',
+  '„A teraz słuchasz, jak szumi wiatr na górze.” Wiatr śpiewa cicho: szu, szu, szu. Smoczątko przytula się do ciepłego kamienia.',
+  'Jego oddech robi się wolny i spokojny. Z nosa unosi się już tylko leciutki, ciepły obłoczek.',
+  'Smoczątko śpi. {H} okrywa je liściem jak kołderką i szepcze: „Śpij dobrze, maleństwo.” Cała Smocza Góra cichnie. Dobranoc.']},
+ {id:'olbrzym', icon:'🏔️', title:'Kołysanka Lodowego Olbrzyma', place:'Lodowe Szczyty', p:[
+  'Na Lodowych Szczytach pada śnieg. Płatki spadają powoli, jeden po drugim, i kładą się na górach jak biała pierzynka.',
+  'Wysoko między szczytami mieszka Lodowy Olbrzym. Kiedyś ryczał tak, że drżały góry. Teraz jest przyjacielem drużyny.',
+  'Dziś {H} przynosi mu kubek ciepłego kakao. Olbrzym trzyma go ostrożnie w wielkich dłoniach i uśmiecha się.',
+  '„Zaśpiewam ci kołysankę gór” – mówi Olbrzym. Jego głos jest teraz cichy i głęboki, jak szum dalekiego wiatru.',
+  '„Śpij, śnieżynko, śpij, górko. Śpijcie, pingwinki w zatoce. Śpij, niedźwiedzico na przełęczy.”',
+  'W Zatoce Pingwinów pingwiny przytulają się do siebie. Niedźwiedzica zwija się w kłębek w swojej jaskini. Wszyscy słuchają kołysanki.',
+  'Śnieg pada coraz wolniej. W Kryształowej Grocie lód lśni jak tysiąc maleńkich lampek nocnych.',
+  'Olbrzym nuci ostatnie słowa, a {H} czuje, jak powieki same się zamykają. Na Lodowych Szczytach jest cicho i biało. Dobranoc.']},
+ {id:'pustynia', icon:'⏳', title:'Piasek w klepsydrze', place:'Pustynia Klepsydr', p:[
+  'Na Pustyni Klepsydr słońce już zaszło. Piasek jest jeszcze ciepły, a niebo robi się granatowe.',
+  'W Zegarowej Wieży mieszka strażnik czasu. Co wieczór odwraca największą klepsydrę na świecie. Kiedy piasek się przesypie, cała pustynia zasypia.',
+  'Dziś {H} może mu pomóc. Razem chwytają klepsydrę i powoli… odwracają ją.',
+  'Piasek zaczyna sypać się cieniutką strużką. Szszsz… szszsz… Tak cicho, że słychać tylko ten jeden dźwięk.',
+  'W Oazie Wielbłądów wielbłądy kładą się na piasku i podwijają nogi. Woda w oazie odbija księżyc jak lusterko.',
+  'Strażnik czasu mówi szeptem: „Każde ziarenko to jedna spokojna myśl. Dobra myśl o dzisiejszym dniu.”',
+  '{H} myśli o tym, co dziś było najfajniejsze. Ziarenka sypią się dalej, coraz wolniej i wolniej.',
+  'Ostatnie ziarenko spada na dno klepsydry. Pustynia śpi. Wieża śpi. I czas na sen. Dobranoc.']},
+ {id:'barany', icon:'☁️', title:'Chmurne Barany', place:'Chmurna Wyspa', p:[
+  'Wysoko nad Krainą unosi się Chmurna Wyspa. Pasą się tam Chmurne Barany, miękkie i puszyste jak poduszki.',
+  'Co wieczór barany skaczą przez mały płotek z tęczy, a potem kładą się spać na obłokach. Ktoś musi je policzyć.',
+  'Dziś liczy {H}. Pierwszy baran skacze przez płotek. Hop. To jeden.',
+  'Drugi baran skacze. Hop. To dwa. Trzeci skacze tak wolno, że prawie płynie w powietrzu. To trzy.',
+  'Cztery. Pięć. Szósty baran zatrzymuje się na płotku, ziewa i dopiero potem skacze. Sześć.',
+  'Siedem. Osiem. Dziewiąty baran jest najmniejszy i tuli się do mamy. Dziewięć. A dziesiąty… dziesiąty już śpi, zanim przeskoczy.',
+  'Wszystkie barany leżą na obłokach jak białe kłębki wełny. Wiatr kołysze Chmurną Wyspę lekko, lekko, jak kołyskę.',
+  '{H} kładzie głowę na najmiększej chmurce. Barany oddychają cicho: hmm, hmm, hmm. Dobranoc, barany. Dobranoc, wyspo.']},
+ {id:'rzeka', icon:'🏘️', title:'Rzeka śpiewa dobranoc', place:'Wioska nad Rzeką', p:[
+  'W Wiosce nad Rzeką zapalają się latarenki. Mieszkańcy kończą dzień i wracają do swoich domków.',
+  'Most, który drużyna kiedyś pomogła naprawić, stoi mocno nad wodą. {H} siedzi na nim i macha nogami nad rzeką.',
+  'Rzeka płynie powoli i cicho śpiewa: plum, plum, szszsz. Wódz wioski mówi, że to jej piosenka na dobranoc.',
+  'Nad wodą latają świetliki. Jeden przysiada na dłoni i świeci jak maleńka gwiazdka.',
+  'Z Krętego Lasu przychodzi borsuk, strażnik lasu. Ziewa szeroko i mówi: „Las już śpi. Wszystkie ścieżki śpią.”',
+  'Mieszkańcy wioski gaszą latarenki, jedną po drugiej. Zostaje tylko księżyc i jego srebrna droga na wodzie.',
+  '{H} wraca przez most do zamku. Rzeka śpiewa coraz ciszej, aż jej piosenka zamienia się w szept.',
+  'Plum… plum… szszsz… Cała wioska śpi. Rzeka płynie dalej i pilnuje snów. Dobranoc.']}
+];
+let tale=null, taleI=0, taleAuto=false, taleTimer=0, taleRead=store.get('tales',[]);
+function taleHero(){ const h=(progHeroes()[0]||{}).name; return (h||'').trim()||'Mały Rycerz'; }
+const taleText=s=>s.replace(/\{H\}/g,taleHero());
+function stopTale(){ taleAuto=false; clearTimeout(taleTimer); try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} }
+function speakTale(text,done){
+  if(!soundOn||!('speechSynthesis' in window)){ taleAuto=false; renderTale(); return; }
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/[„”–]/g,' ')), loc='pl-PL';
+    u.lang=loc; u.rate=.82; u.pitch=.95;
+    const v=voices.find(v=>(v.lang||'').replace('_','-').toLowerCase()==='pl-pl')||voices.find(v=>(v.lang||'').toLowerCase().startsWith('pl'));
+    if(v) u.voice=v;
+    u.onend=()=>{ if(taleAuto) taleTimer=setTimeout(done,1400); };
+    speechSynthesis.speak(u);
+  }catch(e){ taleAuto=false; }
+}
+function openTales(){ stopTale(); tale=null; show('tales'); renderTales(); }
+function renderTales(){
+  const nextUnread=TALES.find(x=>!taleRead.includes(x.id))||TALES[0];
+  $('#talesBody').innerHTML=`<h2>Bajki na dobranoc</h2>
+    <p class="tl-sub">Spokojne bajki z Krainy. Główny bohater: <b>${esc(taleHero())}</b></p>
+    <div class="tl-list">${TALES.map(x=>`<button class="tl-card" data-tale="${x.id}"><span class="tl-ic">${x.icon}</span><span><b>${esc(x.title)}</b><small>${esc(x.place)}${x===nextUnread?' · na dziś':''}</small></span>${taleRead.includes(x.id)?'<span class="tl-done">🌙</span>':''}</button>`).join('')}</div>`;
+}
+function renderTale(){
+  const n=tale.p.length, last=taleI>=n;
+  $('#talesBody').innerHTML=`<div class="tl-read">
+    <div class="tl-title">${tale.icon} ${esc(tale.title)}</div>
+    <div class="tl-page">${last?'<div class="tl-moon">🌙</div><p>Dobranoc!<br>Słodkich snów.</p>':`<p>${esc(taleText(tale.p[taleI]))}</p>`}</div>
+    <div class="tl-dots">${tale.p.map((_,k)=>`<i class="${k<taleI?'d':k===taleI?'on':''}"></i>`).join('')}</div>
+    <div class="tl-ctl">
+      <button class="tl-b" data-tprev ${taleI?'':'disabled'} aria-label="wstecz">‹</button>
+      ${last?'<button class="tl-b wide" data-tlist>Inne bajki</button>':`<button class="tl-b wide" data-tplay>${taleAuto?'⏸ Pauza':'🔊 Czytaj mi'}</button>`}
+      <button class="tl-b" data-tnext ${last?'disabled':''} aria-label="dalej">›</button>
+    </div></div>`;
+}
+function taleGo(i){
+  taleI=Math.max(0,Math.min(tale.p.length,i));
+  if(taleI>=tale.p.length){ taleAuto=false; if(!taleRead.includes(tale.id)){ taleRead.push(tale.id); store.set('tales',taleRead); } }
+  renderTale();
+  if(taleAuto&&taleI<tale.p.length) speakTale(taleText(tale.p[taleI]),()=>taleGo(taleI+1));
+}
+$('#tales').addEventListener('click',e=>{
+  const g=a=>e.target.closest('['+a+']'); let b;
+  if(b=g('data-tale')){ tale=TALES.find(x=>x.id===b.dataset.tale); taleI=0; taleAuto=false; renderTale(); }
+  else if(g('data-tlist')||g('data-tback')){ if(tale){ stopTale(); tale=null; renderTales(); } else goHome(); }
+  else if(g('data-tplay')){ if(taleAuto){ stopTale(); renderTale(); } else { taleAuto=true; taleGo(taleI); } }
+  else if(g('data-tprev')){ const a=taleAuto; stopTale(); taleAuto=a; taleGo(taleI-1); }
+  else if(g('data-tnext')){ const a=taleAuto; stopTale(); taleAuto=a; taleGo(taleI+1); }
+});
 
 applyText();
 
