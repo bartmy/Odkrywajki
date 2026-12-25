@@ -28,3 +28,6 @@ Use Przygody → Album → "Zapisz kopię" now and then to save one backup file 
 `mapa.js` holds one picture per place, `mapy/kartki.js` draws the land. `node mapy/build.js` makes the printable `mapy/*.pdf` and `mapy/mapa-tlo.jpg` (the map picture in the game) from them and from PLACES in `index.html`.
 The big map is one continuous fantasy map cut into A4 pages, described in `mapy/kartki.js`. Terrain depends only on its position, so neighbouring pages always match, also ones added later. No place may touch a page edge; the build stops if one does.
 After changing any of these, rebuild with `node mapy/build.js` (needs Playwright with Chromium and internet for the font).
+
+## Printable hero sheet
+`druk/karta-bohatera.html` is a two-page A4 print: a hero sheet for the child and a rules summary for the game master. If the dice rules in `index.html` change, change them here too.
