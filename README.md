@@ -33,3 +33,6 @@ After changing any of these, rebuild with `node mapy/build.js` (needs Playwright
 
 ## Printable hero sheet
 `druk/karta-bohatera.html` is a two-page A4 print: a hero sheet for the child and a rules summary for the game master. If the dice rules in `index.html` change, change them here too.
+
+## Monster cards
+`potwory.js` lists the monsters; the pictures are square JPEGs in `potwory/`, named after `k`. A monster shows up in its scene, in Pomysły and on the printable cards (`druk/karty-potworow.html`) only when its `pic` is 1. Add new pictures to CORE in `sw.js` so they work offline.
