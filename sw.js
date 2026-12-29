@@ -12,3 +12,4 @@ self.addEventListener('fetch',e=>{
     return hit||net;                        // cache first (instant, offline), refresh in background
   }));
 });
+CORE.push('./trucki.js');                    // monster trucks

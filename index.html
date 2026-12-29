@@ -35,7 +35,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <body>
 
 <style>
-#hub{background:linear-gradient(var(--sky),var(--sky2));overflow-y:auto;padding:16px 16px 24px;justify-content:center}
+#hub{background:linear-gradient(var(--sky),var(--sky2));overflow-y:auto;padding:16px 16px 24px}
+#hub::before,#hub::after{content:'';margin:auto}   /* centred when it fits, scrolls from the top when it does not */
 .top{width:100%;max-width:820px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .top h1{margin:0;font-size:clamp(30px,6vw,46px);color:#fff;text-shadow:0 3px 0 #0003;flex:1;line-height:1.05}
 .pill{background:#ffffffd9;border-radius:999px;padding:6px;display:flex;gap:4px}
@@ -460,6 +461,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .tl-b.wide{font-size:22px;padding:0 22px}
 .tl-b:disabled{opacity:.3}
 </style>
+<script src="trucki.js"></script>
 <div id="tales" class="screen">
   <button class="back" data-tback aria-label="wstecz"></button>
   <div id="talesBody"></div>
@@ -477,6 +479,7 @@ const TEXT={
   soon:        {pl:'Wkrótce',                                en:'Soon'},
   soonSay:     {pl:'Ta gra jeszcze się buduje. Już wkrótce!',en:'This game is still being built. Coming soon!'},
   game_racing: {pl:'Wyścigi',                                en:'Racing'},
+  game_trucks: {pl:'Monster trucki',                         en:'Monster trucks'},
   game_animals:{pl:'Zwierzaki',                              en:'Animals'},
   game_castle: {pl:'Zamek',                                  en:'Castle'},
   game_space:  {pl:'Kosmos',                                 en:'Space'},
@@ -780,6 +783,7 @@ const TEXT={
 /* ============ 2. HUB REGISTRY — add a game = add one row ============ */
 const ICON={
   racing:'<svg viewBox="0 0 100 100"><rect x="8" y="58" width="84" height="10" rx="4" fill="#1b1f2a"/><path d="M14 58 L30 42 H62 L84 52 V58Z" fill="#fff"/><rect x="40" y="36" width="14" height="10" rx="5" fill="#1b1f2a"/><circle cx="27" cy="66" r="11" fill="#1b1f2a"/><circle cx="73" cy="66" r="11" fill="#1b1f2a"/><circle cx="27" cy="66" r="4" fill="#ccc"/><circle cx="73" cy="66" r="4" fill="#ccc"/></svg>',
+  trucks:'<svg viewBox="0 0 100 100"><path d="M8 56 V40 H36 L42 22 H64 L74 40 L92 44 V56Z" fill="#fff"/><path d="M46 27 H61 L68 40 H42Z" fill="#5ec8ff"/><path d="M26 54 V70 M74 54 V70" stroke="#ffc83d" stroke-width="7"/><circle cx="26" cy="72" r="20" fill="#1b1f2a"/><circle cx="74" cy="72" r="20" fill="#1b1f2a"/><circle cx="26" cy="72" r="9" fill="#e8ecf3"/><circle cx="74" cy="72" r="9" fill="#e8ecf3"/></svg>',
   animals:'<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="36" fill="#c8741f"/><circle cx="50" cy="54" r="24" fill="#ffd27a"/><circle cx="41" cy="49" r="4" fill="#1b1f2a"/><circle cx="59" cy="49" r="4" fill="#1b1f2a"/><path d="M45 60 h10 l-5 6z" fill="#1b1f2a"/></svg>',
   castle:'<svg viewBox="0 0 100 100"><rect x="18" y="40" width="64" height="46" fill="#fff"/><rect x="12" y="26" width="18" height="60" fill="#fff"/><rect x="70" y="26" width="18" height="60" fill="#fff"/><path d="M10 26 L21 10 L32 26Z M68 26 L79 10 L90 26Z" fill="#ffc83d"/><path d="M40 86 V66 a10 10 0 0 1 20 0 V86Z" fill="#5b4bbd"/></svg>',
   space:'<svg viewBox="0 0 100 100"><circle cx="20" cy="22" r="3" fill="#fff"/><circle cx="80" cy="30" r="2.5" fill="#fff"/><circle cx="76" cy="78" r="3" fill="#fff"/><path d="M50 8 C66 22 66 52 62 70 H38 C34 52 34 22 50 8Z" fill="#fff"/><path d="M50 8 C58 15 62 22 63 28 H37 C38 22 42 15 50 8Z" fill="#e63946"/><circle cx="50" cy="44" r="8" fill="#7fd3ff" stroke="#fff" stroke-width="3"/><path d="M38 56 L26 74 L38 70Z M62 56 L74 74 L62 70Z" fill="#e63946"/><path d="M42 72 Q50 94 58 72Z" fill="#ffc83d"/></svg>',
@@ -789,6 +793,7 @@ const ICON={
 };
 const GAMES=[
   {id:'racing', color:'#e63946', open:()=>openGarage()},
+  {id:'trucks', color:'#ff7f11', open:()=>Trucks.open()},
   {id:'space',  color:'#2b3a8c', open:()=>openSpaceBase()},
   {id:'rpg',    color:'#8d5a2b', open:()=>openRpg()},
   {id:'animals',color:'#f39c12', open:()=>openZoo()},
@@ -954,6 +959,7 @@ function renderProgress(){
   const chips=[`🪙 ${coins}`,`⭐ ${stickers.length}`,`🪐 ${passport.length}/${LANDABLE()}`,`🐾 ${zDone.length}/${ANIMALS.length}`];
   if(best) chips.push(`🏁 ${best}`);
   if(kServed) chips.push(`🧁 ${kServed}`);
+  if(Trucks.runs()) chips.push(`🛻 ${Trucks.runs()}`);
   progHeroes().slice(0,4).forEach(h=>chips.push(`🛡️ ${h.name.trim().replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')} · ${'★'.repeat(heroLvl(h))}`));
   $('#progRow').innerHTML=chips.map(c=>`<span>${c}</span>`).join('');
   const due=Date.now()-new Date(store.get('backupAt',0)).getTime()>14*864e5 && (coins>0||stickers.length>0||progHeroes().length>0);
@@ -2598,6 +2604,11 @@ $('#tales').addEventListener('click',e=>{
   else if(g('data-tprev')){ const a=taleAuto; stopTale(); taleAuto=a; taleGo(taleI-1); }
   else if(g('data-tnext')){ const a=taleAuto; stopTale(); taleAuto=a; taleGo(taleI+1); }
 });
+
+/* ============ Monster trucks: the whole game is in trucki.js; this is all it gets from the hub ============ */
+const Trucks=initTrucks({TEXT,t,$,store,say,tone,show,rnd,pick,cap,rr,colorHex,coinWord,numWord:numW,
+  plural:(n,forms)=>(PLURAL[lang]||PLURAL.en)(n,forms[lang]||forms.en), colors:()=>owned, audio:()=>actx, soundOn:()=>soundOn,
+  coins:()=>coins, addCoins:reward, addSticker:s=>{ stickers.push(s); store.set('stickers',stickers); }});
 
 applyText();
 
