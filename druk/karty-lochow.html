@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karty lochów</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
+<style>
+/* 63 x 88 mm cards (fits standard card sleeves), nine on an A4 page; same size as karty-potworow.html */
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#c98b4a;color:#14213d;font:500 11pt/1.2 'Baloo 2',ui-rounded,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px}
+.bar a,.bar button,.bar label{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 18px;background:#fff;color:#14213d;text-decoration:none}
+.bar input{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.pg{width:210mm;height:297mm;margin:0 auto 8mm;background:#fff;overflow:hidden}
+.pg.off{display:none}
+.cards{padding:16.5mm 10.5mm;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm}
+.card{border:.2mm dashed #9aa3b5;padding:3mm;display:flex;flex-direction:column;align-items:center;gap:1mm;text-align:center}
+.card img,.card .dart{width:57mm;height:44mm;object-fit:cover;border-radius:3mm;display:block;flex:none}
+.card .dart svg{height:100%;display:block;margin:0 auto}
+.card.potwor{gap:2mm}.card.potwor img{height:57mm}
+.card b{font-weight:800;font-size:13.5pt;line-height:1;margin-top:1mm}
+.card.potwor b{font-size:14pt;margin:0}
+.card p{margin:0;font-size:10pt;line-height:1.15}
+.card .fx{margin-top:auto;font-weight:800;border-radius:2mm;padding:.8mm 2mm;color:#fff;width:100%;font-size:9.5pt}
+.tw{display:flex;gap:1mm;margin-top:auto}.tw i{width:4.6mm;height:3.6mm;border-radius:.8mm;background:#d9603b}
+.fr{margin-top:auto;font-size:13pt}
+.back{border:.2mm dashed #9aa3b5;overflow:hidden}.back svg{width:100%;height:100%;display:block}
+.gm{padding:11mm 13mm}
+.gm h1{margin:0 0 2mm;font-size:23pt;line-height:1.1}.gm h2{margin:4mm 0 1mm;font-size:14pt;line-height:1.15}
+.gm ol,.gm ul{margin:0;padding-left:6mm}.gm li{margin:.8mm 0}
+.gm table{border-collapse:collapse;width:100%;font-size:10pt;line-height:1.2}.gm td,.gm th{border-bottom:.3mm solid #cdd3df;padding:1mm 1.5mm;text-align:left;vertical-align:top}.gm td:first-child{font-weight:800;white-space:nowrap}
+@media print{body{background:#fff}.bar{display:none}.pg{margin:0;break-after:page}}
+</style></head><body>
+<div class="bar"><a href="../index.html">‹ Wróć do gry</a><button onclick="print()">🖨️ Drukuj</button>
+  <label><input type="checkbox" data-part="gm" checked>Ściąga (3 kartki)</label><label><input type="checkbox" data-part="new" checked>Karty lochów (2)</label><label><input type="checkbox" data-part="mon">Karty potworów (2)</label><label><input type="checkbox" data-part="back">Tył kart: drzwi (1)</label></div>
+<script src="../potwory.js"></script><script src="../lochy.js"></script>
+<script>
+const add=(part,cls,html)=>document.body.insertAdjacentHTML('beforeend',`<section class="pg ${cls}" data-pg="${part}">${html}</section>`);
+const nine=(part,l,f)=>{ for(let i=0;i<l.length;i+=9) add(part,'cards',l.slice(i,i+9).map(f).join('')); };
+const NAME={sila:'Siła',spryt:'Spryt',serce:'Serce'}, by=k=>DDECK.filter(c=>c.kind===k);
+add('gm','gm',`<h1>Lochy pełne drzwi</h1>
+  <p style="margin:0">Królowi Myszy rozsypał się pęk zaczarowanych kluczy i wszystkie drzwi w lochach się pomieszały. Zapalcie pochodnie i odeślijcie zbłąkane potwory do domu.</p>
+  <h2>Przygotuj talię</h2><p style="margin:0 0 1mm">Potasuj osobno cztery kupki. Weź z nich tyle kart, potasuj razem i połóż drzwiami do góry.</p>
+  <table><tr><th>Wyprawa</th>${Object.values(DKIND).map(K=>`<th>${K.icon} ${K.name}</th>`).join('')}</tr>${Object.entries(DRECIPE).map(([n,r])=>`<tr><td>${n} drzwi</td>${Object.keys(DKIND).map(k=>`<td>${r[k]}</td>`).join('')}</tr>`).join('')}</table>
+  <h2>Przy każdych drzwiach</h2><ol><li>Weź dwie karty z wierzchu i podejrzyj je tak, żeby dziecko nie widziało. Połóż je zakryte obok siebie.</li><li>Odegraj, co słychać za jednymi i za drugimi drzwiami (tabela niżej, potwory na następnych kartkach). Dziecko zgaduje i odkrywa jedną kartę. Druga odpada.</li><li>Zagrajcie to, co jest na karcie.</li><li>Dziecko zapala pochodnię: stawia klocek. Gdy palą się wszystkie, otwórzcie Wielką Skrzynię z niespodzianką.</li></ol>
+  <h2>Jak grać kartę</h2><ul><li><b>Potwór.</b> Wieża ma tyle klocków, ile na karcie, bez dodatków. Dziecko wybiera Siłę, Spryt albo Serce, mówi, co robi, i rzuca kością tej cechy: 1–3 zdejmuje 1 klocek, 4–7 dwa, 8+ trzy, najwyższa liczba jeszcze jeden. Po wygranej rzut k10 po skarb.</li><li><b>Potwór z sercem zamiast klocków</b> nie walczy, tylko potrzebuje pomocy. Rzut 3+.</li><li><b>Pułapka.</b> Zadanie, a potem rzut podany na karcie. Nie wyszło? Dzieje się coś śmiesznego i idziecie dalej.</li><li><b>Skarb i przyjaciel.</b> Zadanie i nagroda z dołu karty.</li></ul>
+  <h2>Co słychać za drzwiami</h2><table>${['skarb','pulapka','przyjaciel'].flatMap(by).map((c,i,l)=>i%2?'':`<tr>${[c,l[i+1]].map(x=>`<td style="font-weight:800;white-space:nowrap">${DKIND[x.kind].icon} ${x.name}</td><td>${x.hint}</td>`).join('')}</tr>`).join('')}</table>`);
+[0,9].forEach(from=>add('gm','gm',`<h1>Potwory za drzwiami${from?' (2)':''}</h1><table><tr><th>Kto</th><th>Co słychać</th><th>Co się dzieje</th><th>Na koniec</th></tr>${by('potwor').slice(from,from+9).map(c=>`<tr><td>${c.name}<br><span style="font-weight:500">${c.hp?`${c.hp} ${c.hp<5?'klocki':'klocków'}`:'❤️ pomoc'}</span></td><td>${c.hint}</td><td>${c.say}${c.ways?` <b>Pomysły:</b> ${c.ways.map(w=>w.t).join(' ')}`:''}</td><td>${c.end}</td></tr>`).join('')}</table>`));
+nine('new',DCARDS.map(c=>dCard(c.k)),c=>`<div class="card" style="background:${DKIND[c.kind].bg}">${dArt(c,'../')}<b>${c.name}</b><p>${c.short}</p>${c.roll?`<p><b style="font-size:10.5pt">Rzut: ${NAME[c.roll.s]} ${c.roll.d}+</b></p>`:''}<div class="fx" style="background:${DKIND[c.kind].col}">${c.fx}</div></div>`);
+nine('mon',by('potwor'),c=>`<div class="card potwor" style="background:#f3e6d6">${dArt(c,'../')}<b>${c.name}</b>${c.hp?`<div class="tw">${'<i></i>'.repeat(c.hp)}</div>`:'<div class="fr">❤️</div>'}</div>`);
+add('back','cards',Array(9).fill(`<div class="back">${dDoor()}</div>`).join(''));
+const parts=()=>document.querySelectorAll('[data-part]').forEach(b=>document.querySelectorAll(`[data-pg="${b.dataset.part}"]`).forEach(p=>p.classList.toggle('off',!b.checked)));
+document.addEventListener('change',parts); parts();
+</script></body></html>

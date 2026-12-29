@@ -255,6 +255,28 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .fhead .fi{flex:none;font-size:46px;line-height:1.1}
 .fhead b{font-size:21px}
 .fhead small{display:block;font-size:16px;color:#55607a}
+.mcard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#f3e6d6;border-radius:18px;padding:10px;margin:10px 0;font-size:18px}
+.mcard img{flex:none;width:128px;height:128px;object-fit:cover;border-radius:12px}
+.mcard b{display:block;font-size:22px}
+.mshow{text-align:center}
+.mshow img{width:100%;max-height:66vh;object-fit:contain;border-radius:14px;display:block}
+.mshow h3{font-size:34px;margin:10px 0}
+.mdeck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mdeck button{background:#f3e6d6;border-radius:14px;padding:6px 6px 10px;font-weight:800;font-size:17px}
+.mdeck img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.doors button{background:#f3e6d6;border-radius:18px;padding:10px;font-size:18px;line-height:1.35;display:flex;flex-direction:column;align-items:center;gap:8px}
+.doors svg{width:100%;max-width:190px;border-radius:12px;display:block}
+.doors .rbtn{display:grid;place-items:center;width:100%;margin-top:auto}
+.doors i{font-size:16px}
+.torches{font-size:26px;letter-spacing:2px;line-height:1.3}
+.torches i{font-style:normal;filter:grayscale(1);opacity:.3}
+.dcard{border-radius:20px;padding:12px;border:4px solid;margin:10px 0;text-align:center}
+.dcard img,.dcard .dart{width:100%;max-width:360px;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;margin:0 auto}
+.dcard .dart svg,.mshow .dart svg{width:100%;display:block}
+.dcard h3{font-size:30px;margin:10px 0 0}
+.mshow .dart{display:block;max-width:60vh;margin:0 auto;border-radius:14px}
+.mdeck .dart{display:block;aspect-ratio:1;border-radius:10px;margin-bottom:6px}
 .tower{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
 .tower i{width:20px;height:16px;border-radius:4px;background:#d9603b}
 .rbtn{height:50px;padding:0 18px;border-radius:14px;background:#eef1f6;font-weight:800;font-size:18px}
@@ -432,6 +454,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="kbar" id="kbar"></div>
 </div>
 <script src="mapa.js"></script>
+<script src="potwory.js"></script>
+<script src="lochy.js"></script>
 <style>
 /* Bajki: a dark, warm, still screen for bedtime. No movement, no bright colours. */
 #tales{background:#121a33;color:#f3e7c9;overflow-y:auto;padding:12px 14px 28px}
@@ -2607,6 +2631,7 @@ applyText();
    which are also the points on the world map.
    A scene can have ways (three rolls), choices, a foe (a fight where every move is a small learning task) or an animal (tamed by answering questions).
    quick:true = a 10-15 minute adventure with no preparation and no learning tasks; its scenes say where to play (where) and its fights are three hits of 3+. Add an adventure = add one object (and its new places to PLACES).
+   deck:true = an adventure played with cards (lochy.js): its scene with cards:true shows two doors, and the run in progress lives in rpg.dun. It can be played and rewarded many times.
    Dice: every trait is a die (k4..k12, see CLASSES and dieOf), friends and items add +1, k20 is the die of fate. A fight in progress lives in rpg.fight.
    Photos (drawings, built scenes, heroes) live in IndexedDB; everything else in localStorage (mo_rpg). */
 const R_ICON={sila:'💪',spryt:'💡',serce:'❤️'};
@@ -2696,7 +2721,7 @@ const ADVENTURES=[{
      fail:'Superbohaterowie mówią: „Najpierw pomóżcie nam posprzątać górę!” Dziecko naprawdę wkłada 5 zabawek do szuflady i może spróbować jeszcze raz.',
      gain:{friends:['Superbohater']},
      next:'Droga prowadzi do Jaskini Trolla.'},
-    {place:'jaskinia', title:'Jaskinia Trolla',
+    {place:'jaskinia', title:'Jaskinia Trolla', monster:'troll',
      read:'W ciemnej jaskini coś świeci. To Kamień Światła! Obok niego siedzi wielki troll… i płacze. „To mój kamień! Nie oddam! W nocy jest tak ciemno i strasznie…”',
      gm:['Troll nie jest zły: boi się ciemności. To najważniejszy wybór w tej przygodzie.',
          'Nie podpowiadaj od razu. Zapytaj: „Co robisz?” i poczekaj. Jeśli dziecko utknie, przeczytaj mu trzy możliwości poniżej.'],
@@ -2777,7 +2802,7 @@ const ADVENTURES=[{
            {s:'sila', d:4,t:'Odsunąć wielki kamień, który zatarasował najkrótsze przejście.'}],
      fail:'Bohater skręca w złą stronę i wraca na początek. Echo śmieje się „ha, ha, ha”. Spróbujcie innej drogi.',
      next:'Na końcu labiryntu zaczyna się ścieżka na Smoczą Górę.'},
-    {place:'smocza', title:'Smocza Góra',
+    {place:'smocza', title:'Smocza Góra', monster:'smoczyca',
      read:'Na szczycie góry, w wielkim gnieździe, siedzi mama smoczyca. Jest ogromna i dmucha dymem z nosa. Gdy widzi drużynę, wstaje i ryczy: „Kto idzie?!”… a potem dostrzega jajo.',
      gm:['Smoczyca jest wystraszona i zmęczona szukaniem, dlatego najpierw ryczy. Gdy zobaczy jajo, uspokaja się.',
          'Jeśli dziecko się przestraszy, niech smoczyca od razu zrobi się miła i śmiesznie kichnie.',
@@ -2838,7 +2863,7 @@ const ADVENTURES=[{
               'Pomysł dziecka: jeśli ma sens, działa.'],
      gain:{items:['Luneta'],friends:['Kapitan Skarpeta']},
      next:'Statek wypływa na Wielkie Morze.'},
-    {place:'morze', title:'Wielkie Morze',
+    {place:'morze', title:'Wielkie Morze', monster:'osmiornica',
      read:'Statek płynie po wielkim morzu. Fale robią plusk, plusk. Nagle woda zaczyna bulgotać i wynurza się z niej ogromna ośmiornica. Owija ramieniem statek i pyta: „Kto pływa po moim morzu bez pytania?”',
      gm:['Ośmiornica nie jest groźna. Jest samotna i bardzo ciekawska. Uwielbia piosenki i liczenie.',
          'Dziecko może „płynąć” łódką po kocu i kołysać się na falach.'],
@@ -3428,6 +3453,43 @@ const ADVENTURES=[{
          'Dobry koniec: przerwa na prawdziwą przekąskę.'],
      ask:'Czym nakarmisz rekina?',
      gain:{friends:['Rekin']}}
+  ]},{
+  id:'lochy', deck:true, stars:1,
+  title:'Lochy pełne drzwi',
+  reward:'Strażnik Pochodni',
+  intro:'Za każdymi drzwiami czeka karta: potwór, skarb, pułapka albo przyjaciel. Dziecko słucha, co słychać za dwojgiem drzwi, i wybiera jedne. Każda wyprawa jest inna, więc można grać wiele razy. Ok. 5 minut na jedne drzwi.',
+  learn:'słuchanie i zgadywanie, liczenie, przewidywanie',
+  recap:'Królowi Myszy rozsypał się pęk zaczarowanych kluczy i wszystkie drzwi w lochach się pomieszały. Drużyna szła od drzwi do drzwi, zapalała pochodnie i odsyłała zbłąkane potwory do domu. Na końcu otworzyła Wielką Skrzynię.',
+  places:['zamek'],
+  prep:[
+    'Klocki na pochodnie (po jednym na drzwi) i 10 klocków na wieżę siły potwora',
+    'Drzwi: prawdziwe drzwi w domu, bramki z klocków albo wydrukowana mapa „Lochy pod zamkiem”',
+    'Latarka, szalik albo sznurek, piłka i kilka poduszek na pułapki',
+    'Kości i kilka „monet”',
+    'Pudełko jako Wielka Skrzynia, a w nim mała niespodzianka',
+    'Jeśli chcecie: wydrukowane karty lochów i karty potworów. Bez nich karty losuje aplikacja'],
+  scenes:[
+    {place:'zamek', where:'przedpokój', title:'Król Myszy ma kłopot',
+     read:'Pod zamkiem są stare lochy, a w lochach mieszka Król Myszy. Dziś biega w kółko i piszczy: „Ojej, ojej! Rozsypały mi się zaczarowane klucze! Teraz wszystkie drzwi się pomieszały. Za jednymi chrapie olbrzym, za drugimi pluska rekin! Zapalicie moje pochodnie i odeślecie wszystkich do domu?”',
+     gm:['Zgaście światło i weźcie latarkę. Chodźcie po cichu, na palcach.',
+         'Drzwi mogą być prawdziwe: do pokoju, do łazienki, do szafy. Za każdymi drużyna spotyka jedną kartę.',
+         'Potwory nie są tu złe. Po prostu trafiły w złe miejsce i każdy chce wrócić do domu.'],
+     ask:'Kogo najbardziej chcesz spotkać? A kogo wolisz nie spotkać?',
+     next:'Pierwsze drzwi skrzypią…'},
+    {place:'zamek', where:'drzwi w całym domu', title:'Drzwi za drzwiami', cards:true,
+     read:'Przed wami długi, ciemny korytarz. Same drzwi! Przyłóżcie ucho i posłuchajcie. Co słychać za jednymi, a co za drugimi? Które otwieracie?',
+     gm:['Przeczytaj, co słychać za jednymi i za drugimi drzwiami. Najlepiej odegraj te dźwięki. Dziecko zgaduje, kto tam jest, i wybiera drzwi.',
+         'Pokaż kartę i zagrajcie to, co na niej jest. Potem dziecko zapala pochodnię, czyli stawia klocek.',
+         'Jest zmęczone? Chodźcie od razu do Wielkiej Skrzyni. Tak też jest dobrze.'],
+     next:'Gdy palą się wszystkie pochodnie, na końcu korytarza coś zaczyna świecić.'},
+    {place:'zamek', where:'przedpokój', title:'Wielka Skrzynia',
+     read:'Wszystkie pochodnie płoną i w lochach jest jasno jak w dzień! Na końcu korytarza stoi Wielka Skrzynia. Król Myszy podaje wam najmniejszy kluczyk na świecie. „Drzwi są naprawione. To dla was!”',
+     gm:['Policzcie razem pochodnie. Dziecko opowiada po kolei, kto był za którymi drzwiami. Jeśli czegoś nie pamięta, pomóż mu.',
+         'Otwórzcie prawdziwe pudełko z niespodzianką.',
+         'Każdy bohater rzuca k10 w tabeli skarbów (zakładka Pomysły).'],
+     ask:'Które drzwi były najlepsze?',
+     gain:{friends:['Król Myszy']},
+     tip:'Niech dziecko narysuje własną kartę: potwora, skarb albo pułapkę. Następnym razem wtasujcie ją do talii.'}
   ]}];
 const RULES=[
   ['Najważniejsza zasada','Dziecko mówi, co robi jego bohater. Jeśli to ma sens, po prostu się udaje. Kośćmi rzucamy tylko wtedy, gdy wynik jest niepewny i ciekawy.'],
@@ -3448,6 +3510,7 @@ const RULES=[
   ['Wybory mają znaczenie','Dobre uczynki wracają później w historii: przyjaciel z lasu przychodzi z pomocą w finale. Dziecko widzi, że życzliwość się opłaca.'],
   ['Gwiazdki i poziomy','Za ukończoną przygodę każdy bohater, który w niej grał, dostaje 2 gwiazdki, a za szybką przygodę 1. Mistrz Gry może dać 1 gwiazdkę za świetny pomysł, dobry uczynek albo odwagę. Z gwiazdek rosną poziomy, a z poziomami rosną kości: 3 gwiazdki to dodatkowe serduszko i jedna większa kość, 6 to dwie większe kości, 10 to supermoc, 15 to Legenda Krainy.'],
   ['Skarby i sklep','Po wygranej walce rzućcie k10 w tabeli skarbów. Monety to prawdziwe klocki albo żetony, które dziecko samo liczy. W zakładce Sklep można je wydać na mikstury i wyposażenie.'],
+  ['Lochy z kart','W przygodzie „Lochy pełne drzwi” za każdymi drzwiami jest karta. Zawsze słuchacie pod dwojgiem drzwi i otwieracie jedne. Wieża potwora ma dokładnie tyle klocków, ile na jego karcie, bez dodatków. Za każde drzwi zapalacie pochodnię, czyli stawiacie klocek.'],
   ['Macie tylko zwykłą kostkę?','Też się da. Rzucajcie k6 za każdą kość, a przy k10, k12 i k20 użyjcie zakładki Kości.'],
   ['Jedna wielka historia','Wszystkie przygody dzieją się w tej samej Krainie. Bohaterowie, przyjaciele i przedmioty przechodzą do następnej przygody, a mapa rośnie z każdym odkrytym miejscem.']];
 
@@ -3510,7 +3573,7 @@ async function shrinkPhoto(file){
 }
 
 /* ---------- state ---------- */
-const RPG0={tab:'adv',advId:'kamien',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,dDie:6,dHero:'',dTrait:'',gold:0,fight:null,
+const RPG0={tab:'adv',advId:'kamien',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,dDie:6,dHero:'',dTrait:'',gold:0,fight:null,dun:null,
   seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],done:{},albumKind:'all',mapAll:false,mapSel:'',mapV:2};
 let rpg;
 const RPG0_KEYS=Object.keys(RPG0);
@@ -3547,6 +3610,7 @@ function loadRpg(saved){
 }
 const saveRpg=()=>store.set('rpg',rpg);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain=s=>s.replace(/[„”]/g,'');
 const sayPl=s=>{const L=lang; lang='pl'; say(s); lang=L;};
 const adv=()=>ADVENTURES.find(a=>a.id===rpg.advId)||ADVENTURES[0];
 const prog=(id=adv().id)=>rpg.prog[id]||(rpg.prog[id]={scene:-1,sceneMax:0,prep:[]});
@@ -3589,6 +3653,7 @@ const coinsPl=n=>`${n} ${PLURAL.pl(n,['monetę','monety','monet'])}`;
 const bricks=n=>`${n} ${PLURAL.pl(n,['klocek','klocki','klocków'])}`;
 const wound=h=>{ h.hearts=Math.max(0,h.hearts-1); };
 function heal(n){ let got=0; for(;n>0;n--){ const h=party().filter(x=>x.hearts<maxH(x)).sort((a,b)=>a.hearts-b.hearts)[0]; if(!h) break; h.hearts++; got++; } return got; }
+const short=a=>a.quick||a.deck;                       // small reward: 1 star, 2 coins
 const lvl=h=>LV.filter(x=>(h.stars||0)>=x).length;
 const maxH=h=>3+(lvl(h)>=2)+(lvl(h)>=5);
 function addStars(h,n){
@@ -3610,13 +3675,83 @@ function openRpg(){ show('rpg'); renderRpg(); $('#rpg').scrollTop=0;
 function renderRpg(){
   $('#rtabs').innerHTML=R_TABS.map(([k,l])=>`<button data-rtab="${k}" class="${rpg.tab===k?'on':''}">${l}</button>`).join('');
   const f={adv:rAdv,dice:rDice,team:rTeam,shop:rShop,map:rMap,log:rLog,album:rAlbum,story:rStory,rules:rRules,ideas:rIdeas,tips:rTips}[rpg.tab]||rAdv;
-  $('#rbody').innerHTML=(flash?`<div class="rcard flash">${esc(flash)}</div>`:'')+f()+(viewId?rView():'');
+  $('#rbody').innerHTML=(flash?`<div class="rcard flash">${esc(flash)}</div>`:'')+f()+(viewId?rView():'')+(monView?rMonster():'');
   flash='';
   placeMap();
   if(viewId) PDB.get('full',viewId).then(src=>{ const im=$('#rfull'); if(im&&src) im.src=src; }).catch(()=>{});
 }
 const thumb=(id,label)=>`<button data-pview="${id}">${THUMBS.get(id)?`<img src="${THUMBS.get(id)}" alt="">`:'📷'}${label?`<span>${esc(label)}</span>`:''}</button>`;
 const thumbsOf=list=>list.length?`<div class="thumbs">${list.map(p=>thumb(p.id,p.cap||KINDS[p.kind]||'')).join('')}</div>`:'';
+
+/* ---------- Karty potworów: a picture to show the child (potwory.js) ---------- */
+const monOf=s=>s.monster?monsterCard(s.monster):s.foe?monsterCard(s.foe.name):null;
+const monPic=m=>`<img src="potwory/${m.k}.jpg" alt="${esc(m.name)}">`;
+const monBtn=m=>m?`<button class="mcard" data-mon="${m.k}">${monPic(m)}<span><b>${esc(m.name)}</b>Dotknij, żeby pokazać dziecku</span></button>`:'';
+function rMonster(){ const m=dCard(monView)||monsterCard(monView); if(!m){ monView=''; return ''; }
+  return `<div class="rview" data-mclose><div class="rcard mshow">${m.kind?dArt(m):monPic(m)}<h3>${esc(m.name)}</h3><div class="rrow" style="justify-content:center"><button class="rbtn" data-monsay>🔊 Kto to jest?</button><button class="rbtn dark" data-mclose>Gotowe</button></div></div></div>`; }
+function monDeck(){ const l=MONSTERS.filter(m=>m.pic); return l.length?`<div class="rcard"><h3>Karty potworów</h3><p>Dotknij karty, żeby pokazać ją dziecku.</p><div class="mdeck">${l.map(m=>`<button data-mon="${m.k}">${monPic(m)}${esc(m.name)}</button>`).join('')}</div>
+  <div class="rrow" style="margin-top:12px"><button class="rbtn" data-monprint>🖨️ Karty do druku</button></div></div>`:''; }
+
+/* ---------- Lochy: the card dungeon (cards in lochy.js). rpg.dun = {n: doors, i: doors done, bag, pair, card, met, used, last: cards of the previous run} ---------- */
+let dunPeek=false;
+const shuffled=l=>{ l=l.slice(); for(let i=l.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; } return l; };
+const dunRun=()=>rpg.dun&&rpg.dun.n?rpg.dun:null;
+function dunClear(){ const D=dunRun(); rpg.dun=D?{last:D.met}:rpg.dun&&{last:rpg.dun.last}; if(rpg.fight&&rpg.fight.adv==='lochy') rpg.fight=null; }
+function dunStart(n){
+  const last=(rpg.dun||{}).last||[], bag=[];
+  Object.entries(DRECIPE[n]).forEach(([kind,c])=>{ const l=shuffled(DDECK.filter(x=>x.kind===kind).map(x=>x.k));   // cards not met last time come first
+    bag.push(...l.filter(k=>!last.includes(k)).concat(l.filter(k=>last.includes(k))).slice(0,c)); });
+  rpg.dun={n,i:0,bag:shuffled(bag),pair:[],card:'',met:[],used:false,last}; dunDeal();
+}
+function dunDeal(){ const D=dunRun(); D.pair=D.bag.splice(0,2); D.card=''; D.used=false; dunPeek=false; rpg.fight=null; }
+function dunOpen(k){ const D=dunRun(); if(!D||!dCard(k)) return; D.card=k; D.used=false; rpg.fight=null;
+  const at=D.bag.indexOf(k);          // a printed card chosen by hand must not come again: put another one of its kind in its place
+  if(at>=0) D.bag[at]=shuffled(DDECK.filter(x=>x.kind===dCard(k).kind&&!D.bag.concat(D.pair,D.met).includes(x.k)).map(x=>x.k))[0]||k;
+  tone(220,.3,'triangle',.2); tone(440,.25,'sine',.15,.25); }
+function dunFoe(){
+  const D=dunRun(), c=D&&dCard(D.card); if(!c||!c.hp) return null;
+  const f=ADVENTURES.flatMap(a=>a.scenes).map(s=>s.foe).find(x=>x&&x.name===c.name); if(!f) return null;
+  return Object.assign({},f,{plain:true,boss:false,win:c.end,moves:f.moves.map(m=>c.moves&&c.moves[m.s]?Object.assign({s:m.s},c.moves[m.s]):m)});
+}
+const wayRow=w=>`<div class="way"><div class="wi" style="background:${R_COL[w.s]}">${R_ICON[w.s]}</div><p><b>${R_NAME[w.s]}, ${w.d}+.</b> ${esc(w.t)}</p><button class="rollq" data-rroll="${w.d}" data-s="${w.s}">Rzuć ${w.d}+</button></div>`;
+function dunGift(c){
+  const D=dunRun(), v=c.gives; if(!v) return '';
+  const label=v.gold?`🎲 Rzuć k${v.gold} po monety`:v.loot?'🎲 Rzuć k10 po skarb':v.heal?'❤️ Wszystkie serduszka wracają':v.friend?`+ Przyjaciel: ${v.friend}`:`+ Przedmiot: ${v.item}`;
+  return D.used?`<p><b>${esc(D.used)}</b></p>`:`<div class="rrow"><button class="rbtn dark" data-dgift>${esc(label)}</button></div>`;
+}
+function dunTake(){
+  const D=dunRun(), c=D&&dCard(D.card), v=c&&c.gives; if(!v||D.used) return;
+  if(v.gold){ const n=rollN(v.gold); rpg.gold+=n; D.used=`Wypadło ${n}. W sakiewce przybywa: ${coinsPl(n)}.`; }
+  else if(v.loot){ const n=rollN(10), x=TABLES.loot.list[n-1]; takeLoot(x); D.used=`Wypadło ${n}: ${x.t}`; }
+  else if(v.heal){ party().forEach(h=>{ h.hearts=maxH(h); }); D.used='Wszyscy mają komplet serduszek.'; }
+  else if(v.friend){ if(!rpg.friends.includes(v.friend)) rpg.friends.push(v.friend); D.used=`${v.friend} idzie z Wami.`; }
+  else { rpg.items.push(v.item); D.used=`${v.item} jest w plecaku.`; }
+  fanfare();
+}
+const toDun=()=>{ saveRpg(); renderRpg(); const el=$('#rpg .torches'); if(el) el.scrollIntoView({block:'start'}); };
+function rDun(){
+  const D=dunRun();
+  if(!D) return `<h4>Jak długa wyprawa?</h4><div class="rrow">${Object.keys(DRECIPE).map(n=>`<button class="rbtn dark" data-dstart="${n}">${({4:'Krótka',6:'Zwykła',8:'Długa'})[n]}: ${n} drzwi</button>`).join('')}</div>
+    <p>Krótka to ok. 20 minut, zwykła 30, a długa 40. Zawsze można skończyć wcześniej.</p>
+    <div class="rrow"><button class="rbtn" data-dprint>🖨️ Karty lochów do druku</button></div>`;
+  const torches=`<h4>Pochodnie: ${D.i} z ${D.n}</h4><div class="torches" aria-hidden="true">${Array.from({length:D.n},(_,k)=>k<D.i?'🔥':'<i>🔥</i>').join('')}</div>`;
+  const met=D.met.length?`<p><b>Za drzwiami byli już:</b> ${D.met.map(k=>esc(dCard(k).name)).join(', ')}.</p>`:'';
+  if(D.i>=D.n) return torches+met+`<p><b>Wszystkie pochodnie płoną!</b> Chodźcie do Wielkiej Skrzyni.</p>`;
+  const c=dCard(D.card);
+  if(!c) return torches+`<h4>Które drzwi otwieracie?</h4><div class="doors">${D.pair.map((k,j)=>{ const x=dCard(k); return `<button data-dopen="${k}" aria-label="Otwórz ${j?'prawe':'lewe'} drzwi">${dDoor()}<span>${esc(x.hint)}</span>${dunPeek?`<i>${DKIND[x.kind].icon} ${esc(x.name)}</i>`:''}<span class="rbtn dark">Otwórz ${j?'prawe':'lewe'}</span></button>`; }).join('')}</div>
+    <div class="rrow"><button class="rbtn" data-dhear>🔊 Posłuchajcie pod drzwiami</button><button class="rbtn" data-dpeek>${dunPeek?'Ukryj':'👁️ Podejrzyj (tylko MG)'}</button></div>
+    <h4>Gracie wydrukowanymi kartami?</h4><p>Wybierz kartę, którą dziecko odkryło.</p><select data-dpick aria-label="Odkryta karta"><option value="">Wybierz kartę…</option>${Object.entries(DKIND).map(([kind,K])=>`<optgroup label="${K.name}">${DDECK.filter(x=>x.kind===kind).map(x=>`<option value="${x.k}">${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>${met}`;
+  const K=DKIND[c.kind], f=dunFoe();
+  return torches+`<div class="dcard" style="background:${K.bg};border-color:${K.col}">${dArt(c)}<h3>${esc(c.name)}</h3><span class="chip" style="margin:6px 0 0">${K.icon} ${K.name}</span></div>
+    <div class="readal">${esc(c.say)}</div>
+    <div class="rrow"><button class="rbtn" data-dsay>🔊 Niech tablet przeczyta</button><button class="rbtn" data-mon="${c.k}">Pokaż dziecku</button></div>
+    ${c.task?`<h4>Zadanie</h4><p>${esc(c.task)}</p>`:''}
+    ${c.roll?`<div class="ways">${wayRow({s:c.roll.s,d:c.roll.d,t:'Zadanie zrobione? Teraz rzut.'})}</div><p><b>Gdy się nie uda:</b> ${esc(c.fail)} Potem i tak idziecie dalej.</p>`:''}
+    ${c.ways?`<h4>Trzy drogi</h4><div class="ways">${c.ways.map(wayRow).join('')}</div><p><b>Na koniec:</b> ${esc(c.end)}</p>`:''}
+    ${f?foeCard(f):''}
+    ${c.gives?`<h4>${c.kind==='przyjaciel'?'Nowy przyjaciel':'Do zdobycia'}</h4><p>${esc(c.fx)}</p>${dunGift(c)}`:''}
+    <div class="rnav"><button class="rbtn" data-dback>‹ Inne drzwi</button><button class="rbtn dark" data-dnext>🔥 Zapal pochodnię</button></div>`;
+}
 
 /* ---------- Przygoda ---------- */
 function foeCard(f,quick){
@@ -3627,7 +3762,7 @@ function foeCard(f,quick){
     <p><b>Ruch potwora:</b> ${esc(f.turn)}</p>
     <p><b>Po ${f.hp} trafieniach:</b> ${esc(f.win)}</p></div>`;
   const moves=f.moves.map(m=>`<div class="way"><div class="wi" style="background:${R_COL[m.s]}">${R_ICON[m.s]}</div><div><p><b>${R_NAME[m.s]}.</b> ${esc(m.t)}</p>
-    <p class="alt"><b>Łatwiej:</b> ${esc(m.easy)}</p><p class="alt"><b>Trudniej:</b> ${esc(m.hard)}</p></div></div>`).join('');
+    ${m.easy?`<p class="alt"><b>Łatwiej:</b> ${esc(m.easy)}</p>`:''}${m.hard?`<p class="alt"><b>Trudniej:</b> ${esc(m.hard)}</p>`:''}</div></div>`).join('');
   return `<h4>${f.boss?'Wielka walka':'Walka'}</h4><div class="foe">
     <div class="fhead"><span class="fi">${f.icon}</span><div><b>${esc(f.name)}</b><div class="tower" aria-hidden="true">${'<i></i>'.repeat(foeHp(f))}</div><small>Wieża siły: ${bricks(foeHp(f))}${foeHp(f)>f.hp?` (${f.hp} + ${foeHp(f)-f.hp} za Waszą drużynę)`:''}. Kość potwora: k${foeDie(f)}</small></div></div>
     <p><b>Runda:</b> dziecko wybiera ruch i robi zadanie, potem rzuca kością tej cechy. 1–3 zdejmuje 1 klocek, 4–7 zdejmuje 2, 8 lub więcej zdejmuje 3. Najwyższa liczba na kości to WOW: jeszcze 1 klocek.</p>
@@ -3648,10 +3783,11 @@ function rAdv(){
   if(pr.scene<0){
     const pick=(x,i)=>{ const p=rpg.prog[x.id];
       const st=rpg.done[x.id]?`✓ Ukończona ${rpg.done[x.id]}`:p&&(p.sceneMax>0||p.scene>=0)?`W trakcie: scena ${(p.sceneMax||0)+1}`:'Nowa';
-      return `<button class="advpick ${x.id===a.id?'on':''}" data-radv="${x.id}"><b>${x.quick?'⚡':i+1+'.'} ${esc(x.title)}</b><small>${st}</small></button>`; };
-    const list=ADVENTURES.filter(x=>!x.quick).map(pick).join(''), quick=ADVENTURES.filter(x=>x.quick).map(pick).join('');
+      return `<button class="advpick ${x.id===a.id?'on':''}" data-radv="${x.id}"><b>${x.deck?'🃏':x.quick?'⚡':i+1+'.'} ${esc(x.title)}</b><small>${st}</small></button>`; };
+    const list=ADVENTURES.filter(x=>!short(x)).map(pick).join(''), quick=ADVENTURES.filter(x=>x.quick).map(pick).join('');
     return `<div class="rcard"><h3>Przygody w Krainie</h3><p>Wszystkie przygody dzieją się w tej samej Krainie, a drużyna, przyjaciele i przedmioty przechodzą dalej. Najlepiej grać po kolei, ale każda działa też osobno.</p><div class="advlist">${list}</div>
-      <h4>⚡ Szybkie przygody</h4><p>10–15 minut, bez przygotowań i bez zadań. Wystarczy to, co macie pod ręką. W dowolnej kolejności.</p><div class="advlist">${quick}</div></div>
+      <h4>⚡ Szybkie przygody</h4><p>10–15 minut, bez przygotowań i bez zadań. Wystarczy to, co macie pod ręką. W dowolnej kolejności.</p><div class="advlist">${quick}</div>
+      <h4>🃏 Przygoda z kart</h4><p>Za każdym razem inna. Można grać bez końca.</p><div class="advlist">${ADVENTURES.filter(x=>x.deck).map(pick).join('')}</div></div>
     <div class="rcard" id="advsel"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>${a.learn?`<p><b>Ćwiczymy po drodze:</b> ${esc(a.learn)}.</p>`:''}
       <div class="rrow"><button class="rbtn dark" data-rgo="${pr.sceneMax||0}">${pr.sceneMax>0?'Wróć do sceny '+(pr.sceneMax+1):'Zaczynamy: scena 1'}</button>
       ${pr.sceneMax>0?`<button class="rbtn warn" data-rrestart>${armed==='restart'?'Na pewno? Dotknij jeszcze raz':'Zagraj od początku'}</button>`:''}</div></div>`+(a.quick?'':`
@@ -3661,7 +3797,7 @@ function rAdv(){
       ${a.prep.map((x,i)=>`<label><input type="checkbox" data-prep="${i}" ${pr.prep.includes(i)?'checked':''}> <span>${esc(x)}</span></label>`).join('')}</div>`);
   }
   const i=pr.scene, s=a.scenes[i], last=i===a.scenes.length-1;
-  const ways=(s.ways||[]).map(w=>`<div class="way"><div class="wi" style="background:${R_COL[w.s]}">${R_ICON[w.s]}</div><p><b>${R_NAME[w.s]}, ${w.d}+.</b> ${esc(w.t)}</p><button class="rollq" data-rroll="${w.d}" data-s="${w.s}">Rzuć ${w.d}+</button></div>`).join('');
+  const ways=(s.ways||[]).map(wayRow).join('');
   const gain=s.gain?[...(s.gain.items||[]).map(x=>['item',x]),...(s.gain.friends||[]).map(x=>['friend',x])]:[];
   const team=rpg.heroes.filter(h=>h.active&&h.name).map(h=>h.name).join(', ');
   return `<div class="rcard"><div class="dots">${a.scenes.map((_,k)=>`<button data-rgo="${k}" class="${k===i?'on':k<i?'done':''}">${k+1}</button>`).join('')}</div></div>
@@ -3671,10 +3807,12 @@ function rAdv(){
     <h4>Przeczytaj na głos</h4>
     <div class="readal">${esc(s.read)}</div>
     <div class="rrow"><button class="rbtn" data-rsay>🔊 Niech tablet przeczyta</button></div>
+    ${monBtn(monOf(s))}
     <h4>Dla Ciebie</h4>
     <div class="gmn"><ul>${s.gm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${s.ask?`<h4>Zapytaj</h4><p>„${esc(s.ask)}”</p>`:''}
     ${s.animal?animalCard(s.animal):''}
+    ${s.cards?rDun():''}
     ${s.foe?foeCard(s.foe,a.quick):''}
     ${ways?`<h4>Trzy drogi</h4><div class="ways">${ways}</div>`:''}
     ${s.choices?`<h4>Wybory</h4><ol>${s.choices.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
@@ -3683,8 +3821,8 @@ function rAdv(){
     ${s.tip?`<h4>Wskazówka</h4><p>${esc(s.tip)}</p>`:''}
     ${s.next?`<p><b>Dalej:</b> ${esc(s.next)}</p>`:''}
     <h4>Zdjęcia</h4><div class="rrow"><button class="rbtn" data-addphoto="draw" data-place="${s.place}">🖍️ Rysunek</button><button class="rbtn" data-addphoto="build" data-place="${s.place}">🧱 Budowla</button><button class="rbtn" data-addphoto="team" data-place="${s.place}">🧸 Drużyna</button></div>
-    ${last?`<h4>Koniec przygody</h4><p>Każdy bohater, który dziś gra, dostaje ${a.stars||2} ⭐ i tytuł „${esc(a.reward)}”, a drużyna ${coinsPl(a.quick?2:5)}.</p>
-      <div class="rrow">${rpg.done[a.id]?`<span class="chip">✓ Ukończona ${esc(rpg.done[a.id])}</span>`:`<button class="rbtn dark" data-rfinish>🏆 Zakończ przygodę</button>`}</div>`:''}
+    ${last?`<h4>Koniec przygody</h4><p>Każdy bohater, który dziś gra, dostaje ${a.stars||2} ⭐ i tytuł „${esc(a.reward)}”, a drużyna ${coinsPl(short(a)?2:5)}.</p>
+      <div class="rrow">${rpg.done[a.id]&&(!a.deck||rpg.dun&&rpg.dun.paid)?`<span class="chip">✓ Ukończona ${esc(rpg.done[a.id])}</span>${a.deck?'<button class="rbtn dark" data-dagain>🃏 Nowa wyprawa</button>':''}`:`<button class="rbtn dark" data-rfinish>🏆 Zakończ przygodę</button>`}</div>`:''}
     <div class="rnav"><button class="rbtn" data-rgo="${i-1}">‹ ${i?'Poprzednia':a.quick?'Wybór przygody':'Przygotowanie'}</button>${last?`<button class="rbtn dark" data-rtabgo="log">Zapisz w Dzienniku</button>`:`<button class="rbtn dark" data-rgo="${i+1}">Następna ›</button>`}</div>
   </div>`;
 }
@@ -3700,7 +3838,7 @@ const DICE={
 const TWO_DIGIT={4:30,6:44,8:34,10:32,12:30,20:24};
 const dieSvg=(n,v,c='die',id='')=>{ const d=DICE[n], tx=v==null?n:v; return `<svg class="${c}" ${id?`id="${id}"`:''} viewBox="0 0 100 100" aria-hidden="true"><polygon points="${d.s}" fill="${d.c}" stroke="#14213d" stroke-width="4" stroke-linejoin="round"/><path d="${d.ln}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linejoin="round"/><text x="50" y="${d.ty}" text-anchor="middle" font-size="${TWO_DIGIT[n]}" font-weight="800" fill="#fff">${tx}</text></svg>`; };
 const traitBtn=(h,tr,attr,on)=>`<button ${attr} data-s="${tr}" class="${on?'on':''}" aria-label="${R_NAME[tr]} k${dieOf(h,tr)}">${R_ICON[tr]} ${dieSvg(dieOf(h,tr),null,'dmini')} k${dieOf(h,tr)}</button>`;
-let fateFor='', clsOpen='', tabHit={};
+let fateFor='', clsOpen='', tabHit={}, monView='';
 function pickTrait(id,tr){ const h=heroById(id); rpg.dHero=h?id:''; rpg.dTrait=h&&tr?tr:''; if(rpg.dTrait) rpg.dDie=dieOf(h,tr); }
 function rDice(){
   const T=[[0,'Sam rzut'],[3,'Łatwe 3+'],[4,'Zwykłe 4+'],[5,'Trudne 5+'],[7,'Bardzo trudne 7+'],[10,'Legendarne 10+']];
@@ -3738,9 +3876,9 @@ function rollFate(){
 }
 
 /* ---------- Walka: a fight in progress (rpg.fight) shown inside the scene ---------- */
-const foeHp=f=>{ const hs=party(), extra=hs.length?Math.min(3,hs.length-1+Math.max(...hs.map(lvl))-1):0; return f.hp+extra; };   // dice grow, so monsters do too
+const foeHp=f=>{ const hs=party(), extra=hs.length&&!f.plain?Math.min(3,hs.length-1+Math.max(...hs.map(lvl))-1):0; return f.hp+extra; };   // dice grow, so monsters do too
 const foeDie=f=>f.die||(f.hp<=4?4:f.hp<=5?6:f.hp<=6?8:f.hp<=8?10:12);
-const curFoe=()=>{ const s=adv().scenes[prog().scene]; return s&&s.foe; };
+const curFoe=()=>{ const s=adv().scenes[prog().scene]; return s&&(s.cards?dunFoe():s.foe); };
 const fightHere=()=>{ const F=rpg.fight; return F&&F.adv===rpg.advId&&F.scene===prog().scene?F:null; };
 const dmgOf=v=>v>=8?3:v>=4?2:1;
 function fightPanel(f){
@@ -3951,7 +4089,7 @@ function storyText(){
   const hs=rpg.heroes.filter(h=>h.name), out=[];
   if(hs.length) out.push('Drużyna: '+hs.map(h=>`${h.name}${h.toy?` (${h.toy})`:''}, ${cls(h)?cls(h).name.toLowerCase()+', ':''}poziom ${lvl(h)}${h.titles.length?`, ${h.titles.join(', ')}`:''}`).join('; ')+'.');
   ADVENTURES.forEach((a,i)=>{ const p=rpg.prog[a.id];
-    if(rpg.done[a.id]) out.push(`${a.quick?'Szybka przygoda':'Przygoda '+(i+1)}, „${a.title}”. ${a.recap}`);
+    if(rpg.done[a.id]) out.push(`${a.deck?'Wyprawa do lochów':a.quick?'Szybka przygoda':'Przygoda '+(i+1)}, „${a.title}”. ${a.recap}`);
     else if(p&&(p.sceneMax>0||p.scene>=0)){ const s=a.scenes[p.sceneMax||0]; out.push(`Teraz trwa przygoda „${a.title}”. Drużyna doszła do sceny „${s.title}” (${placeName(s.place)}).`); } });
   const places=rpg.trail.map(placeName).filter(Boolean);
   if(places.length) out.push(`Odkryte miejsca: ${places.join(', ')}.`);
@@ -3981,7 +4119,7 @@ const rList=(arr)=>arr.map(([h,p])=>`<h4>${esc(h)}</h4><p>${esc(p)}</p>`).join('
 function rRules(){ return `<div class="rcard"><h3>Zasady na jednej karcie</h3>${rList(RULES)}</div>`; }
 function rTips(){ return `<div class="rcard"><h3>Porady dla Mistrza Gry</h3>${rList(TIPS)}</div>`; }
 function rIdeas(){
-  return `<div class="rcard"><h3>Pomysły na szybko</h3><p>Gdy dziecko pójdzie w inną stronę niż scenariusz, wylosuj coś tutaj.</p><div class="gen">
+  return monDeck()+`<div class="rcard"><h3>Pomysły na szybko</h3><p>Gdy dziecko pójdzie w inną stronę niż scenariusz, wylosuj coś tutaj.</p><div class="gen">
     ${Object.entries(GEN).map(([k,g])=>`<div><h4>${esc(g.label)}</h4><div class="rrow"><div class="out" style="flex:1">${esc(genOut[k]||'…')}</div><button class="rbtn dark" data-gen="${k}">Losuj</button></div></div>`).join('')}</div></div>
   <div class="rcard"><h3>Tabele do rzutów</h3><p>Rzućcie prawdziwą kością i znajdźcie numer na liście albo rzućcie tutaj.</p>${Object.keys(TABLES).map(tableHtml).join('')}</div>`;
 }
@@ -4052,21 +4190,21 @@ try{ if(sessionStorage.getItem('mo_restored')){ sessionStorage.removeItem('mo_re
 $('#rpg').addEventListener('click',e=>{
   const g=(a)=>e.target.closest('['+a+']'), q=(el,a)=>el.getAttribute(a);
   let b, keepArm=false;
-  if(b=g('data-rtab')){ rpg.tab=q(b,'data-rtab'); viewId=''; mapAdd=false; pendingPlace=null; $('#rpg').scrollTop=0; }
+  if(b=g('data-rtab')){ rpg.tab=q(b,'data-rtab'); viewId=''; monView=''; mapAdd=false; pendingPlace=null; $('#rpg').scrollTop=0; }
   else if(b=g('data-rtabgo')){ rpg.tab=q(b,'data-rtabgo'); $('#rpg').scrollTop=0; }
   else if(b=g('data-radv')){ rpg.advId=q(b,'data-radv'); saveRpg(); renderRpg(); $('#advsel').scrollIntoView({block:'nearest'}); return; }
   else if(b=g('data-rgo')){ const a=adv(), pr=prog(); pr.scene=Math.max(-1,Math.min(a.scenes.length-1,+q(b,'data-rgo'))); pr.sceneMax=Math.max(pr.sceneMax||0,pr.scene);
     if(pr.scene>=0&&markSeen(a.scenes[pr.scene].place,a.id)){ const p=P(a.scenes[pr.scene].place); flash=`🗺️ Nowe miejsce na mapie: ${p.icon} ${p.name}!`; tone(880,.18,'triangle'); }
     $('#rpg').scrollTop=0; }
-  else if(g('data-rrestart')){ if(armed==='restart'){ if(rpg.fight&&rpg.fight.adv===adv().id) rpg.fight=null; rpg.prog[adv().id]={scene:-1,sceneMax:0,prep:[]}; } else { armed='restart'; keepArm=true; } }
-  else if(g('data-rsay')){ sayPl(adv().scenes[prog().scene].read.replace(/[„”]/g,'')); return; }
+  else if(g('data-rrestart')){ if(armed==='restart'){ if(rpg.fight&&rpg.fight.adv===adv().id) rpg.fight=null; rpg.prog[adv().id]={scene:-1,sceneMax:0,prep:[]}; if(adv().deck) dunClear(); } else { armed='restart'; keepArm=true; } }
+  else if(g('data-rsay')){ sayPl(plain(adv().scenes[prog().scene].read)); return; }
   else if(b=g('data-rroll')){ rpg.dTarget=+q(b,'data-rroll'); rpg.tab='dice'; dieVal=0; dieMsg=''; fateFor=''; pickTrait(heroById(rpg.dHero)&&heroById(rpg.dHero).active?rpg.dHero:(party()[0]||{}).id||'',q(b,'data-s')||''); $('#rpg').scrollTop=0; }
   else if(b=g('data-rgain')){ const k=q(b,'data-rgain')==='item'?'items':'friends', v=q(b,'data-v'); if(!rpg[k].includes(v)){ rpg[k].push(v); tone(784,.15,'triangle'); } }
   else if(b=g('data-prep')){ const i=+q(b,'data-prep'), pr=prog(); pr.prep=b.checked?[...new Set([...pr.prep,i])]:pr.prep.filter(x=>x!==i); saveRpg(); const h=$('#rpg .prep h3'); if(h) h.textContent=`Przygotowanie (${pr.prep.length}/${adv().prep.length})`; return; }
   else if(g('data-rfinish')){ const a=adv(), act=rpg.heroes.filter(h=>h.active), ups=[];
-    rpg.done[a.id]=today(); rpg.gold+=a.quick?2:5; rpg.fight=null; rpg.heroes.forEach(h=>{ h.fateUsed=false; });
+    rpg.done[a.id]=today(); rpg.gold+=short(a)?2:5; if(a.deck) rpg.dun=Object.assign(rpg.dun||{},{paid:true}); rpg.fight=null; rpg.heroes.forEach(h=>{ h.fateUsed=false; });
     act.forEach(h=>{ if(a.reward&&!h.titles.includes(a.reward)) h.titles.push(a.reward); const u=addStars(h,a.stars||2); if(u) ups.push(u); });
-    flash=`🏆 Przygoda „${a.title}” ukończona!`+(act.length?` Każdy bohater dostaje ${a.stars||2} ⭐ i tytuł „${a.reward}”.`:'')+` Drużyna dostaje ${coinsPl(a.quick?2:5)}.`+(ups.length?' '+ups.join(' '):'');
+    flash=`🏆 Przygoda „${a.title}” ukończona!`+(act.length?` Każdy bohater dostaje ${a.stars||2} ⭐ i tytuł „${a.reward}”.`:'')+` Drużyna dostaje ${coinsPl(short(a)?2:5)}.`+(ups.length?' '+ups.join(' '):'');
     fanfare(); sayPl(flash.replace(/[^\p{L}\p{N}\s.,!:„”-]/gu,'').replace(/[„”]/g,'')); $('#rpg').scrollTop=0; }
   else if(b=g('data-rtarget')){ rpg.dTarget=+q(b,'data-rtarget'); fateFor=''; }
   else if(b=g('data-dhero')){ const id=q(b,'data-dhero'), h=heroById(id); pickTrait(id,h?(rpg.dTrait||bestTrait(h)):''); dieVal=0; dieMsg=''; fateFor=''; }
@@ -4089,6 +4227,21 @@ $('#rpg').addEventListener('click',e=>{
   else if(b=g('data-use')){ const n=q(b,'data-use'), i=rpg.items.indexOf(n); if(i<0) return;
     if(!party().some(h=>h.hearts<maxH(h))) flash='Wszyscy mają komplet serduszek. Zachowajcie to na później.';
     else { const v=USABLE[n](), got=heal(v); rpg.items.splice(i,1); flash=`${n}: ${n==='Mikstura serduszek'?`k4 pokazuje ${v}. `:''}Wraca serduszek: ${got}.`; tone(784,.2,'sine'); } $('#rpg').scrollTop=0; }
+  else if(b=g('data-mon')){ monView=q(b,'data-mon'); }
+  else if(g('data-monsay')){ const m=dCard(monView); sayPl(m&&m.kind!=='potwor'?plain(m.say):monsterCard(monView).say); return; }
+  /* card dungeon */
+  else if(b=g('data-dstart')){ dunStart(+q(b,'data-dstart')); tone(330,.3,'triangle'); }
+  else if(b=g('data-dopen')){ dunOpen(q(b,'data-dopen')); toDun(); return; }
+  else if(g('data-dhear')){ const D=dunRun(); if(D) sayPl(`Za lewymi drzwiami: ${plain(dCard(D.pair[0]).hint)} Za prawymi drzwiami: ${plain(dCard(D.pair[1]).hint)}`); return; }
+  else if(g('data-dpeek')){ dunPeek=!dunPeek; }
+  else if(g('data-dsay')){ const c=dunRun()&&dCard(rpg.dun.card); if(c) sayPl(plain(c.say)); return; }
+  else if(g('data-dgift')){ dunTake(); }
+  else if(g('data-dback')){ const D=dunRun(); if(D){ D.card=''; D.used=false; rpg.fight=null; } }
+  else if(g('data-dnext')){ const D=dunRun(); if(!D||!D.card) return; D.met.push(D.card); D.i++; if(D.i<D.n) dunDeal(); else { D.card=''; rpg.fight=null; } (D.i<D.n?okTones:fanfare)(); toDun(); return; }
+  else if(g('data-dagain')){ dunClear(); prog().scene=1; $('#rpg').scrollTop=0; }
+  else if(g('data-dprint')){ window.open('druk/karty-lochow.html','_blank'); return; }
+  else if(g('data-monprint')){ window.open('druk/karty-potworow.html','_blank'); return; }
+  else if(b=g('data-mclose')){ if(b.classList.contains('rview')&&e.target!==b) return; monView=''; }
   else if(g('data-sheet')){ window.open('druk/karta-bohatera.html','_blank'); return; }
   else if(b=g('data-rbonus')){ rpg.dBonus=+q(b,'data-rbonus'); }
   else if(g('data-rdie')){ saveRpg(); rollDie(); return; }
@@ -4157,6 +4310,7 @@ $('#rpg').addEventListener('input',e=>{
   saveRpg();
 });
 $('#rpg').addEventListener('change',e=>{
+  if(e.target.dataset.dpick!=null){ if(e.target.value) dunOpen(e.target.value); toDun(); return; }
   const el=e.target, p=rpg.photos.find(x=>x.id===viewId); if(!p) return;
   if(el.dataset.pplace!=null) p.place=el.value;
   else if(el.dataset.phero!=null){ p.hero=el.value; if(el.value&&p.kind==='other') p.kind='hero'; }

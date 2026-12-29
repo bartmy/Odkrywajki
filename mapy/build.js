@@ -95,7 +95,7 @@ function adventureMap(a,idx){
     svg(`0 0 1400 ${H}`,`<image href="${back}" width="1400" height="${Math.ceil(H/7)*7}" preserveAspectRatio="none"/>${draw}${land}${water}${river}</g><path d="${d}" fill="none" stroke="#e2cf9d" stroke-width="58" stroke-linejoin="round" opacity=".6"/>${draw}${items.sort((p,q)=>p[0]-q[0]).map(q=>q[1]).join('')}${clouds}${extra}</g>${stones}${stops}`,'map old')+
     `<footer>${L.at.map((_,i)=>`<span><b>${i+1}</b> w domu:</span>`).join('')}</footer>`,'adv');
 }
-const long=ADVENTURES.filter(a=>!a.quick);
+const long=ADVENTURES.filter(a=>!a.quick&&!a.deck);
 long.filter(a=>!LAY[a.id]).forEach(a=>console.warn('No layout for adventure',a.id));
 
 const CSS=`@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;font-family:'Baloo 2',sans-serif;color:${INK};-webkit-print-color-adjust:exact;print-color-adjust:exact}

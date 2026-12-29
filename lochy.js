@@ -1,0 +1,142 @@
+/* Cards for the dungeon adventure "Lochy pełne drzwi" in Przygody: used by index.html and by the printable deck (druk/karty-lochow.html).
+   The deck = the monsters from potwory.js (their dungeon texts are in LAIR) + the treasure, trap and friend cards in DCARDS.
+   DCARDS: k = file name of the picture (lochy/<k>.jpg, square). pic:0 = no picture yet, the icon is shown instead.
+   hint = the sound behind the closed door. say = read aloud to the child. task = what to do. fx = what you get (also printed on the card).
+   gives: gold = coins from this die, item = goes to the backpack, heal = all hearts come back, loot = a roll in the k10 treasure table, friend = joins the team.
+   roll = trait die and target for a trap, fail = what happens when it goes wrong. short = the task as printed on the card.
+   art = English description for the picture generator, used together with MONSTER_STYLE from potwory.js. */
+const DKIND={
+  potwor:   {name:'Potwór',   icon:'👾',col:'#d9603b',bg:'#fbeee9'},
+  skarb:    {name:'Skarb',    icon:'💰',col:'#b98200',bg:'#fff3c4'},
+  pulapka:  {name:'Pułapka',  icon:'🕸️',col:'#6b52c8',bg:'#ece7fb'},
+  przyjaciel:{name:'Przyjaciel',icon:'💚',col:'#2f8a4a',bg:'#e2f3e5'}};
+const DCARDS=[
+  {k:'monety',kind:'skarb',pic:0,icon:'🪙',name:'Skrzynia monet',hint:'Brzdęk, brzdęk. Coś podzwania.',
+   say:'Na środku komnaty stoi skrzynia. Wieko samo się uchyla, a w środku błyszczą złote monety!',
+   task:'Rzućcie k6. Dziecko odlicza tyle prawdziwych „monet” i wkłada je do sakiewki.',short:'Rzuć k6 i odlicz tyle monet.',fx:'Tyle monet, ile wypadło.',gives:{gold:6},
+   art:'an open wooden treasure chest overflowing with shiny gold coins on a stone dungeon floor, warm golden glow'},
+  {k:'mikstura',kind:'skarb',pic:0,icon:'🧪',name:'Bulgocząca mikstura',hint:'Bul, bul, bul… Coś bulgocze.',
+   say:'W wielkim kotle bulgocze różowa mikstura. Pachnie malinami. Trzeba ją tylko dobrze zamieszać!',
+   task:'Zamieszajcie na niby: 5 razy w jedną stronę i 5 razy w drugą. Dziecko liczy na głos.',short:'Zamieszaj 5 razy w jedną i 5 razy w drugą stronę.',fx:'Mikstura serduszek do plecaka.',gives:{item:'Mikstura serduszek'},
+   art:'a round glass bottle of glowing pink potion with heart-shaped bubbles, next to a bubbling black cauldron in a stone room'},
+  {k:'latarka',kind:'skarb',pic:0,icon:'🔦',name:'Zaczarowana latarka',hint:'Pod drzwiami widać światło. Mruga!',
+   say:'Na haku wisi latarka, która sama mruga. Mryg, mryg! Chyba próbuje wam coś powiedzieć.',
+   task:'Mrugnij prawdziwą latarką od 1 do 6 razy. Dziecko liczy mrugnięcia i mówi, ile było.',short:'Policz, ile razy mrugnęła latarka.',fx:'Latarka do plecaka: +1 w ciemności.',gives:{item:'Latarka'},
+   art:'an old brass magic lantern with a cheerful bright light hanging on a hook on a dark stone wall, small sparkles around it'},
+  {k:'kamyk',kind:'skarb',pic:0,icon:'🍀',name:'Szczęśliwy kamyk',hint:'Cisza. Pachnie koniczyną.',
+   say:'Na poduszce z mchu leży mały, gładki kamyk. Jest ciepły i trochę świeci. Przynosi szczęście!',
+   task:'Schowaj kamyk (klocek) w jednej ręce. Dziecko zgaduje, w której jest. Do trzech razy sztuka.',short:'Zgadnij, w której ręce jest kamyk.',fx:'Szczęśliwy kamyk do plecaka: powtórz jeden rzut.',gives:{item:'Szczęśliwy kamyk'},
+   art:'a small smooth glowing green pebble with a four-leaf clover pattern lying on a soft cushion of moss in a stone alcove'},
+  {k:'uczta',kind:'skarb',pic:0,icon:'🧁',name:'Magiczna uczta',hint:'Mmm! Coś tu pięknie pachnie.',
+   say:'Stół ugina się od jedzenia! Są ciastka, truskawki i zupa, która sama się miesza. Kartka mówi: „Dla dzielnych bohaterów”.',
+   task:'Każdy mówi, co zje, i głośno to chrupie. To dobry moment na prawdziwą przekąskę.',short:'Powiedz, co zjadasz, i głośno chrup.',fx:'Wszystkie serduszka wracają.',gives:{heal:true},
+   art:'a wooden table with a magical feast, cupcakes, strawberries, a steaming soup pot and juice, candles, inside a cosy stone dungeon room'},
+  {k:'zagadka',kind:'skarb',pic:0,icon:'🗝️',name:'Skrzynia z zagadką',hint:'Klik, klik. Ktoś przekręca zamek.',
+   say:'Ta skrzynia ma oczy i buzię! „Otworzę się, ale najpierw zgadnij: ma cztery nogi, a nie chodzi. Co to jest?”',
+   task:'To stół albo krzesło. Każda odpowiedź, która ma sens, jest dobra. Chcecie więcej? Wylosuj zagadkę w zakładce Pomysły.',short:'Ma cztery nogi, a nie chodzi. Co to?',fx:'Rzut k10 w tabeli skarbów.',gives:{loot:true},
+   art:'a funny friendly wooden treasure chest with big eyes and a smiling mouth, a golden keyhole nose, a large golden key beside it, stone room'},
+
+  {k:'pajeczyna',kind:'pulapka',pic:0,icon:'🕸️',name:'Lepka pajęczyna',hint:'Coś cichutko szeleści.',
+   say:'Całe przejście zasnuła pajęczyna. Jest lepka jak dżem! Trzeba przejść tak, żeby jej nie dotknąć.',
+   task:'Rozciągnij sznurek albo szalik. Dziecko przechodzi pod nim i ani razu go nie dotyka.',short:'Przejdź pod sznurkiem i go nie dotknij.',roll:{s:'spryt',d:3},fx:'Droga wolna!',fail:'Bohater jest cały w pajęczynie i wygląda jak mumia. Trzeba go odwinąć!',
+   art:'a stone dungeon corridor covered by one huge sparkling sticky spider web with dew drops, no spider'},
+  {k:'mostek',kind:'pulapka',pic:0,icon:'🌉',name:'Skrzypiący mostek',hint:'Skrzyp… skrzyp… I szum wody.',
+   say:'Nad podziemną rzeką wisi stary mostek. Skrzyp! Przy każdym kroku kołysze się coraz mocniej.',
+   task:'Połóż na podłodze szalik. Dziecko przechodzi po nim stopa za stopą i nie spada.',short:'Przejdź po szaliku stopa za stopą.',roll:{s:'sila',d:3},fx:'Droga wolna!',fail:'Chlup! Bohater ma mokre buty i żabę w kieszeni.',
+   art:'an old wobbly wooden rope bridge over a blue underground river in a cave, torches on both sides'},
+  {k:'kula',kind:'pulapka',pic:0,icon:'🪨',name:'Tocząca się kula',hint:'Tur, tur, tur… Coś ciężkiego się toczy.',
+   say:'Klik! Ktoś nadepnął na kamień w podłodze. Z góry toczy się wielka, okrągła kula. Uwaga!',
+   task:'Potocz do dziecka piłkę 3 razy. Dziecko za każdym razem odskakuje.',short:'Odskocz 3 razy przed toczącą się piłką.',roll:{s:'sila',d:4},fx:'Droga wolna!',fail:'Kula hamuje tuż przed nosem bohatera i mówi: „Oj, przepraszam!” Bohater siada z wrażenia.',
+   art:'a big round stone boulder with a surprised funny face rolling down a dungeon corridor, dust clouds'},
+  {k:'lustro',kind:'pulapka',pic:0,icon:'🪞',name:'Zaczarowane lustro',hint:'Ktoś powtarza każde wasze słowo.',
+   say:'Na ścianie wisi wielkie lustro. Ale odbicie robi miny, których wy nie robicie! Puści was tylko wtedy, gdy je naśladujecie.',
+   task:'Jesteś odbiciem. Pokaż po kolei 4 ruchy, a dziecko od razu je powtarza. Potem zamieńcie się.',short:'Powtórz 4 ruchy odbicia.',roll:{s:'spryt',d:4},fx:'Droga wolna!',fail:'Odbicie pokazuje język i chowa się za ramą. Jeszcze jedna mina i was puści.',
+   art:'a tall magic mirror with an ornate golden frame on a stone wall, a silly smiling ghostly reflection sticking out its tongue'},
+  {k:'ciemnosc',kind:'pulapka',pic:0,icon:'🌑',name:'Ciemna komnata',hint:'Nic nie słychać. I nic nie widać!',
+   say:'Pstryk! Wszystkie światła zgasły. Jest ciemno jak w kieszeni. Gdzieś tutaj leży klucz.',
+   task:'Zgaś światło albo zasłoń dziecku oczy. Dziecko szuka po omacku łyżki, która jest kluczem. Kto się boi, bierze latarkę.',short:'Znajdź klucz (łyżkę) po omacku.',roll:{s:'serce',d:3},fx:'Droga wolna!',fail:'Bohater łapie coś miękkiego. To tylko skarpetka. Ktoś chichocze w ciemności.',
+   art:'a very dark blue stone chamber, many pairs of cute glowing friendly eyes in the shadows, one small golden key shining on the floor'},
+  {k:'lawa',kind:'pulapka',pic:0,icon:'🌋',name:'Podłoga to lawa',hint:'Uff, jak gorąco! Coś syczy.',
+   say:'Podłoga robi się czerwona. To lawa! Bezpiecznie jest tylko na kamieniach.',
+   task:'Rozłóż 4 albo 5 poduszek lub kartek. Dziecko skacze po nich na drugą stronę pokoju.',short:'Przeskocz pokój po poduszkach.',roll:{s:'serce',d:4},fx:'Droga wolna!',fail:'Au, ciepło w stopę! Lawa okazuje się gorącą zupą pomidorową.',
+   art:'a stone cave room with glowing orange lava on the floor and round grey stepping stones across it, warm light, steam'},
+
+  {k:'duszek',kind:'przyjaciel',pic:0,icon:'👻',name:'Duszek Uhu',hint:'Uuu… uuu… Ktoś cicho płacze.',
+   say:'W kącie siedzi mały duszek i drży. „Uuu… To ja, Uhu. Boję się ciemności. A tu jest tak ciemno!”',
+   task:'Zapytaj dziecko, co ono robi, gdy się boi. Niech nauczy tego duszka.',short:'Powiedz mu, co robisz, gdy się boisz.',fx:'Świeci w ciemności: +1 przy pułapce.',gives:{friend:'Duszek Uhu'},
+   art:'a tiny cute white ghost sitting in the corner of a stone cell, shy worried smile, softly glowing, hugging a small blanket'},
+  {k:'gacek',kind:'przyjaciel',pic:0,icon:'🦇',name:'Nietoperz Gacek',hint:'Furr, furr. Trzepoczą małe skrzydła.',
+   say:'Z sufitu ktoś wisi głową w dół. „Dzień dobry! Dlaczego stoicie do góry nogami?”',
+   task:'Zapytaj: „Kiedy nietoperz śpi, w dzień czy w nocy?” (W dzień.) „Jak znajduje drogę po ciemku?” (Piszczy i słucha echa.) Potem popiszczcie razem.',short:'Kiedy nietoperz śpi: w dzień czy w nocy? (w dzień)',fx:'Podsłuchuje: raz zdradza, kto jest za drzwiami.',gives:{friend:'Nietoperz Gacek'},
+   art:'a small fluffy brown bat hanging upside down from a stone ceiling, big ears, friendly smile, wings wrapped like a coat'},
+  {k:'kret',kind:'przyjaciel',pic:0,icon:'🐾',name:'Kret Kopacz',hint:'Drap, drap, drap. Ktoś kopie.',
+   say:'Z podłogi wyskakuje kopczyk ziemi, a z niego kret w okularach. „Ojej, znowu pomyliłem drogę! Gdzie jest prawo, a gdzie lewo?”',
+   task:'Dziecko pokazuje kretowi prawą rękę, lewą rękę, a potem skacze raz w prawo i raz w lewo.',short:'Pokaż mu, gdzie jest prawo, a gdzie lewo.',fx:'Kopie tunel: omijacie jedną pułapkę.',gives:{friend:'Kret Kopacz'},
+   art:'a cute chubby mole with round glasses and a small miner lamp popping out of a pile of earth in a stone floor, holding a tiny shovel'},
+  {k:'rycerzyk',kind:'przyjaciel',pic:0,icon:'🛡️',name:'Rycerz Puszka',hint:'Brzdęk! Bum! „Oj, moja noga!”',
+   say:'Na podłodze leży zbroja i macha nogami. „Pomocy! Jestem rycerz Puszka. Ta zbroja jest na mnie o wiele za duża!”',
+   task:'Pomóżcie mu wstać: złapcie się za ręce i na „trzy, cztery, hop!” wstańcie razem z podłogi.',short:'Wstańcie razem z podłogi na „hop!”.',fx:'Walczy z wami: raz zdejmuje 1 klocek.',gives:{friend:'Rycerz Puszka'},
+   art:'a tiny friendly knight in shiny armour that is far too big, sitting on the stone floor, helmet slipping over the eyes, waving, no sword'},
+  {k:'swietlik',kind:'przyjaciel',pic:0,icon:'✨',name:'Świetlik Iskierka',hint:'Bzzz… bzzz… Coś mruga.',
+   say:'Wokół was lata małe światełko. „Jestem Iskierka! Zgubiłam rodzeństwo. Było nas pięcioro, a widzę tylko dwoje…”',
+   task:'Połóżcie 5 klocków i zakryj 3. Dziecko mówi, ilu świetlików brakuje.',short:'Było 5 świetlików, są 2. Ilu brakuje? (3)',fx:'Dodaje odwagi: +1 do jednego rzutu.',gives:{friend:'Świetlik Iskierka'},
+   art:'a smiling little firefly with a bright glowing yellow tail flying through a dark stone corridor, trail of light'},
+  {k:'smoczek',kind:'przyjaciel',pic:0,icon:'🐲',name:'Smoczek Apsik',hint:'A… a… a psik! Lecą iskry.',
+   say:'Mały, czerwony smoczek kicha iskrami. „A psik! Mam katar i nie umiem zdmuchnąć świeczki. Ciągle ją zapalam!”',
+   task:'Zdmuchnijcie razem świeczkę na niby. Dziecko uczy smoczka: głęboki wdech nosem i długi wydech buzią, 3 razy.',short:'Naucz go: wdech nosem, długi wydech, 3 razy.',fx:'Kicha na potwora: raz zdejmuje 1 klocek.',gives:{friend:'Smoczek Apsik'},
+   art:'a tiny round red baby dragon sneezing small sparks, runny nose, a scarf around the neck, next to a candle in a stone room'}];
+
+/* What each monster does behind a dungeon door. hint, say as above. end = after its tower is gone (or after one of the ways worked). It always goes home through its own door.
+   ways = three ways for the calm monsters that are not fought. moves = replaces the text of a move that would not make sense here. */
+const LAIR={
+  troll:{hint:'Tup… tup… Ktoś wzdycha: „Ojej, ojej”.',say:'Za drzwiami siedzi Troll. Wielki jak skała! „Ojej, szedłem do swojej jaskini i pomyliłem drzwi. Teraz nie wiem, gdzie jestem.”',
+    ways:[{s:'sila',d:3,t:'Przesunąć ciężką szafę, za którą są właściwe drzwi.'},{s:'spryt',d:3,t:'Narysować Trollowi mapę do domu.'},{s:'serce',d:3,t:'Wziąć go za rękę i odprowadzić.'}],
+    end:'Troll macha wielką łapą: „Dziękuję! Wpadnijcie na ciasteczka!”'},
+  smoczyca:{hint:'Pfff… Spod drzwi leci dym.',say:'W komnacie leży Mama smoczyca. Mówi szeptem: „Cii! Moje maleństwo wreszcie zasnęło. Zgubiło kocyk i długo płakało.”',
+    ways:[{s:'sila',d:3,t:'Przynieść największy koc w domu.'},{s:'spryt',d:3,t:'Znaleźć kocyk. MG chowa chusteczkę, dziecko szuka na palcach.'},{s:'serce',d:3,t:'Zanucić smoczątku cichą kołysankę.'}],
+    end:'Smoczyca uśmiecha się i otula was ciepłym skrzydłem. Jedno serduszko wraca.'},
+  osmiornica:{hint:'Chlup, plusk, chlup!',say:'Komnata jest pełna wody, a w wodzie siedzi Ośmiornica. „Pomocy! Zaplątałam sobie wszystkie osiem ramion!”',
+    ways:[{s:'sila',d:3,t:'Pociągnąć za ramię: przeciąganie szalika.'},{s:'spryt',d:4,t:'Rozplątać ramiona po kolei i policzyć do 8.'},{s:'serce',d:3,t:'Uspokoić ją. Kto się nie szarpie, temu łatwiej się rozplątać.'}],
+    end:'Ośmiornica przybija wam osiem piątek naraz. Plask!'},
+  psotki:{hint:'Hi, hi, hi! Ktoś chichocze.',say:'Drzwi się otwierają i… paf! Śnieżka! W komnacie skaczą trzy Śnieżne Psotki. „Nie przejdziecie! Najpierw bitwa!”',
+    end:'Psotki padają na plecy i robią aniołki. „Jeszcze raz! Jeszcze raz! No dobra, wracamy na śnieg.”'},
+  pajak:{hint:'Dzyń… dzyń… Coś dzwoni jak szkło.',say:'Całą komnatę oplata lśniąca sieć. Na środku siedzi Kryształowy Pająk. „Kto szarpie moją sieć? Teraz musicie mnie pokonać!”',
+    moves:{sila:{t:'Przebij sieć: 8 mocnych skoków, po jednym na każdą nogę pająka.',easy:'4 skoki.',hard:'8 skoków na jednej nodze.'}},
+    end:'Pająk zwija sieć w kłębek. „To była piękna walka. Zrobię z tego sweter.” I odchodzi, cicho dzwoniąc.'},
+  olbrzym:{hint:'BUM! BUM! I zimno wieje spod drzwi.',say:'W komnacie jest zimno jak w lodówce. Lodowy Olbrzym zajmuje ją całą, od podłogi po sufit. „ROAAR! Utknąłem! I jestem zły!”',
+    end:'Olbrzym śmieje się tak, że odpadają mu sople, i robi się trochę mniejszy. Teraz zmieści się w drzwiach!'},
+  kaktusy:{hint:'Cza, cza, cza! Ktoś tańczy.',say:'Tu jest pełno piasku i gra muzyka! Trzy Tańczące Kaktusy zagradzają drogę. „Kto chce przejść, musi z nami zatańczyć!”',
+    end:'Kaktusy kłaniają się kapeluszami. „Ale z was tancerze!” I odchodzą w rytmie cza-czy.'},
+  skorpion:{hint:'Tik, tak, tik, tak…',say:'Przejścia pilnuje Skorpion Strażnik. Jego ogon tyka jak zegar. „Stać! Dokąd idziecie i dlaczego tak późno?”',
+    end:'Skorpion się kłania. „Dzielni i punktualni. Przechodźcie!”'},
+  robak:{hint:'Hik! …Hik!',say:'Hik! Podłoga podskakuje. Hik! Z dziury wychyla się ogromny Robak Czkawek. „Przepra… HIK! …szam! Nie mogę przestać!”',
+    end:'Robak czeka… i czeka… Cisza. „Przeszło! Dziękuję!” Zawija się w pętelkę i znika w swoim tunelu.'},
+  barany:{hint:'Beee! I stukot kopytek.',say:'Komnata jest biała od chmur. Dwa Chmurne Barany pochylają rogi. „Beee! Myśleliśmy, że to niebo. A to piwnica! Beee!”',
+    end:'Barany robią się lekkie jak pianka i wypływają przez okienko prosto do nieba.'},
+  kocur:{hint:'Mrrr… Trzask! Coś iskrzy.',say:'Błysk! Na skrzyni leży Błyskawiczny Kocur. Jego ogon strzela iskrami. „Mrrr! To moja skrzynia. Sio!”',
+    end:'Kocur ziewa i przeciąga się. „Dobrze się bawicie, jak na ludzi. Możecie mnie pogłaskać. Raz.”'},
+  literozerca:{hint:'Mlask, mlask. Ktoś coś żuje.',say:'Na środku siedzi Literożerca i żuje tabliczkę z napisem. „Mniam, było na niej WYJŚCIE. Teraz już nikt nie wyjdzie!”',
+    end:'Literożerca oddaje napis, trochę obśliniony. „Przepraszam. Pójdę do domu na zupę literkową.”'},
+  kosciogryz:{hint:'Chrup, chrup, chrup.',say:'Kudłaty Kościogryz pilnuje wielkiej kości i macha ogonem. „Hau! Moja! Chyba że chcecie się pobawić?”',
+    end:'Kościogryz siada i podaje łapę. „Hau! Najlepsza zabawa od tygodnia!”'},
+  koldrowy:{hint:'Chrrr… chrrr… I szelest pościeli.',say:'Ktoś wniósł tu łóżko! Spod poduszek wychodzi Kołdrowy Smok. „Kto mnie obudził? Teraz MUSICIE się ze mną bić. Na poduszki!”',
+    moves:{sila:{t:'Bitwa na poduszki: uderz w poduszkę, którą trzyma MG.'}},
+    end:'Smok ziewa. „Wygraliście. Kto zgasi światło?” Zawija się w skrzydła i znika pod łóżkiem.'},
+  laskotek:{hint:'Gili, gili, gili…',say:'Z ciemności wysuwa się dziesięć, dwadzieścia… mnóstwo palców! To Łaskotek! „Gili, gili! Nikt nie przejdzie bez łaskotek!”',
+    moves:{sila:{t:'Złapać go za dwie łapy naraz i mocno trzymać.'}},
+    end:'Łaskotek sam się połaskotał przez pomyłkę i turla się ze śmiechu aż do domu.'},
+  tygrys:{hint:'Grrr… Ktoś chodzi tam i z powrotem.',say:'GRRR! Tygrys chodzi w kółko po komnacie. „To nie jest moja dżungla! Gdzie są moje drzewa?”',
+    end:'Tygrys ociera się o wasze nogi jak wielki kot. Za jego drzwiami już widać zielone liście.'},
+  chrapacz:{hint:'CHRRRR! Aż drzwi się trzęsą.',say:'Całe przejście zajmuje śpiący olbrzym. Chrrr! To Chrapacz. Otwiera jedno oko: „Kto idzie? Szukam przytulanki. Ty się nadasz!”',
+    end:'Chrapacz dostaje pluszaka do przytulania, przekręca się na drugi bok i robi przejście. Chrrr…'},
+  rekin:{hint:'Plusk! I ktoś nuci: tam, tam, tam…',say:'Woda sięga kolan, a z wody wystaje płetwa! „Cześć, jestem Rekin. Płynąłem na obiad i skręciłem w złe drzwi. Wy jesteście obiad?”',
+    end:'Rekin dostaje kanapkę na niby. „O, pyszna! Lepsza niż bohaterowie.” Chlup, i odpływa do morza.'}};
+
+/* Deck for a run: doors -> how many cards of each kind. There are two cards for every door, because the child chooses one of two doors. */
+const DRECIPE={4:{potwor:4,skarb:2,pulapka:1,przyjaciel:1},6:{potwor:6,skarb:2,pulapka:2,przyjaciel:2},8:{potwor:8,skarb:3,pulapka:3,przyjaciel:2}};
+const DDECK=MONSTERS.filter(m=>m.pic&&LAIR[m.k]).map(m=>Object.assign({kind:'potwor',img:`potwory/${m.k}.jpg`},m,LAIR[m.k])).concat(DCARDS.map(c=>Object.assign({img:c.pic?`lochy/${c.k}.jpg`:''},c)));
+const dCard=k=>DDECK.find(c=>c.k===k);
+/* card picture, or the icon until there is one; root = path to the main folder */
+const dArt=(c,root='')=>c.img?`<img src="${root}${c.img}" alt="${c.name}">`:`<span class="dart" style="background:${DKIND[c.kind].bg}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="${DKIND[c.kind].col}" opacity=".18"/><text x="50" y="68" text-anchor="middle" font-size="50">${c.icon}</text></svg></span>`;
+/* a closed door: the doors in the game and the backs of the printed cards */
+const dDoor=()=>`<svg viewBox="0 0 126 176" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="126" height="176" fill="#7d7468"/><path d="M0 22H126M0 50H126M0 78H126M0 106H126M0 134H126M0 162H126M20 0V22M64 0V22M104 0V22M10 22V50M116 22V50M8 78V106M118 78V106M10 134V162M116 134V162" stroke="#5c5449" stroke-width="2.5"/><path d="M17 176V68a46 46 0 0 1 92 0V176Z" fill="#4a4038"/><path d="M24 176V70a39 39 0 0 1 78 0V176Z" fill="#a8683a" stroke="#14213d" stroke-width="3"/><path d="M43.5 38V176M63 31V176M82.5 38V176" stroke="#7d4a26" stroke-width="2.5"/><path d="M24 80H74M24 150H74" stroke="#39424e" stroke-width="8" stroke-linecap="round"/><g fill="#aab4bc"><circle cx="34" cy="80" r="2"/><circle cx="54" cy="80" r="2"/><circle cx="34" cy="150" r="2"/><circle cx="54" cy="150" r="2"/></g><circle cx="88" cy="116" r="7" fill="none" stroke="#ffc83d" stroke-width="4"/><text x="63" y="66" text-anchor="middle" font-size="26" font-weight="800" fill="#ffe9a8" font-family="'Baloo 2',sans-serif">?</text></svg>`;

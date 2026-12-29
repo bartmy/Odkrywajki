@@ -33,3 +33,10 @@ After changing any of these, rebuild with `node mapy/build.js` (needs Playwright
 
 ## Printable hero sheet
 `druk/karta-bohatera.html` is a two-page A4 print: a hero sheet for the child and a rules summary for the game master. If the dice rules in `index.html` change, change them here too.
+
+## Monster cards
+`potwory.js` lists the monsters; the pictures are square JPEGs in `potwory/`, named after `k`. A monster shows up in its scene, in Pomysły and on the printable cards (`druk/karty-potworow.html`) only when its `pic` is 1. Add the key of a new picture to CORE in `sw.js` so it works offline.
+
+## Dungeon cards
+`lochy.js` holds the cards for the adventure "Lochy pełne drzwi": what each monster from `potwory.js` does behind a dungeon door, and the treasure, trap and friend cards. Every new monster needs an entry in LAIR there to join the deck.
+The printable deck is `druk/karty-lochow.html` (new cards, monster cards, door backs and two pages for the game master). A card without a picture (`pic:0`) shows its icon. To add a picture, save a square JPEG as `lochy/<k>.jpg`, set `pic` to 1 and add it to CORE in `sw.js`.
