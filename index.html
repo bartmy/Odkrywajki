@@ -359,6 +359,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
 .thumbs button{aspect-ratio:1;border-radius:14px;overflow:hidden;padding:0;background:#eef1f6;position:relative;font-size:30px}
 .thumbs button span{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-size:13px;font-weight:600;padding:3px 6px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}
+.mkgrid button{background:#f3e6d6;border:5px solid transparent;border-radius:18px;padding:10px 6px;font-weight:800;font-size:18px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:122px;color:var(--ink)}
+.mkgrid button span{font-size:48px;line-height:1.1}
+.mkgrid button.on{border-color:#2f8a4a;background:#e2f3e5}
+.mkcrop{display:block;width:min(100%,56vh);aspect-ratio:1;margin:10px auto;border-radius:16px;background:#fff;box-shadow:0 0 0 3px #d5dbe6;touch-action:none;cursor:grab}
+.mkpic{display:block;width:min(100%,46vh);aspect-ratio:1;margin:10px auto;border-radius:16px;overflow:hidden}
+.mkpic img,.mkpic .dart,.mkpic svg{width:100%;height:100%;object-fit:cover;display:block}
+.mknew{display:grid;place-items:center;align-content:center;gap:4px;border:4px dashed #c98b4a!important;min-height:150px}
+.mknew span{font-size:44px;line-height:1}
+.rview .rnav .rbtn[disabled]{opacity:.45}
 .rview{position:fixed;inset:0;background:#000c;z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px}
 .rview img.full{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:#222}
 .rcard select{font:inherit;font-size:18px;border:2px solid #d5dbe6;border-radius:12px;padding:8px 10px;width:100%;background:#fff}
@@ -457,6 +467,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <script src="mapa.js"></script>
 <script src="potwory.js"></script>
 <script src="lochy.js"></script>
+<script src="stwory.js"></script>
 <style>
 /* Bajki: a dark, warm, still screen for bedtime. No movement, no bright colours. */
 #tales{background:#121a33;color:#f3e7c9;overflow-y:auto;padding:12px 14px 28px}
@@ -3500,7 +3511,7 @@ const ADVENTURES=[{
          'Każdy bohater rzuca k10 w tabeli skarbów (zakładka Pomysły).'],
      ask:'Które drzwi były najlepsze?',
      gain:{friends:['Król Myszy']},
-     tip:'Niech dziecko narysuje własną kartę: potwora, skarb albo pułapkę. Następnym razem wtasujcie ją do talii.'}
+     tip:'Niech dziecko narysuje własnego potwora. W zakładce Pomysły zrobicie z rysunku kartę z mocami, a następnym razem potwór będzie czekał za drzwiami.'}
   ]}];
 const RULES=[
   ['Najważniejsza zasada','Dziecko mówi, co robi jego bohater. Jeśli to ma sens, po prostu się udaje. Kośćmi rzucamy tylko wtedy, gdy wynik jest niepewny i ciekawy.'],
@@ -3536,7 +3547,7 @@ const TIPS=[
   ['Kończ, póki jest fajnie','Gdy dziecko jest zmęczone, złoczyńca ucieka „na razie”, a przygoda będzie miała ciąg dalszy następnym razem.'],
   ['Młodszy brat też gra','Może trzymać zwierzątko towarzysza, rzucać kostką za przyjaciół albo zagrać małego stworka, który tylko piszczy.'],
   ['Nagradzaj dobre pomysły','Gdy dziecko wpadnie na coś sprytnego albo życzliwego, daj mu +1 albo gwiazdkę. Pochwal pomysł, nie tylko wynik.'],
-  ['Niech dziecko prowadzi walkę','Po pierwszej walce dziecko zna już kolejność: ruch, zadanie, kość, klocki. Pozwól mu samemu budować wieżę, wybierać ruchy i zdejmować klocki, a Ty graj tylko potwora. Potem zamieńcie się rolami: dziecko wymyśla potwora i zadania dla Ciebie.'],
+  ['Niech dziecko prowadzi walkę','Po pierwszej walce dziecko zna już kolejność: ruch, zadanie, kość, klocki. Pozwól mu samemu budować wieżę, wybierać ruchy i zdejmować klocki, a Ty graj tylko potwora. Potem zamieńcie się rolami: dziecko tworzy potwora (zakładka Pomysły) i gra nim przeciwko Tobie.'],
   ['Dobierz trudność','Przy każdym zadaniu jest wersja łatwiejsza i trudniejsza. Dwa razy z rzędu poszło bez trudu? Weź trudniejszą. Dziecko się złości? Weź łatwiejszą i idźcie dalej. Zadanie ma trwać najwyżej minutę.'],
   ['Nie bój się zmieniać przygody','Scenariusz to tylko pomoc. Jeśli dziecko pójdzie w inną stronę, idź za nim. Zakładka Pomysły podpowie postać albo zwrot akcji.'],
   ['Najpierw rysunek, potem budowla','Zanim zbudujecie zamek albo labirynt, niech dziecko go narysuje. Zróbcie zdjęcie rysunku i gotowej budowli i dodajcie oba do miejsca na Mapie. Po kilku sesjach widać, jak rośnie cała Kraina.'],
@@ -3585,7 +3596,7 @@ async function shrinkPhoto(file){
 
 /* ---------- state ---------- */
 const RPG0={tab:'adv',advId:'kamien',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,dDie:6,dHero:'',dTrait:'',gold:0,fight:null,dun:null,
-  seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],done:{},albumKind:'all',mapAll:false,mapSel:'',mapV:2};
+  seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],mons:[],done:{},albumKind:'all',mapAll:false,mapSel:'',mapV:2};
 let rpg;
 const RPG0_KEYS=Object.keys(RPG0);
 const today=()=>new Date().toLocaleDateString('pl-PL');
@@ -3630,7 +3641,7 @@ const placeName=k=>{const p=P(k); return p?p.name:'';};
 const placeReal=k=>(rpg.places[k]||'').trim()||((P(k)||{}).def||'');
 const heroById=id=>rpg.heroes.find(h=>h.id===id);
 function markSeen(k,advId){ if(!k||!P(k)||rpg.seen[k]) return false; rpg.seen[k]={date:today(),adv:advId||''}; rpg.trail.push(k); return true; }
-loadRpg(store.get('rpg',{}));
+loadRpg(store.get('rpg',{})); mkSync();
 
 /* levels: stars needed for level 1..5 */
 const LV=[0,3,6,10,15], LV_NAME=['Nowicjusz','Odkrywca','Bohater','Mistrz','Legenda Krainy'];
@@ -3682,13 +3693,14 @@ let genOut={}, dieVal=0, dieMsg='', armed='', flash='', viewId='', photoCtx=null
 const fanfare=()=>[523,659,784,1047].forEach((q,k)=>tone(q,.22,'sine',.15,k*.12));
 
 function openRpg(){ show('rpg'); renderRpg(); $('#rpg').scrollTop=0;
-  PDB.thumbs().then(m=>{ THUMBS=m; renderRpg(); }).catch(()=>{}); }
+  PDB.thumbs().then(m=>{ THUMBS=m; mkSync(); renderRpg(); }).catch(()=>{}); }
 function renderRpg(){
   $('#rtabs').innerHTML=R_TABS.map(([k,l])=>`<button data-rtab="${k}" class="${rpg.tab===k?'on':''}">${l}</button>`).join('');
+  const mkTop=mkId&&$('#rpg .mk')?$('#rpg .mk').scrollTop:0;
   const f={adv:rAdv,dice:rDice,team:rTeam,shop:rShop,map:rMap,log:rLog,album:rAlbum,story:rStory,rules:rRules,ideas:rIdeas,tips:rTips}[rpg.tab]||rAdv;
-  $('#rbody').innerHTML=(flash?`<div class="rcard flash">${esc(flash)}</div>`:'')+f()+(viewId?rView():'')+(monView?rMonster():'');
-  flash='';
-  placeMap();
+  $('#rbody').innerHTML=(flash?`<div class="rcard flash">${esc(flash)}</div>`:'')+f()+(viewId?rView():'')+(monView?rMonster():'')+(mkId?rMaker():'');
+  flash=''; if(mkId) mkDraw();
+  placeMap(); if(mkTop&&$('#rpg .mk')) $('#rpg .mk').scrollTop=mkTop;
   if(viewId) PDB.get('full',viewId).then(src=>{ const im=$('#rfull'); if(im&&src) im.src=src; }).catch(()=>{});
 }
 const thumb=(id,label)=>`<button data-pview="${id}">${THUMBS.get(id)?`<img src="${THUMBS.get(id)}" alt="">`:'📷'}${label?`<span>${esc(label)}</span>`:''}</button>`;
@@ -3699,9 +3711,103 @@ const monOf=s=>s.monster?monsterCard(s.monster):s.foe?monsterCard(s.foe.name):nu
 const monPic=m=>`<img src="potwory/${m.k}.jpg" alt="${esc(m.name)}">`;
 const monBtn=m=>m?`<button class="mcard" data-mon="${m.k}">${monPic(m)}<span><b>${esc(m.name)}</b>Dotknij, żeby pokazać dziecku</span></button>`:'';
 function rMonster(){ const m=dCard(monView)||monsterCard(monView); if(!m){ monView=''; return ''; }
-  return `<div class="rview" data-mclose><div class="rcard mshow">${m.kind?dArt(m):monPic(m)}<h3>${esc(m.name)}</h3><div class="rrow" style="justify-content:center"><button class="rbtn" data-monsay>🔊 Kto to jest?</button><button class="rbtn dark" data-mclose>Gotowe</button></div></div></div>`; }
-function monDeck(){ const l=MONSTERS.filter(m=>m.pic); return l.length?`<div class="rcard"><h3>Karty potworów</h3><p>Dotknij karty, żeby pokazać ją dziecku.</p><div class="mdeck">${l.map(m=>`<button data-mon="${m.k}">${monPic(m)}${esc(m.name)}</button>`).join('')}</div>
-  <div class="rrow" style="margin-top:12px"><button class="rbtn" data-monprint>🖨️ Karty do druku</button></div></div>`:''; }
+  return `<div class="rview" data-mclose><div class="rcard mshow">${m.kind?dArt(m):monPic(m)}<h3>${esc(m.name)}</h3><div class="rrow" style="justify-content:center"><button class="rbtn" data-monsay>🔊 Kto to jest?</button>${m.own?`<button class="rbtn" data-mkopen="${m.k}">✏️ Zmień</button>`:''}<button class="rbtn dark" data-mclose>Gotowe</button></div></div></div>`; }
+function monDeck(){ const l=MONSTERS.filter(m=>m.pic); return mkDeck()+(l.length?`<div class="rcard"><h3>Karty potworów</h3><p>Dotknij karty, żeby pokazać ją dziecku.</p><div class="mdeck">${l.map(m=>`<button data-mon="${m.k}">${monPic(m)}${esc(m.name)}</button>`).join('')}</div>
+  <div class="rrow" style="margin-top:12px"><button class="rbtn" data-monprint>🖨️ Karty do druku</button></div></div>`:''); }
+
+/* ---------- Stwórz potwora: the child's own monsters (stwory.js). rpg.mons; the picture is in PDB and THUMBS under the monster's k ---------- */
+const MK_STEPS=[['Narysuj potwora','Narysuj potwora na kartce. Potem zrobimy mu zdjęcie.'],['Jak się nazywa?','Jak się nazywa Twój potwór?'],['Jaki jest duży?','Jaki duży jest Twój potwór?'],['Jakie ma moce?','Jakie moce ma Twój potwór? Wybierz jedną albo dwie.'],['Czego się boi?','Czego boi się Twój potwór?'],['Co lubi?','Co lubi Twój potwór?'],['Gotowe!','']];
+const MK_NAMES=[['Grzmo','Bulbo','Chrupo','Kudła','Glutu','Zębo','Bru','Mlasko','Pazu','Tupto'],['zaur','stwór','lak','potam','gryz','mruk','bul','tek','ptak','bąk']];
+let mkId='', mkStep=0, mkCrop=null;
+const mkMon=()=>rpg.mons.find(m=>m.k===mkId);
+/* put the finished monsters into the dungeon deck; call after every change */
+function mkSync(){ for(let i=DDECK.length-1;i>=0;i--) if(DDECK[i].own) DDECK.splice(i,1); DDECK.push(...rpg.mons.filter(m=>!m.draft).map(m=>mkCard(m,THUMBS.get(m.k)))); }
+function mkDeck(){
+  const l=rpg.mons.filter(m=>!m.draft), d=rpg.mons.find(m=>m.draft);
+  return `<div class="rcard"><h3>Nasze potwory</h3><p>Dziecko rysuje potwora, a Ty robisz zdjęcie. Potem dziecko samo wybiera mu moce, bo wszystko jest na obrazkach i jest czytane na głos. Gotowy potwór czeka w przygodzie „Lochy pełne drzwi”.</p>
+    <div class="mdeck"><button class="mknew" data-mkopen=""><span>🖍️</span>${d?'Dokończ potwora':'Stwórz potwora'}</button>${l.map(m=>`<button data-mon="${m.k}">${dArt(dCard(m.k))}${esc(mkName(m))}</button>`).join('')}</div></div>`;
+}
+function mkOpen(k){
+  let m=k&&rpg.mons.find(x=>x.k===k)||rpg.mons.find(x=>x.draft);
+  if(!m){ m={k:uid('mon_'),name:'',size:'',pow:[],powText:'',fear:'',like:'',src:'',draft:true}; rpg.mons.unshift(m); }
+  mkId=m.k; mkCrop=null; monView=''; mkGo(m.draft?Math.max(0,[THUMBS.get(m.k),m.name,m.size,m.pow.length,m.fear,m.like].findIndex(x=>!x)):6);
+}
+function mkGo(n){ mkStep=n; mkCrop=null; armed=''; mkSync(); saveRpg(); renderRpg(); const v=$('#rpg .mk'); if(v) v.scrollTop=0; mkAsk(); }
+function mkAsk(){ sayPl(mkStep===6?plain(mkWho(mkMon())):MK_STEPS[mkStep][1]); }
+async function mkLoad(k,id){          // open the square frame for a photo from the album
+  const m=rpg.mons.find(x=>x.k===k); if(!m) return;
+  try{ const src=await PDB.get('full',id), img=new Image(); if(!src) throw 0; img.src=src; await img.decode(); mkId=k; mkStep=0; mkCrop={id,img,x:0,y:0,z:1,r:0}; }
+  catch(e){ flash='Nie udało się otworzyć tego zdjęcia. Wybierz inne.'; }
+}
+/* z = 1 fills the square; the smallest z shows the whole photo. x and y = how far the middle of the photo is from the middle of the square, in squares */
+const mkMin=c=>Math.min(c.img.width,c.img.height)/Math.max(c.img.width,c.img.height);
+function mkPaint(cv,size){
+  const c=mkCrop, g=cv.getContext('2d'), s=size/Math.min(c.img.width,c.img.height)*c.z, side=c.r%2, w=(side?c.img.height:c.img.width)*s, h=(side?c.img.width:c.img.height)*s;
+  const lim=(v,d)=>{ const m=Math.max(0,(d/size-1)/2); return Math.max(-m,Math.min(m,v)); }; c.x=lim(c.x,w); c.y=lim(c.y,h);
+  cv.width=cv.height=size; g.fillStyle='#fff'; g.fillRect(0,0,size,size); g.translate(size*(.5+c.x),size*(.5+c.y)); g.rotate(c.r*Math.PI/2); g.scale(s,s); g.drawImage(c.img,-c.img.width/2,-c.img.height/2);
+}
+function mkDraw(){ const cv=$('#mkcrop'); if(cv&&mkCrop) mkPaint(cv,600); }
+async function mkCut(){
+  const m=mkMon(), jpg=(n,q)=>{ const cv=document.createElement('canvas'); mkPaint(cv,n); return cv.toDataURL('image/jpeg',q); }; if(!m||!mkCrop) return;
+  const thumb=jpg(480,.8), full=jpg(900,.85); m.src=mkCrop.id;
+  try{ await PDB.put(m.k,thumb,full); THUMBS.set(m.k,thumb); tone(784,.15,'triangle'); mkGo(m.draft?1:6); }
+  catch(e){ flash='Nie udało się zapisać obrazka. Spróbuj jeszcze raz.'; mkId=''; renderRpg(); }
+}
+function mkForget(k){                  // a deleted monster must also leave the dungeon run in progress
+  const D=rpg.dun; if(!D) return; if(D.last) D.last=D.last.filter(x=>x!==k); if(!D.n) return;
+  if(D.card===k){ D.card=''; D.used=false; rpg.fight=null; } D.met=D.met.filter(x=>x!==k);
+  ['bag','pair'].forEach(f=>{ D[f]=D[f].map(x=>x!==k?x:shuffled(DDECK.filter(y=>y.kind==='potwor'&&y.k!==k&&!D.bag.concat(D.pair,D.met).includes(y.k)))[0].k); });
+}
+function mkClick(b){
+  const m=mkMon(), [act,v]=b.dataset.mk.split(':'); if(!m) return;
+  if(act==='close'){ if(m.draft&&!THUMBS.get(m.k)&&!m.name&&!m.size) rpg.mons=rpg.mons.filter(x=>x!==m); mkId=''; mkCrop=null; mkSync(); }
+  else if(act==='go') mkGo(+v);
+  else if(act==='ask') mkAsk();
+  else if(act==='photo') pickPhoto({kind:'draw',mon:m.k});
+  else if(act==='album') mkLoad(m.k,v).then(renderRpg);
+  else if(act==='turn'){ if(mkCrop) mkCrop.r=(mkCrop.r+1)%4; }
+  else if(act==='cut') mkCut();
+  else if(act==='uncut') mkCrop=null;
+  else if(act==='rand'){ const w=l=>l[Math.floor(Math.random()*l.length)]; m.name=w(MK_NAMES[0])+w(MK_NAMES[1]); sayPl(m.name); }
+  else if(act==='sayname') sayPl(mkName(m));
+  else if(act==='size'||act==='fear'||act==='like'){ m[act]=v; const x=mkBy({size:MK_SIZE,fear:MK_FEAR,like:MK_LIKE}[act],v); mkSync(); tone(660,.12,'triangle'); sayPl(act==='size'?x.name:`${act==='fear'?'Boi się':'Lubi'} ${x.as}.`); }
+  else if(act==='pow'){               // one or two powers: a third one takes the place of the older one, the last one stays
+    const on=m.pow.includes(v), p=mkBy(MK_POWER,v); if(!on) m.pow=m.pow.concat(v).slice(-2); else if(m.pow.length>1) m.pow=m.pow.filter(x=>x!==v);
+    mkSync(); tone(660,.12,'triangle'); if(!on||m.pow.includes(v)) sayPl(mkPowName(m,p)); }
+  else if(act==='done'){ const p=rpg.photos.find(x=>x.id===m.src); if(p&&!p.cap) p.cap=mkName(m); const fresh=m.draft; delete m.draft; mkSync(); mkId='';
+    if(fresh){ flash=`${mkName(m)} czeka w lochach! Zagrajcie w „Lochy pełne drzwi”, a na pewno będzie za którymiś drzwiami.`; $('#rpg').scrollTop=0; fanfare(); sayPl(`Brawo! ${mkName(m)} czeka już w lochach.`); } }
+  else if(act==='del'){ if(armed!=='k'+m.k){ armed='k'+m.k; return 'armed'; }
+    rpg.mons=rpg.mons.filter(x=>x!==m); mkId=''; mkSync(); mkForget(m.k); PDB.del(m.k).catch(()=>{}); THUMBS.delete(m.k); }
+}
+function rMaker(){
+  const m=mkMon(); if(!m){ mkId=''; return ''; }
+  const pic=THUMBS.get(m.k), n=mkStep, ok=[true,true,m.size,m.pow.length,m.fear,m.like][n];
+  const tiles=(list,act,on)=>`<div class="mkgrid">${list.map(x=>`<button data-mk="${act}:${x.k}" class="${on(x)?'on':''}" aria-pressed="${!!on(x)}"><span>${x.icon}</span>${esc(x.name)}</button>`).join('')}</div>`;
+  const old=rpg.photos.filter(p=>p.kind==='draw'&&THUMBS.get(p.id)).slice(0,12);
+  const body=[
+    ()=>mkCrop?`<p>Przesuń rysunek palcem, żeby potwór był w środku.</p><canvas class="mkcrop" id="mkcrop" aria-label="Kadr rysunku"></canvas>
+      <h4>Mniejszy albo większy</h4><input type="range" data-mkzoom min="${mkMin(mkCrop)}" max="4" step="0.01" value="${mkCrop.z}" aria-label="Wielkość rysunku" style="width:100%;height:44px">
+      <div class="rrow" style="justify-content:center"><button class="rbtn" data-mk="turn">⟳ Obróć</button><button class="rbtn" data-mk="uncut">Inne zdjęcie</button><button class="rbtn dark" data-mk="cut">✓ Dobrze</button></div>`
+      :`<p>Dziecko rysuje potwora na kartce. Potem zrób zdjęcie z góry, najlepiej przy oknie.</p>${pic?`<div class="mkpic"><img src="${pic}" alt=""></div>`:''}
+      <div class="rrow" style="justify-content:center"><button class="rbtn ${pic?'':'dark'}" data-mk="photo">📷 ${pic?'Nowe zdjęcie':'Zrób zdjęcie rysunku'}</button>${pic&&rpg.photos.some(p=>p.id===m.src)?`<button class="rbtn" data-mk="album:${m.src}">Popraw kadr</button>`:''}</div>
+      ${old.length?`<h4>Albo weź rysunek z Albumu</h4><div class="thumbs">${old.map(p=>`<button data-mk="album:${p.id}" aria-label="${esc(p.cap||'rysunek')}"><img src="${THUMBS.get(p.id)}" alt=""></button>`).join('')}</div>`:''}`,
+    ()=>`<input type="text" style="margin-top:12px" data-mkname maxlength="30" aria-label="Imię potwora" placeholder="Imię potwora" value="${esc(m.name)}"><div class="rrow" style="margin-top:10px"><button class="rbtn" data-mk="rand">🎲 Wymyśl imię</button><button class="rbtn" data-mk="sayname">🔊 Posłuchaj</button></div>`,
+    ()=>`<p>Im większy potwór, tym wyższa wieża z klocków w walce.</p>`+tiles(MK_SIZE,'size',x=>x.k===m.size),
+    ()=>`<p>Jedna albo dwie moce.</p>${tiles(MK_POWER,'pow',x=>m.pow.includes(x.k))}${m.pow.includes('tajna')?`<h4>Co to za moc?</h4><input type="text" data-mkpow maxlength="60" aria-label="Własna moc" placeholder="np. zamienia wszystko w budyń" value="${esc(m.powText)}">`:''}`,
+    ()=>`<p>To będzie sposób na potwora w walce.</p>`+tiles(MK_FEAR,'fear',x=>x.k===m.fear),
+    ()=>`<p>Dobrym sercem też można wygrać.</p>`+tiles(MK_LIKE,'like',x=>x.k===m.like),
+    ()=>{ const c=mkCard(m,pic), z=mkBy(MK_SIZE,m.size), f=mkBy(MK_FEAR,m.fear), l=mkBy(MK_LIKE,m.like), row=(i,ic,t)=>`<button class="rbtn" style="height:auto;min-height:50px;padding:6px 14px;text-align:left" data-mk="go:${i}">${ic} ${esc(t)}</button>`;
+      return `<div class="dcard" style="background:${DKIND.potwor.bg};border-color:${DKIND.potwor.col}">${dArt(c)}<h3>${esc(c.name)}</h3><div class="tower" style="justify-content:center" aria-hidden="true">${'<i></i>'.repeat(c.hp)}</div></div>
+      <p>Dotknij, żeby coś zmienić:</p><div class="rrow">${row(0,'🖍️','Rysunek')}${row(1,'🏷️','Imię')}${row(2,z.icon,z.name)}${mkPowers(m).map(p=>row(3,p.icon,mkPowName(m,p))).join('')}${row(4,f.icon,'Boi się '+f.as)}${row(5,l.icon,'Lubi '+l.as)}</div>`; }][n]();
+  return `<div class="rview mk"><div class="rcard"><div class="rrow" style="flex-wrap:nowrap"><h3 style="flex:1;margin:0">${n<6?`<small style="font-size:16px;color:#55607a">${n+1} z 6</small><br>`:''}${MK_STEPS[n][0]}</h3><button class="rbtn" data-mk="ask" aria-label="Przeczytaj na głos">🔊</button><button class="rbtn" data-mk="close" aria-label="Zamknij">✕</button></div>
+    ${body}
+    ${n===6?`<div class="rnav"><button class="rbtn warn" data-mk="del">${armed==='k'+m.k?'Na pewno usunąć?':'Usuń potwora'}</button><button class="rbtn dark" data-mk="done">${m.draft?'🚪 Wpuść do lochów':'Gotowe'}</button></div>`
+      :mkCrop?'':`<div class="rnav">${n&&m.draft?`<button class="rbtn" data-mk="go:${n-1}">‹ Wstecz</button>`:'<span></span>'}<button class="rbtn dark" data-mk="go:${m.draft?n+1:6}" ${ok?'':'disabled'}>${!m.draft?'Gotowe':n===0&&!pic?'Bez rysunku ›':'Dalej ›'}</button></div>`}</div></div>`;
+}
+{ let at=null; const box=$('#rpg');      // drag the photo inside the frame
+  box.addEventListener('pointerdown',e=>{ if(e.target.id==='mkcrop'&&mkCrop){ at=[e.clientX,e.clientY]; e.target.setPointerCapture(e.pointerId); } });
+  box.addEventListener('pointermove',e=>{ if(!at||!mkCrop||e.target.id!=='mkcrop') return; const w=e.target.clientWidth; mkCrop.x+=(e.clientX-at[0])/w; mkCrop.y+=(e.clientY-at[1])/w; at=[e.clientX,e.clientY]; mkDraw(); });
+  ['pointerup','pointercancel'].forEach(t=>box.addEventListener(t,()=>{ at=null; })); }
 
 /* ---------- Lochy: the card dungeon (cards in lochy.js). rpg.dun = {n: doors, i: doors done, bag, pair, card, met, used, last: cards of the previous run} ---------- */
 let dunPeek=false;
@@ -3710,7 +3816,8 @@ const dunRun=()=>rpg.dun&&rpg.dun.n?rpg.dun:null;
 function dunClear(){ const D=dunRun(); rpg.dun=D?{last:D.met}:rpg.dun&&{last:rpg.dun.last}; if(rpg.fight&&rpg.fight.adv==='lochy') rpg.fight=null; }
 function dunStart(n){
   const last=(rpg.dun||{}).last||[], bag=[];
-  Object.entries(DRECIPE[n]).forEach(([kind,c])=>{ const l=shuffled(DDECK.filter(x=>x.kind===kind).map(x=>x.k));   // cards not met last time come first
+  Object.entries(DRECIPE[n]).forEach(([kind,c])=>{ let l=shuffled(DDECK.filter(x=>x.kind===kind).map(x=>x.k));   // cards not met last time come first
+    if(kind==='potwor'){ const own=shuffled(rpg.mons.filter(m=>!m.draft&&!m.met).map(m=>m.k)).slice(0,c/2); bag.push(...own); c-=own.length; l=l.filter(k=>!own.includes(k)); }   // the child's own monster is sure to wait behind a door until it has been met once
     bag.push(...l.filter(k=>!last.includes(k)).concat(l.filter(k=>last.includes(k))).slice(0,c)); });
   rpg.dun={n,i:0,bag:shuffled(bag),pair:[],card:'',met:[],used:false,last}; dunDeal();
 }
@@ -3720,7 +3827,7 @@ function dunOpen(k){ const D=dunRun(); if(!D||!dCard(k)) return; D.card=k; D.use
   if(at>=0) D.bag[at]=shuffled(DDECK.filter(x=>x.kind===dCard(k).kind&&!D.bag.concat(D.pair,D.met).includes(x.k)).map(x=>x.k))[0]||k;
   tone(220,.3,'triangle',.2); tone(440,.25,'sine',.15,.25); }
 function dunFoe(){
-  const D=dunRun(), c=D&&dCard(D.card); if(!c||!c.hp) return null;
+  const D=dunRun(), c=D&&dCard(D.card); if(!c||!c.hp) return null; if(c.foe) return c.foe;
   const f=ADVENTURES.flatMap(a=>a.scenes).map(s=>s.foe).find(x=>x&&x.name===c.name); if(!f) return null;
   return Object.assign({},f,{plain:true,boss:false,win:c.end,moves:f.moves.map(m=>c.moves&&c.moves[m.s]?Object.assign({s:m.s},c.moves[m.s]):m)});
 }
@@ -3744,7 +3851,9 @@ function rDun(){
   const D=dunRun();
   if(!D) return `<h4>Jak długa wyprawa?</h4><div class="rrow">${Object.keys(DRECIPE).map(n=>`<button class="rbtn dark" data-dstart="${n}">${({4:'Krótka',6:'Zwykła',8:'Długa'})[n]}: ${n} drzwi</button>`).join('')}</div>
     <p>Krótka to ok. 20 minut, zwykła 30, a długa 40. Zawsze można skończyć wcześniej.</p>
-    <div class="rrow"><button class="rbtn" data-dprint>🖨️ Karty lochów do druku</button></div>`;
+    <div class="rrow"><button class="rbtn" data-dprint>🖨️ Karty lochów do druku</button></div>
+    <h4>Potwór dziecka w lochach</h4><p>${rpg.mons.some(m=>!m.draft)?`W talii: ${rpg.mons.filter(m=>!m.draft).map(m=>esc(mkName(m))).join(', ')}. ${rpg.mons.some(m=>!m.draft&&!m.met)?'Nowy potwór na pewno czeka za którymiś drzwiami.':'Czasem któryś czeka za drzwiami.'}`:'Dziecko rysuje potwora i wybiera mu moce, a potem można go spotkać za drzwiami.'}</p>
+    <div class="rrow"><button class="rbtn" data-mkopen="">🖍️ Stwórz potwora</button></div>`;
   const torches=`<h4>Pochodnie: ${D.i} z ${D.n}</h4><div class="torches" aria-hidden="true">${Array.from({length:D.n},(_,k)=>k<D.i?'🔥':'<i>🔥</i>').join('')}</div>`;
   const met=D.met.length?`<p><b>Za drzwiami byli już:</b> ${D.met.map(k=>esc(dCard(k).name)).join(', ')}.</p>`:'';
   if(D.i>=D.n) return torches+met+`<p><b>Wszystkie pochodnie płoną!</b> Chodźcie do Wielkiej Skrzyni.</p>`;
@@ -4105,6 +4214,7 @@ function storyText(){
   const places=rpg.trail.map(placeName).filter(Boolean);
   if(places.length) out.push(`Odkryte miejsca: ${places.join(', ')}.`);
   if(rpg.friends.length) out.push(`Przyjaciele drużyny: ${rpg.friends.join(', ')}.`);
+  const mine=rpg.mons.filter(m=>!m.draft).map(mkName); if(mine.length) out.push(`Nasze własne potwory: ${mine.join(', ')}.`);
   if(rpg.items.length) out.push(`W plecaku: ${rpg.items.join(', ')}.`);
   return out;
 }
@@ -4136,7 +4246,7 @@ function rIdeas(){
 }
 
 /* ---------- photos: add, export, import ---------- */
-function pickPhoto(ctx){ photoCtx=ctx; const inp=$('#rphoto'); inp.value=''; inp.multiple=!ctx.hero; inp.click(); }
+function pickPhoto(ctx){ photoCtx=ctx; const inp=$('#rphoto'); inp.value=''; inp.multiple=!ctx.hero&&!ctx.mon; inp.click(); }
 $('#rphoto').addEventListener('change',async e=>{
   const files=[...e.target.files], ctx=photoCtx||{}; if(!files.length) return;
   let last='', bad=0;
@@ -4149,7 +4259,7 @@ $('#rphoto').addEventListener('change',async e=>{
   }
   if(bad) flash=`Nie udało się dodać ${bad===1?'zdjęcia':'niektórych zdjęć'}. Spróbuj jeszcze raz albo wybierz inne zdjęcie.`;
   else if(last) tone(784,.15,'triangle');
-  if(files.length===1&&last&&!ctx.hero) viewId=last;
+  if(ctx.mon){ if(last) await mkLoad(ctx.mon,last); } else if(files.length===1&&last&&!ctx.hero) viewId=last;
   try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(err){}
   saveRpg(); renderRpg();
 });
@@ -4160,7 +4270,7 @@ async function exportEverything(){
     saveRpg(); store.set('backupAt',new Date().toISOString());
     const all={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('mo_')) all[k]=localStorage.getItem(k); }
     const photos={};
-    for(const p of rpg.photos){ try{ photos[p.id]={thumb:await PDB.get('thumb',p.id),full:await PDB.get('full',p.id)}; }catch(e){} }
+    for(const p of rpg.photos.concat(rpg.mons.map(m=>({id:m.k})))){ try{ photos[p.id]={thumb:await PDB.get('thumb',p.id),full:await PDB.get('full',p.id)}; }catch(e){} }
     const blob=new Blob([JSON.stringify({app:'odkrywajki',v:2,saved:new Date().toISOString(),all,photos})],{type:'application/json'});
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`odkrywajki-kopia-${new Date().toISOString().slice(0,10)}.json`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
@@ -4174,7 +4284,7 @@ async function readBackup(file){
     else if(d.app==='odkrywajki-przygody'&&d.rpg) r=d.rpg;
     else return null;
     const g=(k,def)=>{ try{ return all&&all['mo_'+k]!=null?JSON.parse(all['mo_'+k]):def; }catch(e){ return def; } };
-    const sum={c:g('coins',0),s:(g('stickers',[])||[]).length,p:(g('passport',[])||[]).length,h:(r.heroes||[]).length,l:(r.log||[]).length,f:Object.keys(d.photos||{}).length};
+    const sum={c:g('coins',0),s:(g('stickers',[])||[]).length,p:(g('passport',[])||[]).length,h:(r.heroes||[]).length,l:(r.log||[]).length,f:Object.keys(d.photos||{}).filter(k=>!k.startsWith('mon_')).length};
     return {saved:d.saved||Date.now(),all,rpg:r,photos:d.photos||{},sum};
   }catch(e){ return null; }
 }
@@ -4239,7 +4349,9 @@ $('#rpg').addEventListener('click',e=>{
     if(!party().some(h=>h.hearts<maxH(h))) flash='Wszyscy mają komplet serduszek. Zachowajcie to na później.';
     else { const v=USABLE[n](), got=heal(v); rpg.items.splice(i,1); flash=`${n}: ${n==='Mikstura serduszek'?`k4 pokazuje ${v}. `:''}Wraca serduszek: ${got}.`; tone(784,.2,'sine'); } $('#rpg').scrollTop=0; }
   else if(b=g('data-mon')){ monView=q(b,'data-mon'); }
-  else if(g('data-monsay')){ const m=dCard(monView); sayPl(m&&m.kind!=='potwor'?plain(m.say):monsterCard(monView).say); return; }
+  else if(g('data-monsay')){ const m=dCard(monView); sayPl(m&&m.own?plain(m.who):m&&m.kind!=='potwor'?plain(m.say):monsterCard(monView).say); return; }
+  else if(b=g('data-mk')){ if(mkClick(b)==='armed') keepArm=true; }
+  else if(b=g('data-mkopen')){ mkOpen(q(b,'data-mkopen')); return; }
   /* card dungeon */
   else if(b=g('data-dstart')){ dunStart(+q(b,'data-dstart')); tone(330,.3,'triangle'); }
   else if(b=g('data-dopen')){ dunOpen(q(b,'data-dopen')); toDun(); return; }
@@ -4248,7 +4360,7 @@ $('#rpg').addEventListener('click',e=>{
   else if(g('data-dsay')){ const c=dunRun()&&dCard(rpg.dun.card); if(c) sayPl(plain(c.say)); return; }
   else if(g('data-dgift')){ dunTake(); }
   else if(g('data-dback')){ const D=dunRun(); if(D){ D.card=''; D.used=false; rpg.fight=null; } }
-  else if(g('data-dnext')){ const D=dunRun(); if(!D||!D.card) return; D.met.push(D.card); D.i++; if(D.i<D.n) dunDeal(); else { D.card=''; rpg.fight=null; } (D.i<D.n?okTones:fanfare)(); toDun(); return; }
+  else if(g('data-dnext')){ const D=dunRun(); if(!D||!D.card) return; const own=rpg.mons.find(m=>m.k===D.card); if(own) own.met=true; D.met.push(D.card); D.i++; if(D.i<D.n) dunDeal(); else { D.card=''; rpg.fight=null; } (D.i<D.n?okTones:fanfare)(); toDun(); return; }
   else if(g('data-dagain')){ dunClear(); prog().scene=1; $('#rpg').scrollTop=0; }
   else if(g('data-dprint')){ window.open('druk/karty-lochow.html','_blank'); return; }
   else if(g('data-monprint')){ window.open('druk/karty-potworow.html','_blank'); return; }
@@ -4316,6 +4428,9 @@ $('#rpg').addEventListener('input',e=>{
   else if(d.htoy!=null){ rpg.heroes[+d.htoy].toy=el.value; }
   else if(d.hpower!=null){ rpg.heroes[+d.hpower].power=el.value; }
   else if(d.pnote!=null){ rpg.placeNotes[d.pnote]=el.value; }
+  else if(d.mkname!=null){ const m=mkMon(); if(m) m.name=el.value; }
+  else if(d.mkpow!=null){ const m=mkMon(); if(m) m.powText=el.value; }
+  else if(d.mkzoom!=null){ if(mkCrop){ mkCrop.z=+el.value; mkDraw(); } return; }
   else if(d.pcap!=null){ const p=rpg.photos.find(x=>x.id===viewId); if(p) p.cap=el.value; }
   else return;
   saveRpg();

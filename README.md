@@ -4,7 +4,7 @@ This folder is the game as an installable web app (works offline after the first
 
 ## Put it online (free, GitHub Pages)
 1. Create a new public repository on GitHub, e.g. `Odkrywajki`.
-2. Upload all files from this folder (index.html, mapa.js, trucki.js, manifest.json, sw.js, the icons, the mapy folder) to the repository root.
+2. Upload all files from this folder (index.html, mapa.js, potwory.js, lochy.js, stwory.js, trucki.js, manifest.json, sw.js, the icons, and the mapy, potwory and druk folders) to the repository root.
 3. Repository → Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)` → Save.
 4. After a minute the game is at `https://<your-github-name>.github.io/Odkrywajki/`.
 
@@ -44,3 +44,7 @@ After changing any of these, rebuild with `node mapy/build.js` (needs Playwright
 ## Dungeon cards
 `lochy.js` holds the cards for the adventure "Lochy pełne drzwi": what each monster from `potwory.js` does behind a dungeon door, and the treasure, trap and friend cards. Every new monster needs an entry in LAIR there to join the deck.
 The printable deck is `druk/karty-lochow.html` (new cards, monster cards, door backs and two pages for the game master). A card without a picture (`pic:0`) shows its icon. To add a picture, save a square JPEG as `lochy/<k>.jpg`, set `pic` to 1 and add it to CORE in `sw.js`.
+
+## The child's own monsters
+"Stwórz potwora" (Przygody → Pomysły, and the start of "Lochy pełne drzwi") turns a photo of a drawing into a dungeon card. `stwory.js` holds the choices (size, powers, fear, favourite thing) and `mkCard()`, which builds the card and its fight from them. To add a choice, add one entry with all its texts there.
+The monsters are saved in `rpg.mons` and their square pictures in the photo store, both on the tablet only. They are part of the backup file and come first on the printable cards.

@@ -10,14 +10,19 @@ body{margin:0;background:#c98b4a;color:#14213d;font:500 11pt/1.2 'Baloo 2',ui-ro
 .pg{width:210mm;height:297mm;margin:0 auto 8mm;background:#fff;padding:16.5mm 10.5mm;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm}
 .card{border:.2mm dashed #9aa3b5;padding:3mm;display:flex;flex-direction:column;align-items:center;gap:2mm;background:#f3e6d6}
 .card img{width:57mm;height:57mm;object-fit:cover;border-radius:3mm;display:block}
+.card .pic{width:57mm;height:57mm;border-radius:3mm;background:#fff;display:grid;place-items:center;font-size:44pt}
+.card .pw{font-size:13pt;line-height:1}
 .card b{font-weight:800;font-size:14pt;line-height:1;text-align:center}
 .tw{display:flex;gap:1mm;margin-top:auto}.tw i{width:4.6mm;height:3.6mm;border-radius:.8mm;background:#d9603b}
 .fr{margin-top:auto;font-size:13pt}
 @media print{body{background:#fff}.bar{display:none}.pg{margin:0;break-after:page}.pg:last-child{break-after:auto}}
 </style></head><body>
 <div class="bar"><a href="../index.html">‹ Wróć do gry</a><button onclick="print()">🖨️ Drukuj</button></div>
-<script src="../potwory.js"></script>
+<script src="../potwory.js"></script><script src="../stwory.js"></script>
 <script>
-const l=MONSTERS.filter(m=>m.pic);
-for(let i=0;i<l.length;i+=9) document.body.insertAdjacentHTML('beforeend',`<section class="pg">${l.slice(i,i+9).map(m=>`<div class="card"><img src="../potwory/${m.k}.jpg" alt=""><b>${m.name}</b>${m.hp?`<div class="tw">${'<i></i>'.repeat(m.hp)}</div>`:'<div class="fr">❤️</div>'}</div>`).join('')}</section>`);
+const card=(img,name,hp,icons='')=>`<div class="card">${img?`<img src="${img}" alt="">`:`<span class="pic">${icons}</span>`}<b>${name}</b>${img&&icons?`<span class="pw">${icons}</span>`:''}${hp?`<div class="tw">${'<i></i>'.repeat(hp)}</div>`:'<div class="fr">❤️</div>'}</div>`;
+mkForPrint().then(own=>{          // the child's own monsters come first
+  const l=own.map(c=>card(c.img,c.name,c.hp,c.icons.join(' '))).concat(MONSTERS.filter(m=>m.pic).map(m=>card(`../potwory/${m.k}.jpg`,m.name,m.hp)));
+  for(let i=0;i<l.length;i+=9) document.body.insertAdjacentHTML('beforeend',`<section class="pg">${l.slice(i,i+9).join('')}</section>`);
+});
 </script></body></html>
