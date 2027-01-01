@@ -48,7 +48,10 @@ const LAY={
   litery:{base:'sky',peaks:[],woods:[],clouds:[[140,130,130,48],[680,90,120,42],[1250,150,150,52],[560,470,150,58],[930,455,95,36],[1200,790,160,56],[60,420,100,40]],deco:[['sheep',560,465,1.8],['sheep',1210,775,1.6],['star',1110,90,1.5],['star',250,330,1.4],['star',960,560,1.4]],
     at:[['zamek',200,650],['gniazdo',420,220],['chmurna',930,210],['teczowy',1180,480],['burza',760,650]]},
   turniej:{base:'grass',peaks:[[0,900,60,150,80],[0,60,820,170,110]],woods:[['L',400,60,190,90],['P',870,430,170,110],['L',420,470,170,100],['P',330,820,150,80],['L',1340,480,110,110]],   // the dice adventure
-    at:[['zamek',200,300],['laka',640,200],['labirynt',1160,260],['port',1080,660],['las',560,650]]}
+    at:[['zamek',200,300],['laka',640,200],['labirynt',1160,260],['port',1080,660],['las',560,650]]},
+  iskra:{base:'grass',river:'M-10 560 C160 520 300 600 420 540 C560 470 700 520 790 440 C880 350 1000 400 1120 440 C1240 480 1320 430 1410 450',   // the first adventure: how the hero found the good inside
+    peaks:[[0,1290,60,170,90],[0,1320,830,170,110],[0,760,850,170,70]],woods:[['L',400,60,180,90],['P',820,250,130,130],['L',60,830,140,90],['P',60,90,110,90]],
+    at:[['zamek',200,290],['las',600,190],['wioska',1120,220],['gora',1050,650],['jaskinia',480,660]]}
 };
 /* smooth closed road through the stops, as a dense list of points */
 function road(st){
@@ -58,6 +61,7 @@ function road(st){
   return out;
 }
 function adventureMap(a,idx){
+  idx=Object.keys(LAY).indexOf(a.id);   // the number only picks the random details, so a map keeps its look when adventures are added
   const L=LAY[a.id], X=L.at.map(s=>[s[1],s[2]+92]), H=880, path_=road(X);
   const d='M'+path_.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
   /* stepping stones: evenly spaced on each stretch, outside the drawings */
