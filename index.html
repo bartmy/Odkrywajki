@@ -1338,13 +1338,23 @@ function startRace(){
 }
 function stopRace(){ cancelAnimationFrame(raf); R=null; }
 function steer(dir){ if(!R||R.state==='countdown') return; const n=Math.max(0,Math.min(2,R.lane+dir)); if(n!==R.lane){R.lane=n; tone(dir<0?420:480,.06,'triangle',.08);} }
+/* two ways to change lane: tap a side of the screen, or swipe left / right (one swipe = one lane, wherever it starts).
+   A tap counts when the finger lifts, so the start of a swipe is never taken for a tap. */
+const touches=new Map(), swipeLen=()=>Math.max(24,Math.min(W*.05,40));
 cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(!R) return;
+  const g={x:e.clientX,race:R,tap:true};
   if(R.stopped){ const L0=R.stopped;                                   // waiting at a traffic light
-    if(L0.phase==='green'){ L0.passed=true; R.stopped=null; tone(880,.2,'square',.1); R.lightT=22+Math.random()*10; }
+    if(L0.phase==='green'){ L0.passed=true; R.stopped=null; tone(880,.2,'square',.1); R.lightT=22+Math.random()*10; g.tap=false; touches.set(e.pointerId,g); }   // this touch starts the car; it steers only if it becomes a swipe
     else if(R.t-R.lastSay>2){ say(t('lightWait')); R.lastSay=R.t; }
     return; }
   if(R.toddler&&R.t-R.hornT>.5&&R.state!=='countdown'){ R.hornT=R.t; playHorn(R.car.horn); }
-  steer(e.clientX<W/2?-1:1); });
+  touches.set(e.pointerId,g); });
+cv.addEventListener('pointermove',e=>{ const g=touches.get(e.pointerId); if(!g) return;
+  const dx=e.clientX-g.x; if(Math.abs(dx)<swipeLen()) return;
+  touches.delete(e.pointerId); if(g.race===R&&!R.stopped) steer(dx<0?-1:1); });
+cv.addEventListener('pointerup',e=>{ const g=touches.get(e.pointerId); if(!g) return;
+  touches.delete(e.pointerId); if(g.tap&&g.race===R&&!R.stopped) steer(g.x<W/2?-1:1); });
+cv.addEventListener('pointercancel',e=>touches.delete(e.pointerId));
 window.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') steer(-1); if(e.key==='ArrowRight') steer(1); });
 window.addEventListener('resize',()=>{ if(R){ layout(); R.carX=laneX(R.lane); R.deco=makeDeco(); } if($('#select').classList.contains('on')) drawPreview(); });
 
@@ -2326,8 +2336,8 @@ const kOn=()=>$('#kitchen').classList.contains('on');
 const kLater=(f,ms)=>{ const tok=K&&K.tok; return setTimeout(()=>{ if(K&&K.tok===tok&&kOn()) f(); },ms); };
 const shapeP=(k,x,y,s,fill,extra='')=>`<g transform="translate(${x-25*s} ${y-25*s}) scale(${s})" fill="${fill}" ${extra}>${DEC_P[k]}</g>`;
 
-function openKitchen(){ newOrder(true); show('kitchen'); }
-function newOrder(hello){
+function openKitchen(){ kNewOrder(true); show('kitchen'); }
+function kNewOrder(hello){           // not newOrder: that is the garage's, and a second one with the same name would replace it
   const lv=kLvl(), r=pick(RECIPES.filter(x=>x.k!==kPrev)); kPrev=r.k;
   const zooA=ANIMALS.filter(a=>zDone.includes(a.k)), cust=pick(zooA.length?zooA:ANIMALS);
   const ingR=[[1,2],[1,3],[2,4]][lv], topR=[[1,3],[2,5],[4,10]][lv];
@@ -2498,7 +2508,7 @@ $('#kbar').addEventListener('click',e=>{
     const first=!kRecipes.includes(K.r.k); if(first){ kRecipes.push(K.r.k); store.set('kitchenR',kRecipes); stickers.push(K.r.e); store.set('stickers',stickers); }
     reward(first?5:3); $('#coinKi').textContent=coins;
     [523,659,784,1047,1319].forEach((f,k)=>tone(f,.25,'sine',.15,k*.13)); kRender(); kSay((K.cust.say[lang]||K.cust.say.en)+' '+t('kThanks')); return; }
-  if(g('data-knew')){ tone(660,.12,'triangle'); newOrder(true); }
+  if(g('data-knew')){ tone(660,.12,'triangle'); kNewOrder(true); }
 });
 /* stirring: circle a finger around the bowl; baking: touch the oven or pan */
 const kst=$('#kst');
