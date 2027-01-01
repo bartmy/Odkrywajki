@@ -250,6 +250,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .way .rollq{flex:none;margin-left:auto;height:44px;padding:0 14px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;white-space:nowrap}
 .way .alt{font-size:16px;color:#55607a;margin-top:4px}
 .foe{background:#fbeee9;border-left:6px solid #d9603b;border-radius:12px;padding:10px 14px;margin:8px 0}
+.foe.spark{background:#fff6d6;border-left-color:#f2b705}
 .foe .way{background:#fff}
 .foe.animal{background:#eaf6ec;border-left-color:#3f9a57}
 .fhead{display:flex;gap:12px;align-items:center}
@@ -2652,6 +2653,7 @@ applyText();
    One ongoing campaign in one world (the Kraina). An adventure is plain data in ADVENTURES; its scenes use places from PLACES,
    which are also the points on the world map.
    A scene can have ways (three rolls), choices, a foe (a fight where every move is a small learning task) or an animal (tamed by answering questions).
+   spark:{who,t} = the thread of the big story (see 'iskra'): how the hero, once bad himself, helps this character find the good inside; who = the spark that can be lit (rpg.sparks).
    quick:true = a 10-15 minute adventure with no preparation and no learning tasks; its scenes say where to play (where) and its fights are three hits of 3+. Add an adventure = add one object (and its new places to PLACES).
    deck:true = an adventure played with cards (lochy.js): its scene with cards:true shows two doors, and the run in progress lives in rpg.dun. It can be played and rewarded many times.
    Dice: every trait is a die (k4..k12, see CLASSES and dieOf), friends and items add +1, k20 is the die of fate. A fight in progress lives in rpg.fight.
@@ -2686,10 +2688,106 @@ const PLACES={
   chmurna: {name:'Chmurna Wyspa',     icon:'☁️', x:3270,y:370, def:'łóżko albo poduszki na podłodze'},
   burza:   {name:'Zamek Burzy',       icon:'⛈️', x:3780,y:330, def:'przedpokój przy zgaszonym świetle, latarka'}};
 const ADVENTURES=[{
+  id:'iskra',
+  title:'Iskra dobra',
+  reward:'Poszukiwacz Iskier',
+  intro:'Początek wielkiej historii. Bohater był kiedyś Postrachem Krainy: zabierał cudze rzeczy i straszył. W magicznym lustrze widzi jednak, że na dnie jego kamiennego serca tli się iskra dobra. Musi ją odsłonić, a potem pomaga znaleźć iskrę komuś innemu. Ok. 45–60 minut. Można przerwać po scenie 4. Macie już bohaterów z wcześniejszych przygód? Zagrajcie to jako opowieść o tym, jak to się wszystko zaczęło.',
+  learn:'nazywanie uczuć, przepraszanie i naprawianie, liczenie do 5',
+  recap:'Dawno temu bohater był Postrachem Krainy i miał serce z kamienia. Magiczne lustro pokazało mu, że w środku tli się iskra dobra. Oddał kocyk Zajączkowi, naprawił huśtawkę w Wiosce nad Rzeką, zwrócił zgubiony medal, choć nikt nie patrzył, i oswoił własny Cień. Potem pomógł jeżowi Kolcowi znaleźć jego iskrę. Od tej pory pomaga w tym każdemu, kogo spotka.',
+  places:['zamek','las','wioska','gora','jaskinia'],
+  prep:[
+    'Klocki na zamek (budujecie go razem na początku)',
+    'Kamienne serce: jeden żółty klocek, a na nim 4 szare albo ciemne. Żółtego ma nie być widać',
+    'Figurka bohatera. Dziecko wybiera ją samo',
+    'Małe lusterko jako Lustro Prawdy',
+    'Worek albo woreczek, a w nim chusteczka: to kocyk Zajączka',
+    'Zabawki, które zagrają sowę, Zajączka, jeża Kolca i wodza wioski',
+    'Klocki na huśtawkę w wiosce, na początku rozsypane',
+    'Moneta albo guzik jako medal. Schowaj go na drodze do Góry Bohaterów',
+    'Latarka do zabawy w cienie',
+    '5 klocków na wieżę siły Cienia',
+    'Drugi żółty klocek: iskra Kolca',
+    'Słoik albo kubek jako Latarnia Iskier',
+    'Zestaw kości do gry albo zwykła kostka'],
+  scenes:[
+    {place:'zamek', title:'Postrach Krainy',
+     read:'Jest noc. Ktoś skrada się do zamku z wielkim workiem. To Postrach Krainy! Zabiera cudze rzeczy, straszy małe zwierzątka i nigdy nie przeprasza. Cicho wchodzi na wieżę po skarb… i nagle staje przed starym lustrem. Lustro nie pokazuje twarzy. Pokazuje serce! Jest całe z kamienia. Ale głęboko w środku coś mruga. Mała, złota iskra. „Widzisz?” mówi cicho stara sowa. „W każdym jest iskra dobra. W tobie też”.',
+     gm:['Zbudujcie razem zamek. Dziecko wybiera figurkę bohatera, imię i klasę (zakładka Drużyna). Bohater ma 3 serduszka.',
+         'Daj dziecku lusterko, a potem pokaż kamienne serce z klocków. Podnieście je i zajrzyjcie od spodu: tam świeci żółta iskra! Każdy dobry uczynek zdejmie jeden kamień.',
+         'Zły był bohater z bajki, a nie dziecko. Mów o figurce po imieniu: „On zabrał kocyk”, a nie „Ty zabrałeś”.',
+         'Zapytaj, dlaczego bohater taki był. Może nikt go nigdy nie zaprosił do zabawy? Zapamiętaj odpowiedź, przyda się w scenie 5 i 6.',
+         'Jest was więcej? To cała Banda Postrachów i wspólnie odsłaniacie jedno serce. Młodszy brat może pilnować żółtej iskry.'],
+     ask:'Jak myślisz, dlaczego on był taki zły? I co teraz zrobi?',
+     next:'Sowa mówi: „Nikt nie odsłoni iskry za ciebie. Zacznij od tego, co masz w worku”. W worku leży mały kocyk.'},
+    {place:'las', title:'Kocyk Zajączka',
+     read:'W Krętym Lesie pod krzakiem siedzi mały Zajączek. Nie spał całą noc, bo ktoś zabrał mu kocyk. Nagle widzi, kto idzie ścieżką. „Ojej! To Postrach Krainy!” piszczy i chowa się tak głęboko, że wystają tylko dwa drżące uszy.',
+     gm:['Zajączek się boi i ma powód. Zapytaj: „Co on teraz czuje? Po czym to poznajesz?”',
+         'Nie trzeba się spieszyć. Zajączek wychodzi dopiero wtedy, gdy czuje się bezpiecznie.',
+         'Gdy kocyk wróci, dziecko zdejmuje z serca pierwszy kamień.'],
+     ways:[{s:'serce',d:3,t:'Usiąść daleko, mówić cichutko i poczekać, aż Zajączek sam podejdzie.'},
+           {s:'spryt',d:3,t:'Położyć kocyk na ścieżce, zrobić 5 kroków w tył i policzyć je na głos.'},
+           {s:'sila', d:3,t:'Unieść ciężką gałąź, która zasłania norkę, żeby Zajączek mógł wygodnie wyjść.'}],
+     fail:'Trzask! Pod nogą pęka patyk i Zajączek chowa się jeszcze głębiej. Nic nie szkodzi. Oddychacie razem trzy razy i próbujecie jeszcze raz.',
+     gain:{friends:['Zajączek']},
+     next:'Zajączek otula się kocykiem i mówi: „W wiosce też jest komuś smutno”.'},
+    {place:'wioska', title:'Połamana huśtawka',
+     read:'W Wiosce nad Rzeką dzieci stoją wokół połamanej huśtawki. To Postrach Krainy ją połamał. Wódz marszczy brwi: „Przyszedłeś znowu coś zepsuć?” Wszyscy patrzą i czekają.',
+     gm:['Trzy kroki naprawiania: 1. mówię, co się stało, 2. przepraszam, 3. naprawiam. Pokażcie je na palcach.',
+         'Huśtawkę budujecie naprawdę, z klocków. Na koniec zabawka się na niej huśta.',
+         'Wódz nie ufa od razu: „To był jeden dobry dzień. Zobaczymy, co będzie jutro”. To nic złego, zaufanie rośnie powoli. Kamień i tak spada z serca.'],
+     choices:['Zrobić wszystkie trzy kroki. Dzieci z wioski pomagają budować i jest dużo śmiechu.',
+              'Naprawić huśtawkę po cichu, bez słowa. Huśtawka działa, ale dziewczynka pyta: „A kto ją połamał?” Można jeszcze powiedzieć prawdę.',
+              'Pomysł dziecka: jeśli ma sens, działa.'],
+     next:'Z serca spada drugi kamień. Droga prowadzi pod Górę Bohaterów.'},
+    {place:'gora', title:'Nikt nie patrzy',
+     read:'Na ścieżce pod Górą Bohaterów coś błyszczy. To złoty medal! Ktoś go zgubił. Dookoła nie ma nikogo. Nikt nie patrzy. Dawny Postrach Krainy schowałby go do worka i już. A dzisiaj?',
+     gm:['Dziecko szuka medalu w pokoju. Podpowiadaj „ciepło, zimno”.',
+         'Poczekaj spokojnie na decyzję i nie podpowiadaj. Zapytaj tylko: „Co czuje ktoś, kto zgubił medal?”',
+         'Jeśli bohater zatrzyma medal, nic się nie wali. Medal robi się ciężki, a iskra trochę przygasa. Zawsze można zawrócić.',
+         'Superbohaterowie nie dowiadują się, kto oddał medal. Ta tajemnica wróci w przygodzie „Kamień Światła”.'],
+     choices:['Zostawić medal pod bramą superbohaterów i odejść na palcach. Nikt nie klaszcze, ale w środku robi się ciepło.',
+              'Zatrzymać medal. Worek robi się taki ciężki, że nie da się iść dalej. Co teraz?',
+              'Pomysł dziecka: jeśli ma sens, działa.'],
+     tip:'Dobry moment na przerwę. Zostawcie kamienne serce w bezpiecznym miejscu i zapiszcie sesję w Dzienniku.',
+     next:'Spada trzeci kamień. Został ostatni, najcięższy. Sowa mówi: „Ten leży w ciemnej jaskini”.'},
+    {place:'jaskinia', title:'Własny Cień',
+     read:'W jaskini jest ciemno. Zapalacie światło, a ze ściany schodzi wielki, szary Cień. Wygląda zupełnie jak bohater! „Po co się starasz?” mruczy. „Zawsze będziesz Postrachem. Nikt cię nie polubi. Chodź, wracamy psocić!” A gdzieś z samej głębi jaskini ktoś cichutko pociąga nosem… ale to już inna historia.',
+     gm:['Zgaście światło i poświećcie latarką na figurkę albo na dziecko, żeby na ścianie powstał wielki cień. Jeśli dziecko nie lubi ciemności, zostawcie lampkę.',
+         'Cień to zły nastrój i smutne myśli bohatera. Nie trzeba go przepędzać. Wystarczy go oswoić.',
+         'Zajączek może raz pomóc: zdejmuje z wieży 1 dodatkowy klocek.',
+         'Kto pociąga nosem? Nie zdradzaj. Dowiecie się tego w przygodzie „Kamień Światła”.'],
+     foe:{name:'Szary Cień', icon:'👤', hp:5,
+       moves:[{s:'sila',t:'Pokaż Cieniowi 4 odważne pozy w świetle latarki. Policzcie je na głos.',easy:'2 pozy, razem z MG.',hard:'Powtórz wszystkie 4 pozy w tej samej kolejności.'},
+              {s:'spryt',t:'MG robi trzy miny: wesołą, smutną i złą. Dziecko zgaduje, co to za uczucia.',easy:'MG podpowiada dwa uczucia do wyboru.',hard:'Dziecko mówi też, kiedy ktoś się tak czuje.'},
+              {s:'serce',t:'Powiedz Cieniowi jedną dobrą rzecz, którą bohater dziś zrobił.',easy:'MG przypomina: „Co oddał Zajączkowi?”',hard:'Trzy dobre rzeczy, po kolei.'}],
+       turn:'Cień szepcze: „Jesteś zły!” Dziecko tupie i odpowiada głośno: „Mam w sobie iskrę!”.',
+       win:'Cień robi się malutki. „Ja też się bałem, że nikt nas nie polubi” szepcze. „Mogę iść z tobą? Będę cichutko”. I od tej pory chodzi grzecznie tuż za bohaterem, jak każdy cień.'},
+     gain:{friends:['Cień']},
+     next:'Spada ostatni kamień. Iskra świeci! Pora wracać do zamku.'},
+    {place:'zamek', title:'Ktoś taki sam jak ja',
+     read:'Pod bramą zamku ktoś się złości. To mały jeż Kolec. Kopie w mur, kłuje wszystkich dookoła i krzyczy: „Idźcie sobie! Nikogo nie lubię! I nikt nie lubi mnie!” Strażnicy chcą go przepędzić. Ale bohater dobrze zna te słowa. Sam kiedyś tak mówił.',
+     gm:['To najważniejsza scena. Teraz bohater robi dla Kolca to, co sowa zrobiła dla niego.',
+         'Poczekaj na pomysł dziecka. Może pokazać Kolcowi lustro albo opowiedzieć, jaki był kiedyś i co się zmieniło.',
+         'Gdy się uda, daj dziecku drugi żółty klocek. To iskra Kolca. Dziecko podaje mu ją samo.'],
+     ways:[{s:'serce',d:3,t:'Usiąść obok i powiedzieć: „Ja też byłem kiedyś Postrachem. Opowiem ci, co było dalej”.'},
+           {s:'spryt',d:3,t:'Pokazać Kolcowi Lustro Prawdy i razem poszukać w nim iskry.'},
+           {s:'sila', d:3,t:'Stanąć między Kolcem a strażnikami: „Zostawcie go. On też może się zmienić!”'}],
+     fail:'Kolec zwija się w kulkę i fuka: „Nie wierzę ci!” Nie od razu się udaje. Bohater też potrzebował czasu. Spróbujcie innym sposobem.',
+     spark:{who:'Kolec',t:'To pierwsza iskra, którą bohater pomógł znaleźć komuś innemu. Zapytaj: „Co dobrego umie Kolec?”'},
+     gain:{friends:['Jeż Kolec']},
+     next:'Kolec rozprostowuje kolce, a brama zamku się otwiera.'},
+    {place:'zamek', title:'Zakończenie',
+     read:'Bohater znów staje przed lustrem. W środku nie ma już kamienia. Jest serce, które świeci jak małe słońce. „Nikt już nie powie Postrach Krainy” mówi sowa. „Od dziś to Poszukiwacz Iskier”. I podaje pustą latarnię. „W każdym jest iskra. Nawet w tym, kto najgłośniej ryczy. Znajdziesz je?” Na najwyższej wieży spokojnie świeci Kamień Światła. A z lasu patrzy na niego ktoś bardzo duży…',
+     gm:['Włóżcie dwa żółte klocki do słoika. To Latarnia Iskier. W każdej długiej przygodzie przybędzie w niej następna iskra.',
+         'Opowiedzcie przygodę w minutę. Zapytaj: „Kiedy bohaterowi było najtrudniej?”',
+         'Zamek zostaje domem drużyny. Zróbcie zdjęcie i zapiszcie sesję w Dzienniku.',
+         'Kto patrzy z lasu? O tym jest następna przygoda, „Kamień Światła”.'],
+     gain:{items:['Latarnia Iskier']}}
+  ]},{
   id:'kamien',
   title:'Kamień Światła',
   reward:'Strażnik Światła',
-  intro:'Kamień Światła, który chroni zamek przed nocnymi potworami, zniknął, a wkrótce zapadnie noc. Drużyna musi go odnaleźć i przynieść z powrotem. Ok. 45–60 minut razem z budowaniem. Można podzielić na dwa wieczory po scenie 3.',
+  intro:'Kamień Światła, który chroni zamek przed nocnymi potworami, zniknął, a wkrótce zapadnie noc. Drużyna musi go odnaleźć i przynieść z powrotem. W Krainie nie wszyscy jeszcze wierzą, że dawny Postrach się zmienił. Ok. 45–60 minut razem z budowaniem. Można podzielić na dwa wieczory po scenie 3.',
   recap:'Ktoś zabrał Kamień Światła, który chroni zamek przed nocnymi potworami. Drużyna przeszła przez Kręty Las, pomogła Wiosce nad Rzeką, przekonała superbohaterów z Góry Bohaterów i znalazła kamień w Jaskini Trolla. Troll wziął go, bo bał się ciemności. Kamień znów świeci na wieży zamku.',
   places:['zamek','las','wioska','gora','jaskinia'],
   prep:[
@@ -2707,9 +2805,10 @@ const ADVENTURES=[{
   scenes:[
     {place:'zamek', title:'Sowa przynosi złą wiadomość',
      read:'Dawno, dawno temu na wzgórzu stał piękny zamek. Na jego najwyższej wieży świecił Kamień Światła. Dzięki niemu żaden nocny potwór nie mógł podejść do zamku. Ale dziś rano… kamienia nie ma! Nagle do zamku wpada zdyszana sowa: „Kamień Światła zniknął! Widziałam ślady, które prowadzą do Krętego Lasu. Musimy go odzyskać, zanim zapadnie noc!”',
-     gm:['Najpierw zbudujcie razem zamek z klocków. To dom drużyny i miejsce finału.',
-         'Wybierzcie drużynę: 1–3 figurki. Każdy bohater dostaje imię, klasę (np. Rycerz albo Czarodziej) i 3 serduszka. Zapiszcie to w zakładce Drużyna albo narysujcie na kartce.',
+     gm:['Najpierw zbudujcie razem zamek z klocków, jeśli jeszcze nie stoi. To dom drużyny i miejsce finału.',
+         'Wybierzcie drużynę: 1–3 figurki. Nowy bohater dostaje imię, klasę (np. Rycerz albo Czarodziej) i 3 serduszka. Zapiszcie to w zakładce Drużyna albo narysujcie na kartce.',
          'Zapytaj: „Co zabieracie na wyprawę?” Każdy bohater bierze jeden przedmiot, np. latarkę, linę albo kanapkę. Przedmiot daje +1, gdy pasuje do sytuacji.'],
+     spark:{t:'Strażnicy szepczą: „A może to znowu Postrach Krainy?” Sowa odpowiada od razu: „Nie. Ja mu ufam”. Zapytaj, jak bohater się teraz czuje.'},
      ask:'Co robisz? Dokąd idziecie najpierw?',
      next:'Drużyna rusza do Krętego Lasu.'},
     {place:'las', title:'Kręty Las',
@@ -2723,10 +2822,11 @@ const ADVENTURES=[{
      gain:{items:['Klucz'],friends:['Borsuk']},
      next:'Ślady prowadzą nad rzekę, do wioski.'},
     {place:'wioska', title:'Wioska nad Rzeką',
-     read:'Ślady prowadzą nad rzekę. Po drugiej stronie widać wioskę, ale most jest złamany. Mieszkańcy patrzą na was nieufnie. „Kim jesteście? Nie wpuszczamy obcych!” woła wódz wioski.',
+     read:'Ślady prowadzą nad rzekę. Po drugiej stronie widać wioskę, ale most jest złamany. Mieszkańcy patrzą na was nieufnie. „Kto tam? Dziś nikogo nie wpuszczamy!” woła wódz wioski.',
      gm:['Wioska się boi, bo w nocy ktoś duży przeszedł przez rzekę i połamał most. Mieszkańcy chcą go naprawić, ale nie dają rady sami.',
          'To scena porozumienia. Pozwól dziecku samemu wymyślić, jak przekonać wioskę. Daj wodzowi zabawny głos.',
          'Gdy się dogadacie, wódz mówi: „Ten wielki stwór poszedł w stronę Góry Bohaterów.”'],
+     spark:{t:'Wódz pamięta połamaną huśtawkę. Huśtawka jest naprawiona, ale zaufanie rośnie powoli. Po wspólnej naprawie mostu wódz mówi: „To już drugi dobry dzień. Teraz ci wierzę”.'},
      choices:['Pomóc naprawić most: zbudujcie go razem z 5 klocków, licząc na głos. Wioska zostaje przyjacielem i obiecuje przyjść z pomocą do zamku.',
               'Wymienić się: oddać wiosce swój przedmiot w zamian za przeprawę łódką. Tak jest szybciej, ale wioska nie przyjdzie później z pomocą.',
               'Pomysł dziecka: jeśli ma sens, działa. W razie wątpliwości rzut 3+.'],
@@ -2737,6 +2837,7 @@ const ADVENTURES=[{
      read:'Wysoko na górze mieszkają superbohaterowie. Pilnują przełęczy i nikogo nie przepuszczają. „Stać! To pewnie wy zabraliście Kamień Światła!” woła ich przywódca.',
      gm:['Superbohaterowie myślą, że drużyna to złodzieje. Dziecko musi ich przekonać, że jest inaczej.',
          'Gdy się uda, bohaterowie przepraszają, pokazują drogę do Jaskini Trolla, a jeden z nich może dołączyć do drużyny.'],
+     spark:{t:'Przywódca dodaje: „Wszyscy wiedzą, kto kiedyś zabierał cudze rzeczy!” Jeśli bohater oddał zgubiony medal w „Iskrze dobra”, może teraz zdradzić tajemnicę i dostaje +1. Przywódcy robi się głupio: „To ty? Przepraszam”.'},
      ways:[{s:'serce',d:3,t:'Powiedzieć prawdę i pokazać klucz znaleziony w lesie.'},
            {s:'spryt',d:4,t:'Pokazać wielkie ślady stóp i wyjaśnić, że są za duże na kogokolwiek z drużyny.'},
            {s:'sila', d:4,t:'Przejść próbę siły superbohaterów, np. podnieść największy klocek.'}],
@@ -2751,6 +2852,7 @@ const ADVENTURES=[{
            {s:'spryt',d:4,t:'Odwrócić uwagę trolla i zabrać kamień. Troll też wróci w finale.'},
            {s:'serce',d:3,t:'Pomóc trollowi: dać mu latarkę, pokazać, że ciemności nie trzeba się bać, albo zaprosić go do zamku, gdzie zawsze jest jasno. Troll sam oddaje kamień i zostaje przyjacielem.'}],
      fail:'Troll chowa kamień za plecami i burczy. Bohater traci jedno serduszko ze strachu, ale może spróbować jeszcze raz albo wybrać inny sposób.',
+     spark:{who:'Troll',t:'Troll zabrał cudzą rzecz, bo się bał. Bohater dobrze to rozumie i może opowiedzieć Trollowi swoją historię. Jeśli troll sam oddaje kamień, znalazł swoją iskrę.'},
      gain:{items:['Kamień Światła'],friends:['Troll']},
      next:'Z kamieniem w rękach drużyna wraca do zamku.'},
     {place:'zamek', title:'Powrót do zamku',
@@ -2811,6 +2913,7 @@ const ADVENTURES=[{
            {s:'spryt',d:4,t:'Zadać królowi zagadkę (zakładka Pomysły). Jeśli król nie zgadnie, oddaje jajo. Dziecko naprawdę zadaje zagadkę!'},
            {s:'sila', d:4,t:'Znaleźć królowi nowe, jeszcze wygodniejsze krzesło: przynieść największy kamień z bagna (klocek).'}],
      fail:'Król Żab skacze ze śmiechu i wszystkie żaby ochlapują bohatera. Jest cały mokry, ale może spróbować jeszcze raz.',
+     spark:{who:'Król Żab',t:'Król Żab zabrał coś, co nie było jego, i nie chce się przyznać do pomyłki. Zapytaj: „Co pomogło Twojemu bohaterowi, kiedy sam tak robił?” Gdy król oddaje jajo z własnej woli, zapala się jego iskra.'},
      gain:{items:['Smocze jajo'],friends:['Król Żab']},
      tip:'Dobry moment na przerwę, jeśli dziecko jest zmęczone. Jajo może przenocować w ciepłym miejscu. Zapiszcie sesję w Dzienniku.',
      next:'Droga na Smoczą Górę prowadzi przez Kamienny Labirynt.'},
@@ -2893,6 +2996,7 @@ const ADVENTURES=[{
            {s:'spryt',d:4,t:'Policzyć ramiona ośmiornicy (jest ich 8!) i zaproponować jej grę w liczenie.'},
            {s:'sila', d:4,t:'Wiosłować z całych sił i odpłynąć, zanim ośmiornica zdąży złapać statek.'}],
      fail:'Ośmiornica psika atramentem i wszyscy mają czarne nosy. Bohater traci serduszko ze śmiechu, a ośmiornica pozwala spróbować jeszcze raz.',
+     spark:{who:'Ośmiornica',t:'Ośmiornica łapie statki, bo nikt się z nią nie bawi. Zamiast prosić, straszy. Bohater może jej pokazać, jak się zaprasza do zabawy: „Pobawisz się ze mną?” Przećwiczcie to razem.'},
      gain:{friends:['Ośmiornica']},
      tip:'Dobry moment na przerwę. Statek może zarzucić kotwicę na noc. Zapiszcie sesję w Dzienniku.',
      next:'Na horyzoncie widać Wyspę Małp.'},
@@ -2909,7 +3013,7 @@ const ADVENTURES=[{
     {place:'mgly', title:'Wyspa Mgieł',
      read:'Robi się szaro i mglisto. Nic nie widać! Gdzieś z mgły dobiega cichy głos: „Krraa… zgubiłam się… krraa…” To papuga Kokos z drugim kawałkiem mapy w dziobie.',
      gm:['Zgaście światło i dajcie dziecku latarkę. Papuga (figurka) jest schowana w pokoju, a dziecko jej szuka.',
-         'Jeśli drużyna ma Kamień Światła z pierwszej przygody, może nim rozświetlić mgłę i wtedy wszystko udaje się bez rzutu.',
+         'Jeśli drużyna ma Kamień Światła z wcześniejszej przygody, może nim rozświetlić mgłę i wtedy wszystko udaje się bez rzutu.',
          'Kokos powtarza wszystko, co usłyszy. Zagraj ją!'],
      ways:[{s:'spryt',d:3,t:'Iść za głosem: dziecko coś mówi, a papuga z ukrycia to powtarza.'},
            {s:'serce',d:4,t:'Zawołać papugę po imieniu i obiecać jej krakersa.'},
@@ -3027,6 +3131,7 @@ const ADVENTURES=[{
            {s:'spryt',d:4,t:'Wymyślić, co topi lód: ciepłe chuchanie, słońce albo ciepła herbata.'},
            {s:'serce',d:3,t:'Trzymać Olbrzyma za palec i śpiewać mu piosenkę, żeby się nie bał.'}],
      fail:'Olbrzym kicha i cała drużyna ląduje w zaspie. Otrzepcie się ze śniegu i spróbujcie jeszcze raz.',
+     spark:{who:'Lodowy Olbrzym',t:'Kto cierpi, ten czasem ryczy na innych. Gdy ząb już nie boli, Olbrzym się wstydzi. Bohater uczy go trzech kroków: mówię, co się stało, przepraszam, naprawiam. Olbrzym naprawia od razu: zdmuchuje śnieg z całej Krainy.'},
      gain:{items:['Śnieżny róg'],friends:['Lodowy Olbrzym']},
      next:'Śnieg przestaje padać. Drużyna wraca do domu.'},
     {place:'zamek', title:'Zakończenie',
@@ -3131,6 +3236,7 @@ const ADVENTURES=[{
            {s:'spryt',d:4,t:'Podać robakowi wodę i liczyć 7 małych łyków.'},
            {s:'serce',d:3,t:'Pomasować robakowi brzuch i opowiedzieć mu coś spokojnego.'}],
      fail:'„HIK!” Czas cofa się o chwilę i wszyscy muszą powtórzyć ostatni ruch od tyłu. Potem spróbujcie jeszcze raz.',
+     spark:{who:'Robak Czkawek',t:'Czkawek zjadł cudzą klepsydrę i bardzo mu wstyd. Bohater mówi mu to, co sam usłyszał od sowy: „W każdym jest iskra dobra. W tobie też”. Robak sam kładzie klepsydrę na miejsce.'},
      gain:{items:['Mała klepsydra'],friends:['Robak Czkawek']},
      next:'Zegar tyka równo. Pora do domu.'},
     {place:'zamek', title:'Zakończenie',
@@ -3239,6 +3345,7 @@ const ADVENTURES=[{
               'Nauczyć go pisać: dziecko pokazuje mu jedną literę. Potwór obiecuje, że odtąd będzie litery pisać, a nie zjadać.',
               'Zabrać litery i odejść. Litery wracają, ale Literożerca zostaje sam. Może drużyna wróci do niego kiedyś z listem?',
               'Pomysł dziecka: jeśli ma sens, działa.'],
+     spark:{who:'Literożerca',t:'Literożerca zabierał innym, bo czuł się samotny, zupełnie jak dawny Postrach Krainy. Zapytaj: „Co bohater może mu o sobie opowiedzieć?” Gdy potwór oddaje litery, zapala się jego iskra.'},
      gain:{items:['Zaczarowane pióro'],friends:['Literożerca']},
      next:'Litery wracają na swoje miejsca, a drużyna do domu.'},
     {place:'zamek', title:'Zakończenie',
@@ -3337,6 +3444,7 @@ const ADVENTURES=[{
      choices:['Dać mu prawdziwą kość. Kościogryz zostaje strażnikiem skrzyni.',
               'Nauczyć go grać. Kościogryz rzuca łapą i zawsze się cieszy, nieważne, co wypadnie.',
               'Pomysł dziecka: jeśli ma sens, działa.'],
+     spark:{who:'Kościogryz',t:'Kościogryz nie jest zły, tylko głodny. Ale kości jednak zabrał. Niech sam odniesie k20 do skrzyni i przeprosi mistrza. Bohater może iść obok i dodawać mu odwagi.'},
      gain:{friends:['Kościogryz','Mistrz Kostkowiusz']}}
   ]},{
   id:'q-smok', quick:true, stars:1,
@@ -3529,6 +3637,8 @@ const RULES=[
   ['Walka 3: ruch potwora','Dziecko robi unik. Jeśli się nie uda, Mistrz Gry rzuca kością potwora, a dziecko najlepszą kością bohatera. Tyle samo lub więcej: bohater się obronił. Mniej: traci serduszko. Potem znów ruch bohatera, aż wieża zniknie.'],
   ['Zadanie się nie udało?','Nic nie szkodzi. Podpowiedz, daj łatwiejszą wersję i niech dziecko spróbuje jeszcze raz. Za samo zadanie nigdy nie traci się serduszek.'],
   ['Oswajanie zwierząt','Ze zwierzętami nie walczymy, tylko je poznajemy. Zadaj pytania z karty i pozwól zgadywać. Potem zróbcie razem ruch zwierzęcia i zwierzę dołącza do drużyny.'],
+  ['Iskra dobra','W każdym jest iskra dobra, nawet w potworze. Bohater wie to najlepiej, bo sam był kiedyś Postrachem Krainy. Wieżę potwora budujcie na jednym żółtym klocku. Nie liczy się do siły. Gdy wieża zniknie, zostaje iskra, a bohater pomaga potworowi zrobić coś dobrego.'],
+  ['Trzy kroki naprawiania','Kto zrobił coś złego, może to naprawić: 1. mówię, co się stało, 2. przepraszam, 3. naprawiam. To działa u bohaterów i u potworów.'],
   ['Wybory mają znaczenie','Dobre uczynki wracają później w historii: przyjaciel z lasu przychodzi z pomocą w finale. Dziecko widzi, że życzliwość się opłaca.'],
   ['Gwiazdki i poziomy','Za ukończoną przygodę każdy bohater, który w niej grał, dostaje 2 gwiazdki, a za szybką przygodę 1. Mistrz Gry może dać 1 gwiazdkę za świetny pomysł, dobry uczynek albo odwagę. Z gwiazdek rosną poziomy, a z poziomami rosną kości: 3 gwiazdki to dodatkowe serduszko i jedna większa kość, 6 to dwie większe kości, 10 to supermoc, 15 to Legenda Krainy.'],
   ['Skarby i sklep','Po wygranej walce rzućcie k10 w tabeli skarbów. Monety to prawdziwe klocki albo żetony, które dziecko samo liczy. W zakładce Sklep można je wydać na mikstury i wyposażenie.'],
@@ -3537,6 +3647,7 @@ const RULES=[
   ['Jedna wielka historia','Wszystkie przygody dzieją się w tej samej Krainie. Bohaterowie, przyjaciele i przedmioty przechodzą do następnej przygody, a mapa rośnie z każdym odkrytym miejscem.']];
 
 const TIPS=[
+  ['Zły był bohater z bajki, nie dziecko','W „Iskrze dobra” mów o figurce po imieniu. Lepiej działa „zrobił coś złego” niż „jest zły”, bo zachowanie można zmienić. Gdy dziecko naprawdę coś zbroi, nie strasz go Postrachem. Możesz za to zapytać: „Który z trzech kroków teraz zrobimy?”'],
   ['Wprowadzaj kości po kolei','Sześć kości naraz to dużo. Zacznij od przygody Turniej Sześciu Kości: każda scena poznaje jedną kość. Potem dziecko używa głównie trzech kości swojego bohatera, a k20 zostaje na wielkie chwile.'],
   ['Niech dziecko samo znajdzie kość','Zamiast „rzuć k8” powiedz: „Rzuć swoją kością Siły”. Dziecko szuka właściwego kształtu, czyta liczbę i sprawdza, czy jest dość duża. To cała matematyka tej gry.'],
   ['Pytaj, a potem daj dwie opcje','Zaczynaj od „Co robisz?”. Gdy dziecko utknie, zaproponuj dwie możliwości: „Przekradasz się przez las czy prosisz sowę o pomoc?”'],
@@ -3595,9 +3706,10 @@ async function shrinkPhoto(file){
 }
 
 /* ---------- state ---------- */
-const RPG0={tab:'adv',advId:'kamien',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,dDie:6,dHero:'',dTrait:'',gold:0,fight:null,dun:null,
-  seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],mons:[],done:{},albumKind:'all',mapAll:false,mapSel:'',mapV:2};
+const RPG0={tab:'adv',advId:'iskra',prog:{},places:{},heroes:[],friends:[],items:[],log:[],dTarget:4,dBonus:0,dDie:6,dHero:'',dTrait:'',gold:0,fight:null,dun:null,
+  seen:{},trail:[],trailLogged:0,custom:[],placeNotes:{},photos:[],mons:[],sparks:null,done:{},albumKind:'all',mapAll:false,mapSel:'',mapV:2};
 let rpg;
+const SPARKS=ADVENTURES.flatMap(a=>a.scenes.filter(s=>s.spark&&s.spark.who).map(s=>({who:s.spark.who,adv:a.id})));
 const RPG0_KEYS=Object.keys(RPG0);
 const today=()=>new Date().toLocaleDateString('pl-PL');
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -3614,10 +3726,11 @@ function loadRpg(saved){
   rpg=Object.assign({},RPG0,saved||{});
   RPG0_KEYS.forEach(k=>{ if(rpg[k]==null) rpg[k]=JSON.parse(JSON.stringify(RPG0[k])); });
   if('scene' in rpg){            // state from the first version: one adventure (Kamień Światła)
-    const p={scene:rpg.scene,sceneMax:rpg.sceneMax||0,prep:rpg.prep||[]}; rpg.prog.kamien=p;
-    if(p.scene>=0||p.sceneMax>0) ADVENTURES[0].scenes.slice(0,Math.max(p.scene,p.sceneMax)+1).forEach(s=>markSeen(s.place,'kamien'));
+    const p={scene:rpg.scene,sceneMax:rpg.sceneMax||0,prep:rpg.prep||[]}; rpg.prog.kamien=p; if(!(saved||{}).advId) rpg.advId='kamien';
+    if(p.scene>=0||p.sceneMax>0) ADVENTURES.find(a=>a.id==='kamien').scenes.slice(0,Math.max(p.scene,p.sceneMax)+1).forEach(s=>markSeen(s.place,'kamien'));
     delete rpg.scene; delete rpg.sceneMax; delete rpg.prep; rpg.trailLogged=rpg.trail.length;
   }
+  if(!rpg.sparks) rpg.sparks=SPARKS.filter(x=>rpg.done[x.adv]).map(x=>x.who);      // adventures finished before the sparks existed
   if((saved||{}).mapV!==2){ rpg.custom.forEach(moveOldPlace); rpg.mapV=2; }
   rpg.custom=rpg.custom.filter(c=>{   // a place the family added by hand that is now built in: keep its notes, photos and date
     const k=Object.keys(PLACES).find(x=>PLACES[x].name.toLowerCase()===String(c.name||'').trim().toLowerCase()); if(!k) return true;
@@ -3873,6 +3986,11 @@ function rDun(){
     <div class="rnav"><button class="rbtn" data-dback>‹ Inne drzwi</button><button class="rbtn dark" data-dnext>🔥 Zapal pochodnię</button></div>`;
 }
 
+/* ---------- Iskry dobra: whom the hero has helped to find the good inside ---------- */
+const sparkRow=()=>`<h4>✨ Latarnia Iskier: ${rpg.sparks.length} z ${SPARKS.length}</h4><p>${rpg.sparks.length?`Świecą już: ${rpg.sparks.map(esc).join(', ')}.`:'Jeszcze pusta. Pierwsza iskra czeka w przygodzie „Iskra dobra”.'}${rpg.sparks.length===SPARKS.length?' <b>Cała latarnia świeci! Zaproście wszystkich do zamku na wielkie przyjęcie.</b>':''}</p>`;
+function sparkCard(k){ const on=rpg.sparks.includes(k.who);
+  return `<h4>✨ Iskra dobra</h4><div class="foe spark"><p>${esc(k.t)}</p>${k.who?`<div class="rrow"><button class="rbtn ${on?'':'dark'}" data-spark="${esc(k.who)}">${on?'✓ Iskra świeci':'✨ Zapal iskrę'}: ${esc(k.who)}</button></div>`:''}</div>`; }
+
 /* ---------- Przygoda ---------- */
 function foeCard(f,quick){
   if(quick) return `<h4>Walka</h4><div class="foe">
@@ -3886,6 +4004,7 @@ function foeCard(f,quick){
   return `<h4>${f.boss?'Wielka walka':'Walka'}</h4><div class="foe">
     <div class="fhead"><span class="fi">${f.icon}</span><div><b>${esc(f.name)}</b><div class="tower" aria-hidden="true">${'<i></i>'.repeat(foeHp(f))}</div><small>Wieża siły: ${bricks(foeHp(f))}${foeHp(f)>f.hp?` (${f.hp} + ${foeHp(f)-f.hp} za Waszą drużynę)`:''}. Kość potwora: k${foeDie(f)}</small></div></div>
     <p><b>Runda:</b> dziecko wybiera ruch i robi zadanie, potem rzuca kością tej cechy. 1–3 zdejmuje 1 klocek, 4–7 zdejmuje 2, 8 lub więcej zdejmuje 3. Najwyższa liczba na kości to WOW: jeszcze 1 klocek.</p>
+    <p>Postawcie wieżę na żółtym klocku. Nie liczy się do siły: to iskra dobra, która zostanie na końcu.</p>
     ${fightPanel(f)}
     <div class="ways">${moves}</div>
     <p><b>Ruch potwora:</b> ${esc(f.turn)} Unik się nie udał? Potwór rzuca k${foeDie(f)}, a bohater swoją najlepszą kością. Tyle samo lub więcej: bohater się obronił. Mniej: traci serduszko.</p>
@@ -3905,7 +4024,7 @@ function rAdv(){
       const st=rpg.done[x.id]?`✓ Ukończona ${rpg.done[x.id]}`:p&&(p.sceneMax>0||p.scene>=0)?`W trakcie: scena ${(p.sceneMax||0)+1}`:'Nowa';
       return `<button class="advpick ${x.id===a.id?'on':''}" data-radv="${x.id}"><b>${x.deck?'🃏':x.quick?'⚡':i+1+'.'} ${esc(x.title)}</b><small>${st}</small></button>`; };
     const list=ADVENTURES.filter(x=>!short(x)).map(pick).join(''), quick=ADVENTURES.filter(x=>x.quick).map(pick).join('');
-    return `<div class="rcard"><h3>Przygody w Krainie</h3><p>Wszystkie przygody dzieją się w tej samej Krainie, a drużyna, przyjaciele i przedmioty przechodzą dalej. Najlepiej grać po kolei, ale każda działa też osobno.</p><div class="advlist">${list}</div>
+    return `<div class="rcard"><h3>Przygody w Krainie</h3><p>Bohater był kiedyś Postrachem Krainy, aż znalazł w sobie iskrę dobra. Teraz pomaga ją znaleźć innym. Drużyna, przyjaciele i przedmioty przechodzą z przygody do przygody. Najlepiej grać po kolei, ale każda działa też osobno.</p><div class="advlist">${list}</div>${sparkRow()}
       <h4>⚡ Szybkie przygody</h4><p>10–15 minut, bez przygotowań i bez zadań. Wystarczy to, co macie pod ręką. W dowolnej kolejności.</p><div class="advlist">${quick}</div>
       <h4>🃏 Przygoda z kart</h4><p>Za każdym razem inna. Można grać bez końca.</p><div class="advlist">${ADVENTURES.filter(x=>x.deck).map(pick).join('')}</div></div>
     <div class="rcard" id="advsel"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>${a.learn?`<p><b>Ćwiczymy po drodze:</b> ${esc(a.learn)}.</p>`:''}
@@ -3930,6 +4049,7 @@ function rAdv(){
     ${monBtn(monOf(s))}
     <h4>Dla Ciebie</h4>
     <div class="gmn"><ul>${s.gm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    ${s.spark?sparkCard(s.spark):''}
     ${s.ask?`<h4>Zapytaj</h4><p>„${esc(s.ask)}”</p>`:''}
     ${s.animal?animalCard(s.animal):''}
     ${s.cards?rDun():''}
@@ -4214,6 +4334,7 @@ function storyText(){
   const places=rpg.trail.map(placeName).filter(Boolean);
   if(places.length) out.push(`Odkryte miejsca: ${places.join(', ')}.`);
   if(rpg.friends.length) out.push(`Przyjaciele drużyny: ${rpg.friends.join(', ')}.`);
+  if(rpg.sparks.length) out.push(`Swoją iskrę dobra znaleźli: ${rpg.sparks.join(', ')}.`);
   const mine=rpg.mons.filter(m=>!m.draft).map(mkName); if(mine.length) out.push(`Nasze własne potwory: ${mine.join(', ')}.`);
   if(rpg.items.length) out.push(`W plecaku: ${rpg.items.join(', ')}.`);
   return out;
@@ -4321,6 +4442,7 @@ $('#rpg').addEventListener('click',e=>{
   else if(g('data-rsay')){ sayPl(plain(adv().scenes[prog().scene].read)); return; }
   else if(b=g('data-rroll')){ rpg.dTarget=+q(b,'data-rroll'); rpg.tab='dice'; dieVal=0; dieMsg=''; fateFor=''; pickTrait(heroById(rpg.dHero)&&heroById(rpg.dHero).active?rpg.dHero:(party()[0]||{}).id||'',q(b,'data-s')||''); $('#rpg').scrollTop=0; }
   else if(b=g('data-rgain')){ const k=q(b,'data-rgain')==='item'?'items':'friends', v=q(b,'data-v'); if(!rpg[k].includes(v)){ rpg[k].push(v); tone(784,.15,'triangle'); } }
+  else if(b=g('data-spark')){ const v=q(b,'data-spark'); if(rpg.sparks.includes(v)) rpg.sparks=rpg.sparks.filter(x=>x!==v); else { rpg.sparks.push(v); fanfare(); } }
   else if(b=g('data-prep')){ const i=+q(b,'data-prep'), pr=prog(); pr.prep=b.checked?[...new Set([...pr.prep,i])]:pr.prep.filter(x=>x!==i); saveRpg(); const h=$('#rpg .prep h3'); if(h) h.textContent=`Przygotowanie (${pr.prep.length}/${adv().prep.length})`; return; }
   else if(g('data-rfinish')){ const a=adv(), act=rpg.heroes.filter(h=>h.active), ups=[];
     rpg.done[a.id]=today(); rpg.gold+=short(a)?2:5; if(a.deck) rpg.dun=Object.assign(rpg.dun||{},{paid:true}); rpg.fight=null; rpg.heroes.forEach(h=>{ h.fateUsed=false; });
